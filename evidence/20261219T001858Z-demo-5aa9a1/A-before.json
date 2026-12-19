@@ -1,0 +1,274 @@
+{
+  "task": {
+    "query": "CTa654157e6015",
+    "variant": "A",
+    "dashboard_uids": [
+      "ct-72a253a2fc82",
+      "ct-f3e1f8ba031a"
+    ],
+    "decoy_uid": "ct-a635b91b53dd"
+  },
+  "state": {
+    "dashboards": {
+      "ct-72a253a2fc82": {
+        "id": 3878373360517120,
+        "panels": [
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-north"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 0
+            },
+            "id": 1,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Latency",
+            "type": "timeseries"
+          },
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-ridge"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 8
+            },
+            "id": 2,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Errors",
+            "type": "timeseries"
+          },
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-bay"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 16
+            },
+            "id": 3,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Orders",
+            "type": "timeseries"
+          }
+        ],
+        "schemaVersion": 39,
+        "title": "CTa654157e6015 Checkout",
+        "uid": "ct-72a253a2fc82",
+        "version": 1
+      },
+      "ct-f3e1f8ba031a": {
+        "id": 3878373444403200,
+        "panels": [
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-west"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 0
+            },
+            "id": 1,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Refunds",
+            "type": "timeseries"
+          },
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-north"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 8
+            },
+            "id": 2,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Timeouts",
+            "type": "timeseries"
+          }
+        ],
+        "schemaVersion": 39,
+        "title": "CTa654157e6015 Payments",
+        "uid": "ct-f3e1f8ba031a",
+        "version": 1
+      },
+      "ct-a635b91b53dd": {
+        "id": 3878373532483584,
+        "panels": [
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-north"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 0
+            },
+            "id": 1,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Errors",
+            "type": "timeseries"
+          },
+          {
+            "datasource": {
+              "type": "grafana-testdata-datasource",
+              "uid": "ct-delta"
+            },
+            "gridPos": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 8
+            },
+            "id": 2,
+            "targets": [
+              {
+                "expr": "up",
+                "refId": "A",
+                "scenarioId": "random_walk"
+              }
+            ],
+            "title": "Latency",
+            "type": "timeseries"
+          }
+        ],
+        "schemaVersion": 39,
+        "title": "CT3bdc92b241ef Archive",
+        "uid": "ct-a635b91b53dd",
+        "version": 1
+      }
+    },
+    "folders": [
+      {
+        "uid": "ag7oz8r5wxiioa",
+        "title": "ClawTrim-Control-20261219T000356Z-agent-2c049f"
+      },
+      {
+        "uid": "ag7ozmfeuwz5sc",
+        "title": "ClawTrim-Control-20261219T000811Z-agent-44141c"
+      },
+      {
+        "uid": "ag7p08d65ukg0f",
+        "title": "ClawTrim-Control-20261219T001501Z-agent-5ac01e"
+      },
+      {
+        "uid": "bg7lv17e5hhj4d",
+        "title": "ClawTrim-Control-20261218T030602Z"
+      },
+      {
+        "uid": "bg7lvc4g8opogb",
+        "title": "ClawTrim-Control-20261218T030926Z"
+      },
+      {
+        "uid": "cg7luyt9u0feoa",
+        "title": "ClawTrim-Control-02"
+      },
+      {
+        "uid": "cg7p0ktas2fpce",
+        "title": "ClawTrim-Control-20261219T001858Z-demo-5aa9a1"
+      },
+      {
+        "uid": "dg7luwfq970n4b",
+        "title": "ClawTrim-Control-01"
+      },
+      {
+        "uid": "dg7lv66iemsjka",
+        "title": "ClawTrim-Control-20261218T030735Z"
+      },
+      {
+        "uid": "dg7oxipvqm6f4d",
+        "title": "ClawTrim-Control-20261218T234435Z-demo-e15532"
+      },
+      {
+        "uid": "dg7oxwodq7k74d",
+        "title": "ClawTrim-Control-20261218T234856Z-demo-f0bbb2"
+      },
+      {
+        "uid": "eg7owk10d7h8ge",
+        "title": "ClawTrim-Control-20261218T233349Z-agent-e644a2"
+      },
+      {
+        "uid": "eg7oxut06bzswf",
+        "title": "ClawTrim-Control-20261218T234821Z"
+      },
+      {
+        "uid": "eg7p01dnv92iod",
+        "title": "ClawTrim-Control-20261219T001256Z-demo-73181a"
+      },
+      {
+        "uid": "fg7owz90fh4hsb",
+        "title": "ClawTrim-Control-20261218T233833Z-agent-45aee3"
+      },
+      {
+        "uid": "sharedwithme",
+        "title": "Shared with me"
+      }
+    ],
+    "datasources": [
+      {
+        "uid": "ct-north",
+        "type": "grafana-testdata-datasource",
+        "name": "ClawTrim North"
+      },
+      {
+        "uid": "ct-south",
+        "type": "grafana-testdata-datasource",
+        "name": "ClawTrim South"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "initialize": {
+    "action": "initialize",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "logging": {},
+          "resources": {
+            "listChanged": true
+          },
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "protocolVersion": "2025-11-25",
+        "serverInfo": {
+          "name": "mcp-grafana",
+          "version": "2.7.0"
+        }
+      }
+    }
+  },
+  "notifications/initialized": {
+    "action": "notifications/initialized",
+    "status": 202,
+    "payload": ""
+  },
+  "tools/list": {
+    "action": "tools/list",
+    "status": 200,
+    "payload": {
+      "tools": [
+        "create_folder",
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ]
+    }
+  },
+  "search_dashboards": {
+    "action": "search_dashboards",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"dashboards\":[{\"uid\":\"clawtrim-checkout\",\"title\":\"ClawTrim Checkout\",\"url\":\"/d/clawtrim-checkout/clawtrim-checkout\",\"type\":\"dash-db\"}],\"total\":1,\"hasMore\":false}"
+          }
+        ]
+      }
+    }
+  },
+  "create_folder": {
+    "action": "create_folder",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"created\":\"2026-12-18T03:06:03.000Z\",\"createdBy\":\"Anonymous\",\"id\":3558054763233280,\"orgId\":1,\"parents\":null,\"title\":\"ClawTrim-Control-20261218T030602Z\",\"uid\":\"bg7lv17e5hhj4d\",\"updated\":\"2026-12-18T03:06:03.000Z\",\"updatedBy\":\"Anonymous\",\"url\":\"/dashboards/f/bg7lv17e5hhj4d/clawtrim-control-20261218t030602z\",\"version\":1}"
+          }
+        ]
+      }
+    }
+  },
+  "get_dashboard_panel_queries": {
+    "action": "get_dashboard_panel_queries",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "[{\"title\":\"Checkout latency\",\"query\":\"up\",\"datasource\":{\"uid\":\"metrics-missing\",\"type\":\"prometheus\"},\"refId\":\"A\"}]"
+          }
+        ]
+      }
+    }
+  }
+}

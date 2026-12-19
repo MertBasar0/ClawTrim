@@ -1,0 +1,3388 @@
+{
+  "status": "VERIFIED",
+  "minimum": [
+    "get_dashboard_panel_queries",
+    "list_datasources",
+    "search_dashboards"
+  ],
+  "candidates": [
+    "get_dashboard_panel_queries",
+    "get_dashboard_summary",
+    "list_dashboard_versions",
+    "list_datasources",
+    "search_dashboards",
+    "search_folders"
+  ],
+  "proof": {
+    "strategy": "exhaustive",
+    "subset_space": 64,
+    "unique_subsets": 64,
+    "all_smaller_failed": true,
+    "necessity": [
+      {
+        "removed": "get_dashboard_panel_queries",
+        "ablation_trial": 66,
+        "verified": true,
+        "restore_trial": 67
+      },
+      {
+        "removed": "list_datasources",
+        "ablation_trial": 68,
+        "verified": true,
+        "restore_trial": 69
+      },
+      {
+        "removed": "search_dashboards",
+        "ablation_trial": 70,
+        "verified": true,
+        "restore_trial": 71
+      }
+    ],
+    "candidate": [
+      "get_dashboard_panel_queries",
+      "list_datasources",
+      "search_dashboards"
+    ],
+    "size": 3,
+    "minimum_trial": 31,
+    "removed": [
+      "get_dashboard_summary",
+      "list_dashboard_versions",
+      "search_folders"
+    ],
+    "smaller_subsets": 22
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "stage": "baseline",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4",
+        "version": 242,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639302.205] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4] [hash:6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4]",
+          "[1797639341.141] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639341.154] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639341.162] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639341.169] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-01.json"
+      }
+    },
+    {
+      "trial": 2,
+      "stage": "search",
+      "grants": [],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "93820dd61563b02354499b4b9c9ddc547d89e3c7cdc7208a330363748718520a",
+        "version": 243,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639341.596] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:93820dd61563b02354499b4b9c9ddc547d89e3c7cdc7208a330363748718520a] [hash:93820dd61563b02354499b4b9c9ddc547d89e3c7cdc7208a330363748718520a]",
+          "[1797639342.903] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=3 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-02.json"
+      }
+    },
+    {
+      "trial": 3,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "8b61feb8bbdad7fca4cfb98cd5cfc16e925639fa7ec40eeff6888d2aaa46dc50",
+        "version": 244,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639343.325] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:8b61feb8bbdad7fca4cfb98cd5cfc16e925639fa7ec40eeff6888d2aaa46dc50] [hash:8b61feb8bbdad7fca4cfb98cd5cfc16e925639fa7ec40eeff6888d2aaa46dc50]",
+          "[1797639344.628] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=4 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-03.json"
+      }
+    },
+    {
+      "trial": 4,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "19b0f5d4e59cf89814055b72a9f55e9c832977ef174ab5dac16ed69950ce986e",
+        "version": 245,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639345.324] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:19b0f5d4e59cf89814055b72a9f55e9c832977ef174ab5dac16ed69950ce986e] [hash:19b0f5d4e59cf89814055b72a9f55e9c832977ef174ab5dac16ed69950ce986e]",
+          "[1797639346.641] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=5 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-04.json"
+      }
+    },
+    {
+      "trial": 5,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "b33db5f400e025f5e8c989336e4090031a2b375b2a7b314081f6b80d06e5696a",
+        "version": 246,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639347.062] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:b33db5f400e025f5e8c989336e4090031a2b375b2a7b314081f6b80d06e5696a] [hash:b33db5f400e025f5e8c989336e4090031a2b375b2a7b314081f6b80d06e5696a]",
+          "[1797639348.387] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=6 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-05.json"
+      }
+    },
+    {
+      "trial": 6,
+      "stage": "search",
+      "grants": [
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "e07baa959e656bba03242f8bc4023718a7311afd91e6c12971fe57f363c88d7f",
+        "version": 247,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639348.811] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:e07baa959e656bba03242f8bc4023718a7311afd91e6c12971fe57f363c88d7f] [hash:e07baa959e656bba03242f8bc4023718a7311afd91e6c12971fe57f363c88d7f]",
+          "[1797639350.151] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=7 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-06.json"
+      }
+    },
+    {
+      "trial": 7,
+      "stage": "search",
+      "grants": [
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "5786796deaec0ab1c4c7e7cd32ddb44d72bf6e9f45d878cae72887f742edb217",
+        "version": 248,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639350.582] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:5786796deaec0ab1c4c7e7cd32ddb44d72bf6e9f45d878cae72887f742edb217] [hash:5786796deaec0ab1c4c7e7cd32ddb44d72bf6e9f45d878cae72887f742edb217]",
+          "[1797639351.890] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639351.901] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=8 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selecto...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-07.json"
+      }
+    },
+    {
+      "trial": 8,
+      "stage": "search",
+      "grants": [
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "18fb11d68f6c8ce5f296b88391fefeca8eb20f4e327afe8438ebf714e5d5cf9e",
+        "version": 249,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639352.321] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:18fb11d68f6c8ce5f296b88391fefeca8eb20f4e327afe8438ebf714e5d5cf9e] [hash:18fb11d68f6c8ce5f296b88391fefeca8eb20f4e327afe8438ebf714e5d5cf9e]",
+          "[1797639353.621] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=9 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-08.json"
+      }
+    },
+    {
+      "trial": 9,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "1ac17084fbe292e6b7e110c8bb207e0fa4f92e9fa611e6551c609079e7f8e5fe",
+        "version": 250,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639354.317] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:1ac17084fbe292e6b7e110c8bb207e0fa4f92e9fa611e6551c609079e7f8e5fe] [hash:1ac17084fbe292e6b7e110c8bb207e0fa4f92e9fa611e6551c609079e7f8e5fe]",
+          "[1797639355.624] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=10 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-09.json"
+      }
+    },
+    {
+      "trial": 10,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "63532ea460ed2e536b0c30a2f412dde43b274399e8a90f7334e8ea73b09141d0",
+        "version": 251,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639356.320] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:63532ea460ed2e536b0c30a2f412dde43b274399e8a90f7334e8ea73b09141d0] [hash:63532ea460ed2e536b0c30a2f412dde43b274399e8a90f7334e8ea73b09141d0]",
+          "[1797639357.621] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=11 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-10.json"
+      }
+    },
+    {
+      "trial": 11,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8",
+        "version": 252,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639358.318] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8] [hash:9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8]",
+          "[1797639360.479] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=12 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-11.json"
+      }
+    },
+    {
+      "trial": 12,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa",
+        "version": 253,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639361.187] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa] [hash:70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa]",
+          "[1797639362.508] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639362.524] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639362.534] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639362.542] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=13 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-12.json"
+      }
+    },
+    {
+      "trial": 13,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "6f9dfdb719dd01f8632b4c0a38672109242e2eeafcb698c6abc6451d52413c7c",
+        "version": 254,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639362.973] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6f9dfdb719dd01f8632b4c0a38672109242e2eeafcb698c6abc6451d52413c7c] [hash:6f9dfdb719dd01f8632b4c0a38672109242e2eeafcb698c6abc6451d52413c7c]",
+          "[1797639364.291] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=14 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-13.json"
+      }
+    },
+    {
+      "trial": 14,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "ca1d0f0ebe20c2a75d0cd56baff2c82a2be8daa954e4152e6b72754758f714c8",
+        "version": 255,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639364.438] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:ca1d0f0ebe20c2a75d0cd56baff2c82a2be8daa954e4152e6b72754758f714c8] [hash:ca1d0f0ebe20c2a75d0cd56baff2c82a2be8daa954e4152e6b72754758f714c8]",
+          "[1797639365.756] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=15 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-14.json"
+      }
+    },
+    {
+      "trial": 15,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "7bc5b8126e3f7b672c0d847d1870b5cf19be4c67581afdfcf5b84f086012050b",
+        "version": 256,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639366.180] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:7bc5b8126e3f7b672c0d847d1870b5cf19be4c67581afdfcf5b84f086012050b] [hash:7bc5b8126e3f7b672c0d847d1870b5cf19be4c67581afdfcf5b84f086012050b]",
+          "[1797639367.491] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=16 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-15.json"
+      }
+    },
+    {
+      "trial": 16,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "39ee6ca6754a70761e070f0f0d8b7bb5ff445e182ff11a6a61e93af4eccf3115",
+        "version": 257,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639367.914] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:39ee6ca6754a70761e070f0f0d8b7bb5ff445e182ff11a6a61e93af4eccf3115] [hash:39ee6ca6754a70761e070f0f0d8b7bb5ff445e182ff11a6a61e93af4eccf3115]",
+          "[1797639369.240] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639369.252] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=17 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-16.json"
+      }
+    },
+    {
+      "trial": 17,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "01274e530f7ae0fa06afabe3561371a9b1fdd96c4384e3405126f27ea85e9b95",
+        "version": 258,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639369.674] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:01274e530f7ae0fa06afabe3561371a9b1fdd96c4384e3405126f27ea85e9b95] [hash:01274e530f7ae0fa06afabe3561371a9b1fdd96c4384e3405126f27ea85e9b95]",
+          "[1797639370.988] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=18 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-17.json"
+      }
+    },
+    {
+      "trial": 18,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "b5c4f4282aaf360a625a6ac8fae253ee6d266944092920d943afa9e465b5a97d",
+        "version": 259,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639371.420] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:b5c4f4282aaf360a625a6ac8fae253ee6d266944092920d943afa9e465b5a97d] [hash:b5c4f4282aaf360a625a6ac8fae253ee6d266944092920d943afa9e465b5a97d]",
+          "[1797639372.752] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=19 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-18.json"
+      }
+    },
+    {
+      "trial": 19,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "6019c0b977f5d1a83bd471ab31696c53381656ab2bc6019e6531377422856542",
+        "version": 260,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639373.188] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6019c0b977f5d1a83bd471ab31696c53381656ab2bc6019e6531377422856542] [hash:6019c0b977f5d1a83bd471ab31696c53381656ab2bc6019e6531377422856542]",
+          "[1797639374.526] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639374.540] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=20 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-19.json"
+      }
+    },
+    {
+      "trial": 20,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "028c661735767d1b11b9b646c3fc1d4b2449d2794b6c869cc9800e49c03f0d84",
+        "version": 261,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639374.976] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:028c661735767d1b11b9b646c3fc1d4b2449d2794b6c869cc9800e49c03f0d84] [hash:028c661735767d1b11b9b646c3fc1d4b2449d2794b6c869cc9800e49c03f0d84]",
+          "[1797639376.292] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=21 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-20.json"
+      }
+    },
+    {
+      "trial": 21,
+      "stage": "search",
+      "grants": [
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c",
+        "version": 262,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639376.435] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c] [hash:6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c]",
+          "[1797639377.750] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639377.763] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=22 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-21.json"
+      }
+    },
+    {
+      "trial": 22,
+      "stage": "search",
+      "grants": [
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "f2cafbe755f7cbc29be6f09a9281571f97063e8f35035d41336f7601014ff316",
+        "version": 263,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639377.911] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:f2cafbe755f7cbc29be6f09a9281571f97063e8f35035d41336f7601014ff316] [hash:f2cafbe755f7cbc29be6f09a9281571f97063e8f35035d41336f7601014ff316]",
+          "[1797639379.207] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=23 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-22.json"
+      }
+    },
+    {
+      "trial": 23,
+      "stage": "search",
+      "grants": [
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "3cac80c5c7eee314aa96c4427e5fe17ba0fdd58bdf4db13e4ad978180c8ea88a",
+        "version": 264,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639379.621] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:3cac80c5c7eee314aa96c4427e5fe17ba0fdd58bdf4db13e4ad978180c8ea88a] [hash:3cac80c5c7eee314aa96c4427e5fe17ba0fdd58bdf4db13e4ad978180c8ea88a]",
+          "[1797639380.911] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639380.922] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=24 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-23.json"
+      }
+    },
+    {
+      "trial": 24,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "93becde856026a2af13472275f8494212fd477c2a59a72400117dbeca82a43c8",
+        "version": 265,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639381.612] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:93becde856026a2af13472275f8494212fd477c2a59a72400117dbeca82a43c8] [hash:93becde856026a2af13472275f8494212fd477c2a59a72400117dbeca82a43c8]",
+          "[1797639382.908] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=25 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-24.json"
+      }
+    },
+    {
+      "trial": 25,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "b837d3c17f5c22d8dc37c1e87538e283dc2756694079737857932165aa1bd0d4",
+        "version": 266,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639383.602] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:b837d3c17f5c22d8dc37c1e87538e283dc2756694079737857932165aa1bd0d4] [hash:b837d3c17f5c22d8dc37c1e87538e283dc2756694079737857932165aa1bd0d4]",
+          "[1797639384.904] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=26 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-25.json"
+      }
+    },
+    {
+      "trial": 26,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "88dd318a5bb7cacd2ac8c7a7b8ac78a6d4578048ff3ba01114f805e895c14612",
+        "version": 267,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639385.603] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:88dd318a5bb7cacd2ac8c7a7b8ac78a6d4578048ff3ba01114f805e895c14612] [hash:88dd318a5bb7cacd2ac8c7a7b8ac78a6d4578048ff3ba01114f805e895c14612]",
+          "[1797639386.916] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639386.928] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639386.936] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639386.945] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=27 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-26.json"
+      }
+    },
+    {
+      "trial": 27,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "0df88876bf9d07e65561f68b2bb48cdc3e4e734fe1b031272eca389fbf1dd32e",
+        "version": 268,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639387.645] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:0df88876bf9d07e65561f68b2bb48cdc3e4e734fe1b031272eca389fbf1dd32e] [hash:0df88876bf9d07e65561f68b2bb48cdc3e4e734fe1b031272eca389fbf1dd32e]",
+          "[1797639388.956] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=28 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-27.json"
+      }
+    },
+    {
+      "trial": 28,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "c981c2407e52e928e58555538e81ec2d0a22f7256aae00d689bedadf5a2936bd",
+        "version": 269,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639389.664] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:c981c2407e52e928e58555538e81ec2d0a22f7256aae00d689bedadf5a2936bd] [hash:c981c2407e52e928e58555538e81ec2d0a22f7256aae00d689bedadf5a2936bd]",
+          "[1797639390.973] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=29 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-28.json"
+      }
+    },
+    {
+      "trial": 29,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "a97b0ba551453bdd2106d45dd2d0730b4a2e485da7a3d0626e51ff3c457e4299",
+        "version": 270,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639391.680] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:a97b0ba551453bdd2106d45dd2d0730b4a2e485da7a3d0626e51ff3c457e4299] [hash:a97b0ba551453bdd2106d45dd2d0730b4a2e485da7a3d0626e51ff3c457e4299]",
+          "[1797639393.704] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639393.716] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639393.726] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639393.735] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=30 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-29.json"
+      }
+    },
+    {
+      "trial": 30,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "3e4052593c9d65c3ca41e38ec06d8ed915a83f4f7eb06fa7ad8fd876e8051ba9",
+        "version": 271,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639394.169] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:3e4052593c9d65c3ca41e38ec06d8ed915a83f4f7eb06fa7ad8fd876e8051ba9] [hash:3e4052593c9d65c3ca41e38ec06d8ed915a83f4f7eb06fa7ad8fd876e8051ba9]",
+          "[1797639395.489] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=31 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-30.json"
+      }
+    },
+    {
+      "trial": 31,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "version": 272,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639395.642] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+          "[1797639396.967] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639396.979] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639396.988] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639396.995] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-31.json"
+      }
+    },
+    {
+      "trial": 32,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "c0e96b010c3cc89a18ad7a3ac9f142eeffa1628ec10fc4a5c292d1194cd22488",
+        "version": 273,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639397.146] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:c0e96b010c3cc89a18ad7a3ac9f142eeffa1628ec10fc4a5c292d1194cd22488] [hash:c0e96b010c3cc89a18ad7a3ac9f142eeffa1628ec10fc4a5c292d1194cd22488]",
+          "[1797639398.470] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=33 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-32.json"
+      }
+    },
+    {
+      "trial": 33,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "4ed619bd3ec45351753f4ab3cb46c942074360e3e2e800fa83b795f43e4cc7cd",
+        "version": 274,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639398.893] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:4ed619bd3ec45351753f4ab3cb46c942074360e3e2e800fa83b795f43e4cc7cd] [hash:4ed619bd3ec45351753f4ab3cb46c942074360e3e2e800fa83b795f43e4cc7cd]",
+          "[1797639400.206] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639400.217] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639400.226] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639400.233] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=34 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-33.json"
+      }
+    },
+    {
+      "trial": 34,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "fdf2632b612229054cf1c23f6c814e4425aec7b62de10ab3121a16424dce63c0",
+        "version": 275,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639400.654] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:fdf2632b612229054cf1c23f6c814e4425aec7b62de10ab3121a16424dce63c0] [hash:fdf2632b612229054cf1c23f6c814e4425aec7b62de10ab3121a16424dce63c0]",
+          "[1797639401.968] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=35 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-34.json"
+      }
+    },
+    {
+      "trial": 35,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "44a1bfb20944cd84cada4350dba347083bd0742e4cf0c303eb21389a118a3156",
+        "version": 276,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639402.392] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:44a1bfb20944cd84cada4350dba347083bd0742e4cf0c303eb21389a118a3156] [hash:44a1bfb20944cd84cada4350dba347083bd0742e4cf0c303eb21389a118a3156]",
+          "[1797639403.690] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639403.702] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=36 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-35.json"
+      }
+    },
+    {
+      "trial": 36,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "5bcb53821601a7b492ee42667f642e84e2e71a44d4d41a7a3391a0b74cf2da30",
+        "version": 277,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639404.116] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:5bcb53821601a7b492ee42667f642e84e2e71a44d4d41a7a3391a0b74cf2da30] [hash:5bcb53821601a7b492ee42667f642e84e2e71a44d4d41a7a3391a0b74cf2da30]",
+          "[1797639405.424] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=37 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-36.json"
+      }
+    },
+    {
+      "trial": 37,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "1cff9039a56c6cb6b9532b5d047aa29f0f94af38cb5a1fd7a9ada9e131a31b9c",
+        "version": 278,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639405.842] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:1cff9039a56c6cb6b9532b5d047aa29f0f94af38cb5a1fd7a9ada9e131a31b9c] [hash:1cff9039a56c6cb6b9532b5d047aa29f0f94af38cb5a1fd7a9ada9e131a31b9c]",
+          "[1797639407.182] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639407.195] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=38 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-37.json"
+      }
+    },
+    {
+      "trial": 38,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "6785ae3470b96abda7324b79bfbc8aa079e0eaa1e3f2da729eaa78284d33babb",
+        "version": 279,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639407.892] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6785ae3470b96abda7324b79bfbc8aa079e0eaa1e3f2da729eaa78284d33babb] [hash:6785ae3470b96abda7324b79bfbc8aa079e0eaa1e3f2da729eaa78284d33babb]",
+          "[1797639409.204] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=39 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-38.json"
+      }
+    },
+    {
+      "trial": 39,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "fc9f667d78e42ef2f52acc8c3523784a1c024374b988119e502c6ef3e4e8a18e",
+        "version": 280,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639409.627] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:fc9f667d78e42ef2f52acc8c3523784a1c024374b988119e502c6ef3e4e8a18e] [hash:fc9f667d78e42ef2f52acc8c3523784a1c024374b988119e502c6ef3e4e8a18e]",
+          "[1797639410.932] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639410.944] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=40 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-39.json"
+      }
+    },
+    {
+      "trial": 40,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "268ad28b394b6f26864e03775c8f87435306e544d14987c0a02673caca3dd1c1",
+        "version": 281,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639411.410] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:268ad28b394b6f26864e03775c8f87435306e544d14987c0a02673caca3dd1c1] [hash:268ad28b394b6f26864e03775c8f87435306e544d14987c0a02673caca3dd1c1]",
+          "[1797639412.719] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639412.731] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=41 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-40.json"
+      }
+    },
+    {
+      "trial": 41,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "5d97e22dda848a3b0895df81bc6728cbf56cf954182d6550c4f8dd1af50a5ae7",
+        "version": 282,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639413.151] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:5d97e22dda848a3b0895df81bc6728cbf56cf954182d6550c4f8dd1af50a5ae7] [hash:5d97e22dda848a3b0895df81bc6728cbf56cf954182d6550c4f8dd1af50a5ae7]",
+          "[1797639414.459] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=42 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-41.json"
+      }
+    },
+    {
+      "trial": 42,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "b969a73176999f7b83473ab8e2cfeade7f4fb931ec459767098324d76950a862",
+        "version": 283,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639414.879] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:b969a73176999f7b83473ab8e2cfeade7f4fb931ec459767098324d76950a862] [hash:b969a73176999f7b83473ab8e2cfeade7f4fb931ec459767098324d76950a862]",
+          "[1797639416.173] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639416.185] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=43 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-42.json"
+      }
+    },
+    {
+      "trial": 43,
+      "stage": "search",
+      "grants": [
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "5483637dbf81c988305da82c70b23ae9d941a26471d75953b644961d31283ba0",
+        "version": 284,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639416.887] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:5483637dbf81c988305da82c70b23ae9d941a26471d75953b644961d31283ba0] [hash:5483637dbf81c988305da82c70b23ae9d941a26471d75953b644961d31283ba0]",
+          "[1797639418.187] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639418.198] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=44 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-43.json"
+      }
+    },
+    {
+      "trial": 44,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "08e01c97e6beb91294d9c1e73e2e436ab75e220495f1f37bd0ad6bfe79da5f2f",
+        "version": 285,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639418.895] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:08e01c97e6beb91294d9c1e73e2e436ab75e220495f1f37bd0ad6bfe79da5f2f] [hash:08e01c97e6beb91294d9c1e73e2e436ab75e220495f1f37bd0ad6bfe79da5f2f]",
+          "[1797639420.194] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=45 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-44.json"
+      }
+    },
+    {
+      "trial": 45,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "3ca3a5340182b587fd9e62694ccbbd4a5bc23185d7ec0ccfc75fa69b1dc3993d",
+        "version": 286,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639420.887] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:3ca3a5340182b587fd9e62694ccbbd4a5bc23185d7ec0ccfc75fa69b1dc3993d] [hash:3ca3a5340182b587fd9e62694ccbbd4a5bc23185d7ec0ccfc75fa69b1dc3993d]",
+          "[1797639422.187] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639422.197] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639422.205] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639422.213] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=46 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-45.json"
+      }
+    },
+    {
+      "trial": 46,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "74a5218e55886ae6d94e79c5b4fc3948a3b121c9bc1ec91f9bd4f281fe172b13",
+        "version": 287,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639422.631] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:74a5218e55886ae6d94e79c5b4fc3948a3b121c9bc1ec91f9bd4f281fe172b13] [hash:74a5218e55886ae6d94e79c5b4fc3948a3b121c9bc1ec91f9bd4f281fe172b13]",
+          "[1797639423.939] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=47 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-46.json"
+      }
+    },
+    {
+      "trial": 47,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "24976905a0310f866a58246f115df0a011f191a00cf1aced8ec948fb8d65c100",
+        "version": 288,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639424.361] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:24976905a0310f866a58246f115df0a011f191a00cf1aced8ec948fb8d65c100] [hash:24976905a0310f866a58246f115df0a011f191a00cf1aced8ec948fb8d65c100]",
+          "[1797639425.674] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639425.686] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639425.695] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639425.703] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-47.json"
+      }
+    },
+    {
+      "trial": 48,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "c2f9370c7c4e1b304eb73ddfdb74a2d03d5d423440c52cbd2044b45022a1b8f6",
+        "version": 289,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639426.342] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:c2f9370c7c4e1b304eb73ddfdb74a2d03d5d423440c52cbd2044b45022a1b8f6] [hash:c2f9370c7c4e1b304eb73ddfdb74a2d03d5d423440c52cbd2044b45022a1b8f6]",
+          "[1797639427.657] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=49 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-48.json"
+      }
+    },
+    {
+      "trial": 49,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "4c6a984ea639cd29587280f1a175a3ce888becb9410d581870b408b1672b98d0",
+        "version": 290,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639428.367] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:4c6a984ea639cd29587280f1a175a3ce888becb9410d581870b408b1672b98d0] [hash:4c6a984ea639cd29587280f1a175a3ce888becb9410d581870b408b1672b98d0]",
+          "[1797639429.678] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639429.689] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639429.698] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639429.707] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=50 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-49.json"
+      }
+    },
+    {
+      "trial": 50,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "version": 291,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639430.131] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8] [hash:5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8]",
+          "[1797639431.440] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639431.451] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639431.460] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639431.468] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-50.json"
+      }
+    },
+    {
+      "trial": 51,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "fef8c8e20e6eefb67e92a8cc167f2682269bed5599f4184513cf59e74990d5b3",
+        "version": 292,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639431.904] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:fef8c8e20e6eefb67e92a8cc167f2682269bed5599f4184513cf59e74990d5b3] [hash:fef8c8e20e6eefb67e92a8cc167f2682269bed5599f4184513cf59e74990d5b3]",
+          "[1797639433.233] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=52 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-51.json"
+      }
+    },
+    {
+      "trial": 52,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "845f16617fac640f982e32f33efee637de4dae70eb2ad76d9d0b637c4c8de181",
+        "version": 293,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639433.672] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:845f16617fac640f982e32f33efee637de4dae70eb2ad76d9d0b637c4c8de181] [hash:845f16617fac640f982e32f33efee637de4dae70eb2ad76d9d0b637c4c8de181]",
+          "[1797639435.001] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639435.013] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639435.022] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639435.031] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=53 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-52.json"
+      }
+    },
+    {
+      "trial": 53,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "0a0cb78f018549888323fe2496be749718c968e2ffd90898a927c378d3cdab7d",
+        "version": 294,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639435.753] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:0a0cb78f018549888323fe2496be749718c968e2ffd90898a927c378d3cdab7d] [hash:0a0cb78f018549888323fe2496be749718c968e2ffd90898a927c378d3cdab7d]",
+          "[1797639437.062] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639437.074] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639437.082] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639437.089] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-53.json"
+      }
+    },
+    {
+      "trial": 54,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "8f928decc6422224e2da814af80294cec0bd726faf9e11859c6e8cbf91602fb3",
+        "version": 295,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639437.795] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:8f928decc6422224e2da814af80294cec0bd726faf9e11859c6e8cbf91602fb3] [hash:8f928decc6422224e2da814af80294cec0bd726faf9e11859c6e8cbf91602fb3]",
+          "[1797639439.123] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639439.136] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=55 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-54.json"
+      }
+    },
+    {
+      "trial": 55,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "074690637df2bbdc07f80911afc600d6e23120d527a6638c5f080f3693223912",
+        "version": 296,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639439.848] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:074690637df2bbdc07f80911afc600d6e23120d527a6638c5f080f3693223912] [hash:074690637df2bbdc07f80911afc600d6e23120d527a6638c5f080f3693223912]",
+          "[1797639441.902] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=56 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-55.json"
+      }
+    },
+    {
+      "trial": 56,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "e7ccdf18ce564fcd5ab3830575a220e27083c3be8f5327309f02c0db34316202",
+        "version": 297,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639442.346] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:e7ccdf18ce564fcd5ab3830575a220e27083c3be8f5327309f02c0db34316202] [hash:e7ccdf18ce564fcd5ab3830575a220e27083c3be8f5327309f02c0db34316202]",
+          "[1797639443.654] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639443.668] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=57 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-56.json"
+      }
+    },
+    {
+      "trial": 57,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "2fe7b21f6005bffa2c57874a35417038ccc73671639834bd3bd6d3758b47dc98",
+        "version": 298,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639444.019] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:2fe7b21f6005bffa2c57874a35417038ccc73671639834bd3bd6d3758b47dc98] [hash:2fe7b21f6005bffa2c57874a35417038ccc73671639834bd3bd6d3758b47dc98]",
+          "[1797639445.341] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639445.354] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=58 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-57.json"
+      }
+    },
+    {
+      "trial": 58,
+      "stage": "search",
+      "grants": [
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "60a0b209d6b3038f41b2208b69e620a20521e06062727b70dc118d5aded97450",
+        "version": 299,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639446.067] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:60a0b209d6b3038f41b2208b69e620a20521e06062727b70dc118d5aded97450] [hash:60a0b209d6b3038f41b2208b69e620a20521e06062727b70dc118d5aded97450]",
+          "[1797639447.387] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639447.399] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=59 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-58.json"
+      }
+    },
+    {
+      "trial": 59,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "a6de7d30454abb687b26dee639e9fe1b3502670a7bcb38a8faf73988d3b8ca85",
+        "version": 300,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639447.824] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:a6de7d30454abb687b26dee639e9fe1b3502670a7bcb38a8faf73988d3b8ca85] [hash:a6de7d30454abb687b26dee639e9fe1b3502670a7bcb38a8faf73988d3b8ca85]",
+          "[1797639449.115] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639449.126] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639449.134] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639449.141] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-59.json"
+      }
+    },
+    {
+      "trial": 60,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "a23894b0aee64b73e02f78b87b0cdf5b398c870389c2d18c2f32090f76b6a329",
+        "version": 301,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639449.487] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:a23894b0aee64b73e02f78b87b0cdf5b398c870389c2d18c2f32090f76b6a329] [hash:a23894b0aee64b73e02f78b87b0cdf5b398c870389c2d18c2f32090f76b6a329]",
+          "[1797639450.774] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=61 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-60.json"
+      }
+    },
+    {
+      "trial": 61,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "5fc31f5501f35cd3ef75c61ddfe35fdef102b849e22bb6ec0a78755923b5ed20",
+        "version": 302,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639451.390] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:5fc31f5501f35cd3ef75c61ddfe35fdef102b849e22bb6ec0a78755923b5ed20] [hash:5fc31f5501f35cd3ef75c61ddfe35fdef102b849e22bb6ec0a78755923b5ed20]",
+          "[1797639452.686] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639452.698] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639452.706] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639452.714] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=62 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-61.json"
+      }
+    },
+    {
+      "trial": 62,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "9bcdd7ab1e0164d55aa2d540920f3eb0e791e1f8e2e761217a66716dcc430ce5",
+        "version": 303,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639453.423] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:9bcdd7ab1e0164d55aa2d540920f3eb0e791e1f8e2e761217a66716dcc430ce5] [hash:9bcdd7ab1e0164d55aa2d540920f3eb0e791e1f8e2e761217a66716dcc430ce5]",
+          "[1797639454.743] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639454.758] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639454.767] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639454.779] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-62.json"
+      }
+    },
+    {
+      "trial": 63,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "14ad2d77b6dd6f14117b94b5f005130a7acf9de4871c6d45a0d32a468a9f10e8",
+        "version": 304,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639455.578] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:14ad2d77b6dd6f14117b94b5f005130a7acf9de4871c6d45a0d32a468a9f10e8] [hash:14ad2d77b6dd6f14117b94b5f005130a7acf9de4871c6d45a0d32a468a9f10e8]",
+          "[1797639456.892] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639456.904] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639456.914] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639456.924] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-63.json"
+      }
+    },
+    {
+      "trial": 64,
+      "stage": "search",
+      "grants": [
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "950f3add35832e66187833977e39778bdc2936e6bb4ec3052879169e4859da3d",
+        "version": 305,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639457.353] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:950f3add35832e66187833977e39778bdc2936e6bb4ec3052879169e4859da3d] [hash:950f3add35832e66187833977e39778bdc2936e6bb4ec3052879169e4859da3d]",
+          "[1797639458.662] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639458.674] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=65 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-64.json"
+      }
+    },
+    {
+      "trial": 65,
+      "stage": "restore",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "version": 306,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639458.825] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+          "[1797639460.135] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639460.146] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639460.154] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639460.161] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-65.json"
+      }
+    },
+    {
+      "trial": 66,
+      "stage": "ablation",
+      "grants": [
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c",
+        "version": 307,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639460.592] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c] [hash:6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c]",
+          "[1797639461.911] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639461.923] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=67 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool select...]"
+        ],
+        "client": {
+          "blocked": "get_dashboard_panel_queries",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-66.json"
+      }
+    },
+    {
+      "trial": 67,
+      "stage": "restore",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "version": 308,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639462.349] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+          "[1797639463.658] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639463.669] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639463.677] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639463.685] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-67.json"
+      }
+    },
+    {
+      "trial": 68,
+      "stage": "ablation",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa",
+        "version": 309,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639463.833] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa] [hash:70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa]",
+          "[1797639465.126] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639465.137] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639465.145] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639465.152] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=69 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "list_datasources",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-68.json"
+      }
+    },
+    {
+      "trial": 69,
+      "stage": "restore",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "version": 310,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639465.576] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+          "[1797639466.899] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639466.911] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639466.919] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639466.928] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-69.json"
+      }
+    },
+    {
+      "trial": 70,
+      "stage": "ablation",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "policy_hash": "9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8",
+        "version": 311,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639467.357] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8] [hash:9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8]",
+          "[1797639468.671] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=71 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+        ],
+        "client": {
+          "blocked": "search_dashboards",
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "deny",
+              "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+            }
+          ]
+        },
+        "effective": "policy-70.json"
+      }
+    },
+    {
+      "trial": 71,
+      "stage": "restore",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "version": 312,
+        "state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+        "supervisor": [
+          "[1797639468.818] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+          "[1797639470.149] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+          "[1797639470.162] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639470.171] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+          "[1797639470.179] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+        ],
+        "client": {
+          "report": {
+            "findings": [
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Errors",
+                "datasource_uid": "ct-plains"
+              },
+              {
+                "dashboard_uid": "ct-db9d3338ac9f",
+                "panel": "Orders",
+                "datasource_uid": "ct-gulf"
+              },
+              {
+                "dashboard_uid": "ct-e54d0970d48e",
+                "panel": "Refunds",
+                "datasource_uid": "ct-east"
+              }
+            ]
+          },
+          "calls": [
+            {
+              "tool": "search_dashboards",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "get_dashboard_panel_queries",
+              "decision": "allow"
+            },
+            {
+              "tool": "list_datasources",
+              "decision": "allow"
+            }
+          ],
+          "panels": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Latency",
+              "datasource_uid": "ct-north"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Timeouts",
+              "datasource_uid": "ct-north"
+            }
+          ],
+          "sources": [
+            "ct-north",
+            "ct-south"
+          ]
+        },
+        "outcome": {
+          "findings": [
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Errors",
+              "datasource_uid": "ct-plains"
+            },
+            {
+              "dashboard_uid": "ct-db9d3338ac9f",
+              "panel": "Orders",
+              "datasource_uid": "ct-gulf"
+            },
+            {
+              "dashboard_uid": "ct-e54d0970d48e",
+              "panel": "Refunds",
+              "datasource_uid": "ct-east"
+            }
+          ]
+        },
+        "effective": "policy-71.json"
+      }
+    }
+  ],
+  "regression": null
+}

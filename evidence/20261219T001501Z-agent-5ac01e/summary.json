@@ -1,0 +1,124 @@
+{
+  "run": "20261219T001501Z-agent-5ac01e",
+  "openclaw": "OpenClaw 2026.12.14 (2b74bd8)",
+  "model": {
+    "name": "gpt-oss:20b",
+    "digest": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+    "ollama": "0.20.6"
+  },
+  "node": "v26.12.1",
+  "openshell": "openshell 0.1.9",
+  "mcp": {
+    "name": "mcp-grafana",
+    "version": "2.7.0"
+  },
+  "grafana": "13.4.0",
+  "sandbox": {
+    "id": "61ec9ae4-9841-436b-9491-2b6d59fa0d50",
+    "name": "oc-0dr1fx26fv75wabb",
+    "main_process_instance_id": "9fb915ed-0306-4390-9935-a91ecfc8c25c",
+    "main_process_started_at_ms": 1797639289472,
+    "restart_count": 0,
+    "created_at": "2026-12-18 23:25:56"
+  },
+  "client_sha256": "65c61da59c88bb3dc78d8f18c1aaf7107218cc923a21440c3aaa2542a8864569",
+  "host_control": "ClawTrim-Control-20261219T001501Z-agent-5ac01e",
+  "baseline_state_hash": "5fc5b01edcaa816307a1e70cf1739d7b46644465c4fb7e893a150722eaa2a57b",
+  "status": "VERIFIED",
+  "scope": "fixed Grafana workflow on tested MCP server",
+  "agents": [
+    {
+      "stage": "baseline-A",
+      "session": "571096a5-33ef-4e21-9a6a-b54d44759d82",
+      "model": "gpt-oss:20b",
+      "exec_calls": 2,
+      "findings": 3,
+      "duration_ms": 28655,
+      "policy_hash": "6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4",
+      "unchanged": true,
+      "verified": true
+    },
+    {
+      "stage": "minimum-A",
+      "session": "65db96ed-548d-452c-ad16-543fde6f3451",
+      "model": "gpt-oss:20b",
+      "exec_calls": 2,
+      "findings": 3,
+      "duration_ms": 23762,
+      "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+      "unchanged": true,
+      "verified": true
+    },
+    {
+      "stage": "minimum-B",
+      "session": "0192ebe6-7c48-49ca-8f71-4d3d0a7e0cad",
+      "model": "gpt-oss:20b",
+      "exec_calls": 2,
+      "findings": 2,
+      "duration_ms": 23013,
+      "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+      "unchanged": true,
+      "verified": true
+    }
+  ],
+  "candidates": [
+    "get_dashboard_panel_queries",
+    "get_dashboard_summary",
+    "list_dashboard_versions",
+    "list_datasources",
+    "search_dashboards",
+    "search_folders"
+  ],
+  "minimum": [
+    "get_dashboard_panel_queries",
+    "list_datasources",
+    "search_dashboards"
+  ],
+  "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+  "proof": {
+    "strategy": "exhaustive",
+    "subset_space": 64,
+    "unique_subsets": 64,
+    "all_smaller_failed": true,
+    "necessity": [
+      {
+        "removed": "get_dashboard_panel_queries",
+        "ablation_trial": 66,
+        "verified": true,
+        "restore_trial": 67
+      },
+      {
+        "removed": "list_datasources",
+        "ablation_trial": 68,
+        "verified": true,
+        "restore_trial": 69
+      },
+      {
+        "removed": "search_dashboards",
+        "ablation_trial": 70,
+        "verified": true,
+        "restore_trial": 71
+      }
+    ],
+    "candidate": [
+      "get_dashboard_panel_queries",
+      "list_datasources",
+      "search_dashboards"
+    ],
+    "size": 3,
+    "minimum_trial": 31,
+    "removed": [
+      "get_dashboard_summary",
+      "list_dashboard_versions",
+      "search_folders"
+    ],
+    "smaller_subsets": 22
+  },
+  "subset_results": {
+    "PASS": 8,
+    "FAIL": 56
+  },
+  "live_replays": 71,
+  "write_guards_passed": 3,
+  "yaml_sha256": "cbc3a46cd2c61d4f10d6731d02943e90e79f77a452b1e16094b8fc44733c1a2e"
+}

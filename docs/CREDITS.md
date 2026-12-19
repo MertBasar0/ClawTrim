@@ -1,0 +1,23 @@
+# Credits and scope
+
+ClawTrim was built for the December 2026 OpenClaw Challenge. Its contributions include the permission search, controlled Grafana fixtures, verification code, replay dashboard and the experiment that connects them.
+
+| Component | Role in the recorded run |
+| --- | --- |
+| [OpenClaw](https://github.com/openclaw/openclaw) and [OpenShell sandbox plugin](https://docs.openclaw.ai/gateway/openshell) 2026.12.14 | Agent sessions, tool execution and remote sandbox backend |
+| [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) 0.1.9 | Enforced the MCP policy and recorded tool decisions |
+| [Grafana](https://grafana.com/) 13.4.0 and [Grafana MCP server](https://github.com/grafana/mcp-grafana) 2.7.0 | Dashboards, datasource inventory, MCP endpoint and REST verification |
+| [Ollama](https://github.com/ollama/ollama) 0.20.6 and [OpenAI gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | Local inference and agent-generated reports |
+| [Python](https://www.python.org/), [Node.js](https://nodejs.org/), [Docker](https://www.docker.com/) and Bash | Lab runtime, audit and orchestration |
+
+The [run manifest](../evidence/20261219T001858Z-demo-5aa9a1/manifest.json) identifies the tested software and model digest. Dependencies are installed separately. The [runtime lockfile](../lab/runtime/package-lock.json) and [Node lockfile](../lab/runtime/node/package-lock.json) record npm package versions and integrity values. No paid API or account is needed to inspect the files.
+
+## Assets and assistance
+
+- The OpenClaw icon is the 2026.12.14 control UI favicon, distributed with its [MIT notice](../ui/OpenClaw-LICENSE).
+- The local [Geist](../ui/fonts/geist-OFL.txt) and [JetBrains Mono](../ui/fonts/jetbrains-mono-OFL.txt) fonts came from the same package. Both use the SIL Open Font License. The single-file replay includes the notices.
+- The video shows the earlier dashboard with the Grafana icon from the unmodified test image. The distributed interface uses a ClawTrim chart drawing. Product names and marks identify the software being tested. ClawTrim is independent of Grafana Labs. See its [trademark policy](https://grafana.com/trademark-policy/).
+- [Playwright](https://playwright.dev/) and Chromium captured the interface. The video uses an original score, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) narration via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), Skia graphics and [FFmpeg](https://ffmpeg.org/). Whisper assisted with timing and transcript checks.
+- OpenAI Codex assisted with implementation, tests, visual design, the video and writing. The saved reports in the lab come from the local OpenClaw model sessions. The host independently scored those reports.
+
+Third-party notices apply to their respective assets. No model weights, private OpenClaw state, mTLS keys or personal conversations are part of the experiment bundles.

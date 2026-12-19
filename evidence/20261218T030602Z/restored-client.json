@@ -1,0 +1,101 @@
+{
+  "initialize": {
+    "action": "initialize",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "logging": {},
+          "resources": {
+            "listChanged": true
+          },
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "protocolVersion": "2025-11-25",
+        "serverInfo": {
+          "name": "mcp-grafana",
+          "version": "2.7.0"
+        }
+      }
+    }
+  },
+  "notifications/initialized": {
+    "action": "notifications/initialized",
+    "status": 202,
+    "payload": ""
+  },
+  "tools/list": {
+    "action": "tools/list",
+    "status": 200,
+    "payload": {
+      "tools": [
+        "create_folder",
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ]
+    }
+  },
+  "search_dashboards": {
+    "action": "search_dashboards",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"dashboards\":[{\"uid\":\"clawtrim-checkout\",\"title\":\"ClawTrim Checkout\",\"url\":\"/d/clawtrim-checkout/clawtrim-checkout\",\"type\":\"dash-db\"}],\"total\":1,\"hasMore\":false}"
+          }
+        ]
+      }
+    }
+  },
+  "create_folder": {
+    "action": "create_folder",
+    "status": 403,
+    "payload": {
+      "error": "policy_denied",
+      "policy": "grafana",
+      "rule": "POST /mcp",
+      "detail": "MCP request blocked by a deny rule; ask the policy owner to review deny_rules and tool selectors",
+      "layer": "l7",
+      "protocol": "rest",
+      "method": "POST",
+      "path": "/mcp",
+      "host": "172.19.0.3",
+      "port": 8000,
+      "binary": "/usr/local/bin/python3.12",
+      "rule_missing": {
+        "type": "rest_allow",
+        "layer": "l7",
+        "method": "POST",
+        "path": "/mcp",
+        "host": "172.19.0.3",
+        "port": 8000,
+        "binary": "/usr/local/bin/python3.12"
+      },
+      "next_steps": []
+    }
+  },
+  "get_dashboard_panel_queries": {
+    "action": "get_dashboard_panel_queries",
+    "status": 200,
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "[{\"title\":\"Checkout latency\",\"query\":\"up\",\"datasource\":{\"uid\":\"metrics-missing\",\"type\":\"prometheus\"},\"refId\":\"A\"}]"
+          }
+        ]
+      }
+    }
+  }
+}

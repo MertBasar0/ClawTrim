@@ -1,0 +1,156 @@
+1
+00:00:00,335 --> 00:00:03,375
+Can OpenClaw find
+every broken Grafana panel
+
+2
+00:00:03,390 --> 00:00:04,900
+with half the permissions?
+
+3
+00:00:05,045 --> 00:00:08,032
+And what happens
+when the same agent tries to write?
+
+4
+00:00:08,335 --> 00:00:11,630
+This is ClawTrim.
+Let's replay a verified run.
+
+5
+00:00:11,875 --> 00:00:14,648
+OpenClaw has six permissions and one job.
+
+6
+00:00:14,915 --> 00:00:17,924
+Find the panels
+that point to missing data sources.
+
+7
+00:00:18,075 --> 00:00:20,035
+The agent reads the panel queries
+
+8
+00:00:20,050 --> 00:00:22,192
+and lists the available sources.
+
+9
+00:00:22,395 --> 00:00:24,615
+ClawTrim replays that workflow
+
+10
+00:00:24,630 --> 00:00:28,347
+under all 64 combinations
+of those six permissions.
+
+11
+00:00:28,515 --> 00:00:31,415
+NVIDIA OpenShell enforces each policy
+
+12
+00:00:31,430 --> 00:00:33,528
+on real MCP traffic.
+
+13
+00:00:33,855 --> 00:00:36,725
+Watch trial 12. We can read the queries,
+
+14
+00:00:36,740 --> 00:00:38,612
+but we can't list the data sources.
+
+15
+00:00:38,835 --> 00:00:41,635
+Trial 31 adds that one permission.
+
+16
+00:00:41,650 --> 00:00:43,166
+The diagnosis works.
+
+17
+00:00:43,355 --> 00:00:45,285
+Only eight combinations pass.
+
+18
+00:00:45,300 --> 00:00:47,664
+Every set with fewer than three fails.
+
+19
+00:00:47,965 --> 00:00:51,976
+With just three tools,
+OpenClaw finds all three broken panels.
+
+20
+00:00:52,125 --> 00:00:55,154
+On fresh dashboards,
+it catches both new issues.
+
+21
+00:00:55,415 --> 00:00:56,965
+Now watch the final session.
+
+22
+00:00:56,980 --> 00:00:58,651
+Four reads go through.
+
+23
+00:00:59,035 --> 00:01:02,253
+Then we ask the very same agent
+to create a folder.
+
+24
+00:01:02,485 --> 00:01:04,435
+OpenShell blocks the request.
+
+25
+00:01:04,450 --> 00:01:06,445
+HTTP 403.
+
+26
+00:01:06,755 --> 00:01:08,375
+Look at the supervisor log.
+
+27
+00:01:08,390 --> 00:01:10,659
+Both calls use the same endpoint.
+
+28
+00:01:10,915 --> 00:01:14,110
+OpenShell checks the tool name
+and rejects the write.
+
+29
+00:01:14,415 --> 00:01:16,226
+Grafana stays unchanged.
+
+30
+00:01:16,475 --> 00:01:19,365
+The agent still gets
+all three diagnoses right,
+
+31
+00:01:19,380 --> 00:01:21,766
+down to the missing data source IDs.
+
+32
+00:01:21,935 --> 00:01:25,178
+ClawTrim checks them
+against Grafana's own API.
+
+33
+00:01:25,345 --> 00:01:28,645
+Here's the verified policy.
+Three reads allowed,
+
+34
+00:01:28,660 --> 00:01:30,998
+and the original write block
+still in place.
+
+35
+00:01:31,215 --> 00:01:33,575
+That's ClawTrim. Half the permissions.
+
+36
+00:01:33,590 --> 00:01:35,396
+Every broken panel found.

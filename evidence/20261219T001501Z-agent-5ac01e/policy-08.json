@@ -1,0 +1,85 @@
+{
+  "active_version": 249,
+  "config_revision": 8470167818421718393,
+  "hash": "18fb11d68f6c8ce5f296b88391fefeca8eb20f4e327afe8438ebf714e5d5cf9e",
+  "policy": {
+    "filesystem_policy": {
+      "include_workdir": false,
+      "read_only": [
+        "/usr",
+        "/lib",
+        "/bin",
+        "/etc",
+        "/dev",
+        "/proc"
+      ],
+      "read_write": [
+        "/sandbox",
+        "/agent",
+        "/tmp"
+      ]
+    },
+    "landlock": {
+      "compatibility": "hard_requirement"
+    },
+    "network_policies": {
+      "grafana": {
+        "binaries": [
+          {
+            "path": "/usr/local/bin/python3.12"
+          }
+        ],
+        "endpoints": [
+          {
+            "deny_rules": [
+              {
+                "method": "tools/call",
+                "tool": "create_folder"
+              }
+            ],
+            "enforcement": "enforce",
+            "host": "172.19.0.3",
+            "mcp": {
+              "versions": [
+                "2025-11-25"
+              ]
+            },
+            "path": "/mcp",
+            "port": 8000,
+            "protocol": "mcp",
+            "rules": [
+              {
+                "allow": {
+                  "method": "initialize"
+                }
+              },
+              {
+                "allow": {
+                  "method": "notifications/initialized"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/list"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/call",
+                  "tool": "search_folders"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "grafana"
+      }
+    },
+    "version": 1
+  },
+  "policy_source": "sandbox",
+  "sandbox": "oc-0dr1fx26fv75wabb",
+  "scope": "sandbox",
+  "status": "effective",
+  "version": 249
+}

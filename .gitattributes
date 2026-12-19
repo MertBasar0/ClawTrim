@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.woff2 binary
+*.mp4 binary
+*.jpg binary
+*.png binary
+# Keep recorded evidence byte-identical on checkout, including on Windows.
+evidence/** -text
+demo/replay.html linguist-generated=true

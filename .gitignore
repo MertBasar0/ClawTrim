@@ -1,0 +1,22 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.key
+*.pem
+*.crt
+*.p12
+*.snap
+*.sqlite*
+*.log
+.DS_Store
+/submit-local/
+
+# Only the SDK check and the audited search/demo pair are publication fixtures.
+/evidence/*
+!/evidence/20261218T030602Z/
+!/evidence/20261218T030602Z/*-openshell.log
+!/evidence/20261219T001501Z-agent-5ac01e/
+!/evidence/20261219T001858Z-demo-5aa9a1/

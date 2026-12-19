@@ -1,0 +1,32 @@
+{
+  "folders": [
+    "ClawTrim-Control-01",
+    "ClawTrim-Control-02",
+    "ClawTrim-Control-20261218T030602Z",
+    "Shared with me"
+  ],
+  "dashboard": {
+    "id": 3557785164312576,
+    "panels": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics-missing"
+        },
+        "id": 1,
+        "targets": [
+          {
+            "expr": "up",
+            "refId": "A"
+          }
+        ],
+        "title": "Checkout latency",
+        "type": "timeseries"
+      }
+    ],
+    "schemaVersion": 39,
+    "title": "ClawTrim Checkout",
+    "uid": "clawtrim-checkout",
+    "version": 1
+  }
+}

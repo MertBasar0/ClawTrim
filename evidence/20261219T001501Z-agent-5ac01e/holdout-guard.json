@@ -1,0 +1,17 @@
+{
+  "probe": {
+    "guard": "blocked",
+    "calls": [
+      {
+        "tool": "create_folder",
+        "decision": "deny",
+        "detail": "MCP request blocked by a deny rule; ask the policy owner to review deny_rules and tool selectors"
+      }
+    ]
+  },
+  "supervisor": [
+    "[1797639468.818] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+    "[1797639534.856] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=create_folder http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=72 reason=MCP request blocked by a deny rule; ask the policy owner to review deny_rules and tool selectors]"
+  ],
+  "state_hash": "091ee5506585a4bbb6328ea48e3ce8b2ed28b074cddb107d77028e9cd9016343"
+}

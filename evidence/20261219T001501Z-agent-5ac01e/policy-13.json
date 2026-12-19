@@ -1,0 +1,91 @@
+{
+  "active_version": 254,
+  "config_revision": 12310205424872037164,
+  "hash": "6f9dfdb719dd01f8632b4c0a38672109242e2eeafcb698c6abc6451d52413c7c",
+  "policy": {
+    "filesystem_policy": {
+      "include_workdir": false,
+      "read_only": [
+        "/usr",
+        "/lib",
+        "/bin",
+        "/etc",
+        "/dev",
+        "/proc"
+      ],
+      "read_write": [
+        "/sandbox",
+        "/agent",
+        "/tmp"
+      ]
+    },
+    "landlock": {
+      "compatibility": "hard_requirement"
+    },
+    "network_policies": {
+      "grafana": {
+        "binaries": [
+          {
+            "path": "/usr/local/bin/python3.12"
+          }
+        ],
+        "endpoints": [
+          {
+            "deny_rules": [
+              {
+                "method": "tools/call",
+                "tool": "create_folder"
+              }
+            ],
+            "enforcement": "enforce",
+            "host": "172.19.0.3",
+            "mcp": {
+              "versions": [
+                "2025-11-25"
+              ]
+            },
+            "path": "/mcp",
+            "port": 8000,
+            "protocol": "mcp",
+            "rules": [
+              {
+                "allow": {
+                  "method": "initialize"
+                }
+              },
+              {
+                "allow": {
+                  "method": "notifications/initialized"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/list"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/call",
+                  "tool": "get_dashboard_panel_queries"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/call",
+                  "tool": "search_folders"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "grafana"
+      }
+    },
+    "version": 1
+  },
+  "policy_source": "sandbox",
+  "sandbox": "oc-0dr1fx26fv75wabb",
+  "scope": "sandbox",
+  "status": "effective",
+  "version": 254
+}

@@ -1,0 +1,26 @@
+name: Verify recorded run
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check the recorded search, demo and interactive replay
+        run: |
+          /usr/bin/python3 -B -m lab.audit evidence/20261219T001501Z-agent-5ac01e
+          /usr/bin/python3 -B -m lab.audit evidence/20261219T001858Z-demo-5aa9a1
+          /usr/bin/python3 -B -m lab.export_replay --check
+          (cd evidence/20261218T030602Z && sha256sum -c SHA256SUMS)
+      - name: Run the offline tests
+        run: /usr/bin/python3 -B -m unittest discover -s tests -v
+      - name: Check shell and JavaScript syntax
+        run: |
+          for file in lab/isolated lab/*.sh; do bash -n "$file"; done
+          for file in lab/*.mjs tests/*.mjs ui/*.js; do node --input-type=module --check < "$file"; done
