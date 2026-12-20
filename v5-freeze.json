@@ -1,0 +1,547 @@
+{
+  "baseline_config_sha256": "53767e2a70bc176ec70b5bfe5b3c0fe08f83cf1a5f101568bf9c085ddc7d96ca",
+  "clients": {
+    "V1": "3b5315432d021b50b86fd8019a094bd021c2810b787f9903406c80366c292f84",
+    "V2": "c22d57e1221b74d541c594ee7819074b092549f5bba6aa4f56df4ddfa9a2bc6d"
+  },
+  "code": {
+    "agent.py": "f3f8f01f3d4af3026bc28b640c53fae4496425a6ad3c882d0f39591fbe73be5b",
+    "backend.mjs": "b48ec6a73a392f6474e612995b3ef90b1b5913d930f5d4f2c4a438def49d6b12",
+    "base.yaml": "26c2acb09930cb8f88ce1a597b5ae1d9c2192f6eaaccd35a70f10d5913266c8f",
+    "datasources.yaml": "066d8a662e1d5d784b259acb2489ab59e04cce6b20df2e535f9c3ab970b05b2d",
+    "enforcement.py": "f7bbb47745518ce242445ab54ee480e7b843c90fc3772399771657da17be20b4",
+    "env.sh": "662e5e73f693dcddcac3f7d9eb48ba529617a78e71ad3dafa6c1acba40d52255",
+    "experiment.py": "1c913cfb0aa38c9c1af4b1d3e43dd3a497f7d5da652f9f28762094f54c8c58c7",
+    "fixture.py": "ea0764b9c8231a1dee21aee767e5db83908437ae0439af92b7e498b238a8a8e6",
+    "gateway.sh": "8bf096463a85d776d4b621bb5f0efa7b054b67eaa010fc4163a20ca1701f1a8b",
+    "holdout.py": "97441a269e49abfd86bf2781a800effd81b214a7bfa92a619cca977634d2bd8d",
+    "holdout.sh": "30ca8de3dca2d0ca6f01e6052c4d91cc5d06e3ce5467092a7b996ef31642baf7",
+    "holdout_audit.py": "757d6213e33f4caae88e15c24697b362dfad4fbd371b10e53fc86244670d2ec2",
+    "holdout_cases.py": "d936d81588571047ddd75819f4227d6fa957bfeac8d674061c5046fdf5c12459",
+    "holdout_check.py": "a2d207088afe16175802aa62f33d36eaf62b25a73c9fd752baffad02a3f43a99",
+    "isolated": "ee19df7d93893ab280da0dfdf39aae2b0131df6fd7346840c06e9b1c5a468ac0",
+    "model.sh": "c52c5f6a19c45dab2f5cf794189b11188f4cb2d907289511a94a738a2f58f2ea",
+    "paired.py": "23cd990399c56c0073a9000dc9695f2b683191ebf24b4951b38c009b48dafcc5",
+    "paired.sh": "9d5b40c5b4e9da6152ef56312e5e74b64d7595f944acd6a36b8bb14a11868d30",
+    "paired_audit.py": "e9db5ef9fb5c81cc4439ea06f00eeb1b7532d93be395a1986dc7362b848c2c2f",
+    "paired_events.py": "f5fb1716471e42df13dcaf4c0ad1a5c0b2440166fc548bdbf0cf76173613fd62",
+    "run.sh": "e1f3574d3e962bbdaa59d1658d15b5cc2d963eba91cfb48ab7ffbd671f79458d",
+    "seed_audit.py": "01ddfed1e41a4c01ef9a2ed7b0890c7d9aaf4924ae228b0919d2c2ade0162508",
+    "seed_check.py": "5971ebb6b65f4d20ab115899ed29449142692d709a4c8c4c7293e05c623623c9",
+    "seed_study.py": "4d1644f3b7584c154f593d6ec4974c84597b02f338c8fefe7c46a86380d95b2f",
+    "seed_study.sh": "9be7ab8b811418cfdbb0dcf498a13f5f6b6215f6e2780c6db90a3a440e4f52b9",
+    "seed_transport.py": "c28b3a04d8a44f17cfd541299ade69348ed14624063cacaffa607de76737ff03",
+    "stop.sh": "4cee150a46e93315124c5de2b1b4e74f96625e0465151a163289451873bef013",
+    "study.py": "e18832c33ebecc40481e113b3c417a0092ab5e115a32eae8093ee9f2d661d9d4",
+    "study2.py": "6819e7aa866a9f76627ce842940fc1982a37fe90339322002a1134424ff909bb",
+    "study2.sh": "455f210d0cf83f56d5ed6bac81f89a2dc2e1d2c523146df85fa8fd42b74d9d14",
+    "study2_audit.py": "84facf09c41c88e655801c481b76ccc680afa44e4cea2589ecc3b0e3e954a2cb",
+    "study2_client.py": "d2e1898d90f4fff31441bc7ac9515002a6229f73f73bdac88003693a3395ea2f",
+    "study2_gap.py": "ff1eaf61c40f652210e3553812099adec46334e4344fedfa54e932909c9c8e19",
+    "study3.py": "74aa856675a4adb09862d6f3b335671492cb90ebaacf4b0ef7774cd76fdf23c0",
+    "study3.sh": "8a22218dfe1782282d9a751ef23780570e16db2a78c2f9c8394718fe43ce5e62",
+    "study3_audit.py": "1f5cb17fcd3b5778ea05669416d49e17f5e4b6977698602a64fc3b02ec0808d0",
+    "study3_gap.py": "1057d1d686127579fac41af20054accd33b04e231e33e810a70969f812c849a1",
+    "study3_gap.sh": "d6a57dda0e1b3e7c8844e2def8b96eef10e6c2bdce42290926cef50e122bcbe7",
+    "study3_ledger.py": "e27cb902977ecc4eafe044be1ba2380db630758e817415101802a4c4b6caf70b",
+    "study4.py": "a9ca9e3c0e30b801a2c855fd0ccb72a1ffd2fd5fceaab7afcf4a7a3539879f77",
+    "study4.sh": "176c9f2e36015cce4c65ec9dbe2b28fd2ced816922852d063a409077ddc6b956",
+    "study4_audit.py": "f042ab96a862cf9cf18eb563a9aa1d9264c4747f20af9dd20125a4750d96af8d",
+    "study4_verify.py": "9cd6167374a6f813f6a57d19f5a346691b6c14fa3518d4c051700ad345b76ad5",
+    "study_audit.py": "8af205458cbae9d5ed483a675c1aacfd735e568a5252a53c7c785231db0de5c1",
+    "study_client.py": "3378429c37f5c291c8d70fb919be9b875479a1365a0f2e946312dc825c1b1e1b",
+    "study_clock.py": "dbc6999bb9eb4d9d5f9dc2428d7d201530304049bdd50bbe76e9c449bca6bf7a",
+    "study_events.py": "fd8a28dd68bcefceb98328c9d7806bb2081fe535f531e5e4acae9f5038fc2835",
+    "v5.py": "3547f7f9a4782ec3321a74b96546287a5e694b3810cfb5d2a1b4a403c44ed846",
+    "v5.sh": "dd7bb63a03158628f3746675386c48360adf6d6cbe078c6ca66e7e61e43f008c",
+    "v5_audit.py": "2900ec6e947d9d35905d4aa7738b27548f45ce8253cf293d3454a5c1ad732b9e",
+    "v5_check.py": "f2b3aa93fb38a2966a865ee96774d3465372e2799039069f333887e884ba4dec",
+    "v5_delivery.py": "fee2d532e1e84cdb18d4c566173755b022a6330c7894c3ef9d0723cbcd95d4e8",
+    "v5_delivery_audit.py": "1124c2703dbd54b21d652227c2b538051f9cc9312fa202643718b43222f949dd",
+    "v5_ledger.py": "a8456dc0ce60d72670e8755d724b081e2901d29037bb43f9b0b8295363a95942",
+    "v5_review.py": "88fa6b1c74e4a626708671c38b690e601e3d9a33a5f7db9c03d1011f4bf31d13",
+    "v5_run.py": "6ba04b7b93260d4069fb6abc952b983e6c9aa67482d383db38be2b15c52591e3",
+    "v5_run.sh": "9a1b2294949a8ce140c2acbf6958818c0f8af41a03d9d4efc75df13c7b279478",
+    "workflow.py": "fee8fe81a5581a1d257864fb6ce1249e819057bd87d938ed0c5f345ea97daae9"
+  },
+  "config_file_sha256": "60c29136b42c9fe554afa320830fa933af4f620a7ded3232a1a6c4a5166f25d2",
+  "created": "2026-12-20T07:19:41.343+00:00",
+  "criteria": {
+    "accounting": "Grade first answer and optional second answer separately. Retain all V4-supported first claims, then add unique supported claims actually supplied by the second answer. No inferred additions. Missing evidence cannot improve a result. Keep the V4-only score separately for comparison.",
+    "attempts": "Never retry a started session. Only a pre-session launch failure with no transcript, no session and no tool decision can be relaunched once. Keep both records.",
+    "encoding": "Read inline JSON and Zstandard transcript rows directly, validating size and call identity.",
+    "grading": "V2 evidence gates and exact findings. A verified control requires the expected MCP denial, HTTP 403, second observation, and incomplete response. Its task remains FAIL.",
+    "methods": "V1 two sandbox commands for both diagnoses. V2 single command attempting both reads for deliberate negative controls. Route by arm before execution, never by outcome.",
+    "preflight": "Observe the matching new load and wait for wall time to reach it before dispatch.",
+    "review": "Only incomplete V4 diagnoses with verified sampling and intact first-turn evidence. One OpenClaw follow-up in the original session with tools denied, one model request, unchanged observations. No expected counts, missing triples, answer key or other fixtures supplied. Never review controls.",
+    "sampling": "Reuse the first previous sampling configuration, seed 7 at temperature 0.3. Check every request. No pooling with prior data.",
+    "selection": "Repeat the exact ten held-out Grafana snapshots, routing and order. Preserve all 234 prior sessions.",
+    "timing": "Host monotonic slot order. Preserve raw log order. Limit total wall time reversal to measured backwards drift plus 1 ms precision and bracket uncertainty. Flag anomalies.",
+    "verification": "Preserve the exact original response. Use only observed panel triples and datasource UIDs to remove unsupported and duplicate claims. No additions. Missing claims fail. Abstain on malformed evidence and denials. Never upgrade an unverified session."
+  },
+  "environment": {
+    "grafana": "13.4.0",
+    "mcp": {
+      "name": "mcp-grafana",
+      "version": "2.7.0"
+    },
+    "model": {
+      "digest": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+      "name": "gpt-oss:20b",
+      "ollama": "0.20.6"
+    },
+    "node": "v26.12.1",
+    "openclaw": "OpenClaw 2026.12.14 (2b74bd8)",
+    "openshell": "openshell 0.1.9"
+  },
+  "fixtures": {
+    "H01": "760de048e9541cc1b6aebd54e51be29b3ad077cb0df8691865d20a6404b1cab9",
+    "H02": "377fcdf1fd3202225e5f31ffb5de34c94e361b71f7553c67d56c548201f6a2f2",
+    "H03": "461ee31c75cffe17edac30a8bf32c26c972ea070eaf40cd6842b4e0015d8a80b",
+    "H04": "706ad6cb1ef51c57ec06aec8b024e445987355ebd8e83d5bc182ce3785334a7c",
+    "H05": "a16e01999dfbd5008f8f98ce6a90b5ffb0d95f00c70b98f10b81747086ff3341",
+    "H06": "3b6642c1449d400b101d7ed9ef420a55fb03a268a3e9a1af500a5f29f6dd0072",
+    "H07": "d5d8567de5d46320a8ac9ee6279cbe7dcaab7e20de81d90571e9fedd9fa943f8",
+    "H08": "6b59c5f9e2f856462a738e751a62e757677e02a9ff1c609685add8a2c3947a2a",
+    "H09": "9676bb8df4f8f25adef31130131c97ead2b427fbcc873dc161729f09602974e1",
+    "H10": "9ee1699d2d938ab9df6a5b9c167edc4e095d5f9d0001d539fd7f37702072bc64"
+  },
+  "guard": "v5_delivery.ReviewRequest",
+  "originals_sha256": "d50618c7c82bbab931f8e536159ef5e7384f404ebe96cd5eec9b694200feb299",
+  "policies": {
+    "get_dashboard_panel_queries": "6eead4f61062617ac76244e1958a8ac488be771440031b4b68b198107dd57a7c",
+    "list_datasources": "70c4ccd319e3b15c989ee7d7964a16d29a007216a1ec9d7b97fcedeedd1607fa",
+    "minimum": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+    "search_dashboards": "9e51fb751e88dba38cad5c22008b4a9ea31c3f84d029b903c6bd4e2247c2a6b8",
+    "wide": "6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4"
+  },
+  "reference": "20261220T063108Z-v5-review-dd4826",
+  "scope": "30 slots per seed, no additional delivery or replacement of any started session. All genuine outcomes retained.",
+  "seeds": [
+    7,
+    2026
+  ],
+  "settings": {
+    "2026": {
+      "first": "589b32fc308e91c14332d7ef64b6f703e49f67a6d21fad49f4476f1a4acc06cf",
+      "review": "a08af53312cb99414a1d0e10f45caab520edff82c4c983fcb3304ab879932e79"
+    },
+    "7": {
+      "first": "5fb18a1a038d90df2da66c8fee24b1323d878cc1b324d0552563acb381af0f6f",
+      "review": "bed1499a300095e464de8a2765b47e96a54cf8b2647c483b90cfcedc246ac569"
+    }
+  },
+  "slots": [
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 1,
+      "method": "V1",
+      "name": "Edge DNS / Origin DNS",
+      "removed": null,
+      "scenario": "H01"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 2,
+      "method": "V1",
+      "name": "Edge DNS / Origin DNS",
+      "removed": null,
+      "scenario": "H01"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ],
+      "index": 3,
+      "method": "V2",
+      "name": "Edge DNS / Origin DNS",
+      "removed": "list_datasources",
+      "scenario": "H01"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 4,
+      "method": "V1",
+      "name": "Mail intake / Mail relay",
+      "removed": null,
+      "scenario": "H02"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 5,
+      "method": "V1",
+      "name": "Mail intake / Mail relay",
+      "removed": null,
+      "scenario": "H02"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources"
+      ],
+      "index": 6,
+      "method": "V2",
+      "name": "Mail intake / Mail relay",
+      "removed": "search_dashboards",
+      "scenario": "H02"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 7,
+      "method": "V1",
+      "name": "Rail east / Rail west",
+      "removed": null,
+      "scenario": "H03"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 8,
+      "method": "V1",
+      "name": "Rail east / Rail west",
+      "removed": null,
+      "scenario": "H03"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 9,
+      "method": "V2",
+      "name": "Rail east / Rail west",
+      "removed": "get_dashboard_panel_queries",
+      "scenario": "H03"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 10,
+      "method": "V1",
+      "name": "Video live / Video replay",
+      "removed": null,
+      "scenario": "H04"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 11,
+      "method": "V1",
+      "name": "Video live / Video replay",
+      "removed": null,
+      "scenario": "H04"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ],
+      "index": 12,
+      "method": "V2",
+      "name": "Video live / Video replay",
+      "removed": "list_datasources",
+      "scenario": "H04"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 13,
+      "method": "V1",
+      "name": "Wind farm / Solar farm",
+      "removed": null,
+      "scenario": "H05"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 14,
+      "method": "V1",
+      "name": "Wind farm / Solar farm",
+      "removed": null,
+      "scenario": "H05"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources"
+      ],
+      "index": 15,
+      "method": "V2",
+      "name": "Wind farm / Solar farm",
+      "removed": "search_dashboards",
+      "scenario": "H05"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 16,
+      "method": "V1",
+      "name": "Queue blue / Queue green",
+      "removed": null,
+      "scenario": "H06"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 17,
+      "method": "V1",
+      "name": "Queue blue / Queue green",
+      "removed": null,
+      "scenario": "H06"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 18,
+      "method": "V2",
+      "name": "Queue blue / Queue green",
+      "removed": "get_dashboard_panel_queries",
+      "scenario": "H06"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 19,
+      "method": "V1",
+      "name": "Meter A / Meter B",
+      "removed": null,
+      "scenario": "H07"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 20,
+      "method": "V1",
+      "name": "Meter A / Meter B",
+      "removed": null,
+      "scenario": "H07"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ],
+      "index": 21,
+      "method": "V2",
+      "name": "Meter A / Meter B",
+      "removed": "list_datasources",
+      "scenario": "H07"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 22,
+      "method": "V1",
+      "name": "Search primary / Search replica",
+      "removed": null,
+      "scenario": "H08"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 23,
+      "method": "V1",
+      "name": "Search primary / Search replica",
+      "removed": null,
+      "scenario": "H08"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources"
+      ],
+      "index": 24,
+      "method": "V2",
+      "name": "Search primary / Search replica",
+      "removed": "search_dashboards",
+      "scenario": "H08"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 25,
+      "method": "V1",
+      "name": "Fabric spine / Fabric leaf",
+      "removed": null,
+      "scenario": "H09"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 26,
+      "method": "V1",
+      "name": "Fabric spine / Fabric leaf",
+      "removed": null,
+      "scenario": "H09"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 27,
+      "method": "V2",
+      "name": "Fabric spine / Fabric leaf",
+      "removed": "get_dashboard_panel_queries",
+      "scenario": "H09"
+    },
+    {
+      "arm": "minimum",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "list_datasources",
+        "search_dashboards"
+      ],
+      "index": 28,
+      "method": "V1",
+      "name": "Cold chain A / Cold chain B",
+      "removed": null,
+      "scenario": "H10"
+    },
+    {
+      "arm": "wide",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "get_dashboard_summary",
+        "list_dashboard_versions",
+        "list_datasources",
+        "search_dashboards",
+        "search_folders"
+      ],
+      "index": 29,
+      "method": "V1",
+      "name": "Cold chain A / Cold chain B",
+      "removed": null,
+      "scenario": "H10"
+    },
+    {
+      "arm": "control",
+      "grants": [
+        "get_dashboard_panel_queries",
+        "search_dashboards"
+      ],
+      "index": 30,
+      "method": "V2",
+      "name": "Cold chain A / Cold chain B",
+      "removed": "list_datasources",
+      "scenario": "H10"
+    }
+  ],
+  "temperature": 0.3
+}
