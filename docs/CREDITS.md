@@ -12,11 +12,15 @@ ClawTrim was built for the December 2026 OpenClaw Challenge. Its contributions i
 
 The [run manifest](../evidence/20261219T001858Z-demo-5aa9a1/manifest.json) identifies the tested software and model digest. Dependencies are installed separately. The [runtime lockfile](../lab/runtime/package-lock.json) and [Node lockfile](../lab/runtime/node/package-lock.json) record npm package versions and integrity values. No paid API or account is needed to inspect the files.
 
+## V5 evaluation and film
+
+The [100-second film](https://mertbasar0.github.io/ClawTrim/) presents the recorded V5 evaluation using captures of the offline demo and graphics derived from supervisor events. It slows the decisions down for readability. The tool traces come from OpenShell. HTTP status comes from the MCP client. The film uses an original electronic score and a locally synthesized Kokoro voice. The DGX Spark is the prize the project is targeting. See [the evaluation notes](V5.md) for versions, scope, verification and the transcript.
+
 ## Assets and assistance
 
 - The OpenClaw icon is the 2026.12.14 control UI favicon, distributed with its [MIT notice](../ui/OpenClaw-LICENSE).
 - The local [Geist](../ui/fonts/geist-OFL.txt) and [JetBrains Mono](../ui/fonts/jetbrains-mono-OFL.txt) fonts came from the same package. Both use the SIL Open Font License. The single-file replay includes the notices.
-- The video shows the earlier dashboard with the Grafana icon from the unmodified test image. The distributed interface uses a ClawTrim chart drawing. Product names and marks identify the software being tested. ClawTrim is independent of Grafana Labs. See its [trademark policy](https://grafana.com/trademark-policy/).
+- The original 96-second video shows the earlier dashboard with the Grafana icon from the unmodified test image. The distributed interface uses a ClawTrim chart drawing. Product names and marks identify the software being tested. ClawTrim is independent of Grafana Labs. See its [trademark policy](https://grafana.com/trademark-policy/).
 - [Playwright](https://playwright.dev/) and Chromium captured the interface. The video uses an original score, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) narration via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), Skia graphics and [FFmpeg](https://ffmpeg.org/). Whisper assisted with timing and transcript checks.
 - OpenAI Codex assisted with implementation, tests, visual design, the video and writing. The saved reports in the lab come from the local OpenClaw model sessions. The host independently scored those reports.
 

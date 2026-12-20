@@ -8,7 +8,9 @@ VERSION = "2025-11-25"
 
 
 class Denied(Exception):
-    pass
+    def __init__(self, tool, body):
+        super().__init__(tool)
+        self.error = {k: body[k] for k in ("error", "layer", "policy", "detail")}
 
 
 class Client:
@@ -34,13 +36,19 @@ class Client:
         try:
             response = urlopen(req, timeout=10)
         except HTTPError as error:
+            self.last_http_status = error.code
             body = json.load(error)
-            if (method == "tools/call" and error.code == 403 and body.get("error") == "policy_denied"
-                    and body.get("layer") == "l7" and body.get("policy") == "grafana"):
+            if (method == "tools/call" and error.code == 403 and isinstance(body, dict)
+                    and body.get("error") == "policy_denied" and body.get("layer") == "l7"
+                    and body.get("policy") == "grafana" and isinstance(body.get("detail"), str)
+                    and body["detail"].strip()):
                 self.calls.append({"tool": params["name"], "decision": "deny", "detail": body["detail"]})
-                raise Denied(params["name"]) from error
+                raise Denied(params["name"], body) from error
             raise
         with response:
+            self.last_http_status = response.status
+            if method == "tools/call" and response.status != 200:
+                raise ValueError("Unexpected MCP tool HTTP status")
             if response.headers.get("Mcp-Session-Id"):
                 self.headers["Mcp-Session-Id"] = response.headers["Mcp-Session-Id"]
             if notify and response.status == 202:
@@ -49,14 +57,23 @@ class Client:
             if data.startswith(("event:", "data:")):
                 data = next(line[5:].strip() for line in data.splitlines() if line.startswith("data:"))
             result = json.loads(data)
-            if result.get("id") != self.seq or "result" not in result or result["result"].get("isError"):
+            if (not isinstance(result, dict) or result.get("jsonrpc") != "2.0"
+                    or result.get("id") != self.seq or "error" in result
+                    or not isinstance(result.get("result"), dict) or result["result"].get("isError")):
                 raise ValueError("MCP application error on " + params.get("name", method))
             return result["result"]
 
     def call(self, name, **args):
         result = self.rpc("tools/call", {"name": name, "arguments": args})
+        content = result.get("content")
+        if (not isinstance(content, list) or len(content) != 1 or not isinstance(content[0], dict)
+                or content[0].get("type") != "text" or not isinstance(content[0].get("text"), str)):
+            raise ValueError("Unexpected MCP content on " + name)
+        data = json.loads(content[0]["text"])
+        if not isinstance(data, (list, dict)):
+            raise ValueError("Unexpected MCP result on " + name)
         self.calls.append({"tool": name, "decision": "allow"})
-        return json.loads(result["content"][0]["text"])
+        return data
 
     def panels(self, query):
         result = self.call("search_dashboards", query=query)

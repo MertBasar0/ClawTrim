@@ -754,6 +754,13 @@ footer .icon {
   width: 15px;
   height: 15px;
 }
+#access {
+  color: var(--mint);
+  font-weight: 550;
+}
+#access:hover {
+  color: var(--white);
+}
 dialog {
   color: var(--white);
   width: min(640px, 93vw);
@@ -792,6 +799,38 @@ dialog::backdrop {
 #detailBody p {
   margin-top: 0;
   color: var(--pale);
+}
+#detail:has(.access-table) {
+  width: min(740px, 94vw);
+}
+.access-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 550;
+}
+.access-table th {
+  color: var(--pale);
+  font-weight: inherit;
+}
+.access-table th:first-child {
+  text-align: left;
+  width: 30%;
+}
+.access-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+.access-table :is(td, th) {
+  padding: 10px 0;
+}
+.access-table small {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 3px;
 }
 hr {
   border: 0;
@@ -1358,6 +1397,12 @@ input {
   }
   footer {
     padding-block: 9px;
+    flex-wrap: wrap;
+  }
+  #access {
+    width: 100%;
+    order: -1;
+    justify-content: center;
   }
   footer .bare,
   footer a,
@@ -1382,6 +1427,40 @@ input {
   }
   #error {
     width: 90%;
+  }
+}
+@media (max-width: 680px) {
+  #detailBody:has(.access-table) {
+    max-height: calc(100svh - 110px);
+  }
+  .access-table :is(td, th) {
+    padding-block: 8px;
+  }
+  .access-table,
+  .access-table :is(thead, tbody) {
+    display: block;
+  }
+  .access-table tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    font-size: 12px;
+  }
+  .access-table th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    text-align: center;
+    padding-bottom: 0;
+  }
+  .access-table thead th:first-child {
+    display: none;
+  }
+  .access-table .tag {
+    font-size: 10px;
+    padding: 3px;
+  }
+  #detailBody .access-table code {
+    font-size: 12px;
   }
 }
 @media (max-width: 405px) {

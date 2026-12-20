@@ -6,3 +6,4 @@
 # Keep recorded evidence byte-identical on checkout, including on Windows.
 evidence/** -text
 demo/replay.html linguist-generated=true
+demo/ClawTrim-V5-Demo.html linguist-generated=true

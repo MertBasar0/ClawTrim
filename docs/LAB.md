@@ -18,6 +18,7 @@ Open [ClawTrim on localhost](http://127.0.0.1:8765). The dashboard binds to the 
 | **Durdur / Stop run** | Interrupts the job and lets the lab reset grants and shut down. During startup the interrupt takes effect when the Python runner starts. Closing a browser tab leaves the job running. |
 | **Kaydı oynat / Replay** | Plays the latest audited search and corresponding agent demo in accelerated order. Pause, resume or end playback without running Docker or a model. |
 | **Permission optimization** | Select a cell to inspect one of the 64 tested subsets and the first denied tool. The counter excludes extra removal and restoration trials. |
+| **Erişimi karşılaştır / Compare access** | Open the four-stage table after the first access probe. Each column fills in as the probe and the agent finish. Older recordings without probes hide this button. |
 | **Grafana task / Unauthorized action** | Inspect the latest verified findings and the source of the write attempt. A test client checks the guard during search. OpenClaw issues the final attempt itself. |
 | **All events / Download policy** | Filter the activity log or download the verified YAML. The download stays unavailable during a run, on failure, or during replay. |
 
@@ -40,7 +41,7 @@ The dashboard uses local assets. The OpenClaw icon comes from the installed Open
 Use a disposable x86-64 Linux environment with Bash, Python 3.12, curl, npm, Node.js, OpenSSL, `flock` and `unsquashfs`. The recorded setup used WSL2 with Docker Engine in Linux. The user must be able to run Docker and reach private bridge IPs from the host. Docker configurations that only expose published ports will not work. Reserve the lab names and ports listed under [Isolation](#isolation).
 
 1. Use the normal Linux user account. Check that `docker info` succeeds. The SDK check does not need a model.
-2. For a full agent run, have `ollama` on the isolated PATH and the `gpt-oss:20b` weights available. On a dedicated machine with the standard Linux Ollama service, `ollama pull gpt-oss:20b` downloads them. The launcher links installed weights from `/usr/share/ollama/.ollama/models` or uses a prepopulated `~/.local/share/clawtrim-lab/models` tree. The lab does not download model weights or contact a hosted model. See the [tested model digest](../evidence/20261219T001501Z-agent-5ac01e/manifest.json).
+2. For a full agent run, have `ollama` on the isolated PATH and the `gpt-oss:20b` weights available. On a dedicated machine with the standard Linux Ollama service, `ollama pull gpt-oss:20b` downloads them. The launcher links installed weights from `/usr/share/ollama/.ollama/models` or uses a prepopulated `~/.local/share/clawtrim-lab/models` tree. The lab does not download model weights or contact a hosted model. See the [tested model digest](../evidence/20261219T043735Z-agent-105f51/manifest.json).
 3. Install the lab runtime. The script downloads and verifies a pinned OpenShell Snap, extracts it into lab storage, installs the two npm lockfiles and builds a Docker image. It refreshes the lab's own Node dependencies. Do this while the lab is stopped. Initial installation and image pulls need internet access.
 
 ```bash
@@ -48,7 +49,7 @@ bash lab/isolated bash lab/install.sh
 bash lab/isolated bash lab/check.sh
 ```
 
-4. To run the same sequence as the video, start the dashboard and choose **Run live**. The terminal equivalent is `bash lab/isolated bash lab/experiment.sh --showcase`. This runs a new search followed by an agent write test using the new policy. The terminal emits JSON events prefixed with `CTEVENT`.
+4. Start the dashboard and choose **Run live**. The terminal equivalent is `bash lab/isolated bash lab/experiment.sh --showcase`. This runs a new search, compares actual access and finishes with an agent write test using the new policy. The terminal emits JSON events prefixed with `CTEVENT`.
 
 To run the search and demo separately, start with the following commands.
 
@@ -60,12 +61,12 @@ bash lab/isolated bash lab/experiment.sh
 Use the newly printed evidence directory for both commands below. The example path points to the recorded search. The live demo will reject it if your private MCP address or policy hash differs.
 
 ```bash
-bundle=evidence/20261219T001501Z-agent-5ac01e
+bundle=evidence/20261219T043735Z-agent-105f51
 python3 -B -m lab.audit "$bundle"
 bash lab/isolated bash lab/experiment.sh --demo "$bundle"
 ```
 
-The [recorded demo](../evidence/20261219T001858Z-demo-5aa9a1/demo-A-verification.json) includes four allowed MCP calls and a denied `create_folder` in the same OpenClaw session. Inspect its [agent commands](../evidence/20261219T001858Z-demo-5aa9a1/demo-A-agent.json) and [search proof](../evidence/20261219T001501Z-agent-5ac01e/summary.json). Recheck the demo offline with `python3 -B -m lab.audit evidence/20261219T001858Z-demo-5aa9a1`.
+The [recorded demo](../evidence/20261219T044501Z-demo-5400f7/demo-A-verification.json) includes four allowed MCP calls and a denied `create_folder` in the same OpenClaw session. Inspect its [agent commands](../evidence/20261219T044501Z-demo-5400f7/demo-A-agent.json) and [search proof](../evidence/20261219T043735Z-agent-105f51/summary.json). Recheck the demo offline with `python3 -B -m lab.audit evidence/20261219T044501Z-demo-5400f7`.
 
 The audit runs offline. The live demo first audits the search, then reuses the exact winning policy on fresh Grafana data. A real agent executes three commands in one session. It retrieves panel references, lists available datasources, and attempts to create an empty test folder. The agent must return the exact diagnosis and report the write decision. The host requires HTTP 403 with an OpenShell L7 policy denial, a matching supervisor log, and unchanged observed Grafana state. A changed endpoint or effective policy hash requires a new search.
 
@@ -75,8 +76,8 @@ The audit runs offline. The live demo first audits the search, then reuses the e
 2. A fresh `openclaw agent --local` session runs with six permitted reads. The only agent tool is sandboxed `exec`. The model receives two explicit commands and compares their raw results. A small Python client inside OpenShell speaks MCP over Streamable HTTP. OpenShell makes the native tool decisions. OpenClaw handles command execution and the model turn.
 3. The host checks the command transcript, raw observations and exact, duplicate-free report against the Grafana REST API. The agent has no access to the expected answer. Each check compares snapshots of the three controlled dashboards, visible folders and datasource metadata.
 4. The host applies all 64 subsets of the six allowed tool names, including the empty set. It replays the same workload against the live server without sampling the model for each candidate. Each denial must agree with the client and fresh supervisor decisions. A timeout, partial response, changed state, missing decision, unexpected output or restarted sandbox invalidates the run.
-5. The optimizer selects the smallest passing subset, removes each retained permission separately, and restores it after a confirmed failure. For a three-tool winner this takes 71 total live replays. The baseline and the winner also undergo explicit write checks.
-6. Two fresh model sessions repeat the task on the original fixture and a different fixture generated after selection. Only a complete success exports `verified-policy.yaml`. The runner resets the lab to zero tool-call grants and stops its services.
+5. The optimizer selects the smallest passing subset, removes each retained permission separately, and restores it after a confirmed failure. For a three-tool winner this takes 71 live replays.
+6. After the baseline, fresh OpenClaw sessions diagnose the same dashboards under the minimum, restored and reduced policies. A fifth session uses new dashboards under the reduced policy. Each session has a separate write check. Only a complete success exports `verified-policy.yaml`. The runner resets the lab to zero tool-call grants and stops its services.
 
 The recorded run passed with 3 of 6 tool permissions. All 22 smaller subsets failed. Eight subsets passed and 56 produced confirmed denials.
 
@@ -85,6 +86,20 @@ The recorded run passed with 3 of 6 tool permissions. All 22 smaller subsets fai
 | `search_dashboards` | `search_folders` |
 | `get_dashboard_panel_queries` | `get_dashboard_summary` |
 | `list_datasources` | `list_dashboard_versions` |
+
+### Compare actual access
+
+The [access checks](../lab/access.py) run before each of four agent sessions on fixture A. A host-driven client in the same sandbox tries all three reads, even after a denial. The optimizer must remove exactly these three tools. Both six-grant phases must have the same effective policy hash, as must both three-grant phases. Every phase uses the original dashboard UID and control folder. Each successful response must match the host's Grafana snapshot.
+
+| Read | Grafana counter sampled during the three probes |
+| --- | --- |
+| `get_dashboard_summary` | API server GET on a v2 dashboard resource |
+| `list_dashboard_versions` | GET on `/api/dashboards/uid/:uid/versions` |
+| `search_folders` | GET on `/api/search/` |
+
+Each monitored counter must increase by one under six grants and stay unchanged under three. These are endpoint counters over a short, isolated interval. Other calls such as discovery are outside this measurement. The agent and host REST verifier run outside the interval. Concurrent activity on those endpoints can invalidate the comparison. Use the pinned Grafana and MCP versions and leave the test instance idle.
+
+Each `*-access.json` contains the client results, selected counters, sandbox identity and OpenShell supervisor lines. A removal requires HTTP 403 from the Grafana L7 policy for lack of an allow rule. The separate `create_folder` check must hit the explicit deny rule even with all reads enabled. The comparison client uses a fresh MCP session per phase. Its traffic is counted separately from the 71 policy trials and the agent's own calls.
 
 The minimum applies to this workflow, these candidate names and this MCP server. Handshake methods, tool discovery, binary, endpoint and the explicit `create_folder` deny stay fixed. The experiment does not measure arbitrary agent plans, argument restrictions, long-lived connections, or least privilege for other Grafana tasks. The exported policy embeds the lab network address and Python binary. Keep it scoped to this disposable environment.
 

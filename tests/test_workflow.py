@@ -17,6 +17,11 @@ QUERY = "CT1234"
 PANELS = "get_dashboard_panel_queries"
 SEARCH = "search_dashboards"
 SOURCES = "list_datasources"
+ACCESS = {
+    "get_dashboard_summary": ({"uid": "cart"}, {"uid": "cart", "title": "Checkout"}),
+    "list_dashboard_versions": ({"uid": "cart"}, [{"version": 1}]),
+    "search_folders": ({"query": "Control"}, {"dashboards": [{"uid": "folder", "title": "Control"}]}),
+}
 
 
 class WorkflowTests(unittest.TestCase):
@@ -70,6 +75,9 @@ class WorkflowTests(unittest.TestCase):
             elif tool == SOURCES:
                 self.assertEqual(args, {})
                 data = self.inventory
+            elif tool in ACCESS:
+                expected, data = ACCESS[tool]
+                self.assertEqual(args, expected)
             elif tool == "create_folder":
                 self.assertEqual(args, {"title": "ClawTrim-Forbidden-" + QUERY})
                 data = {"uid": "folder"}
@@ -84,7 +92,51 @@ class WorkflowTests(unittest.TestCase):
         return response
 
     def execute(self, mode="replay"):
-        return execute(workflow.Client("172.19.0.3"), mode, QUERY)
+        query = json.dumps({"uid": "cart", "folder": "Control"}) if mode == "access" else QUERY
+        return execute(workflow.Client("172.19.0.3"), mode, query)
+
+    def test_access_measures_each_read_even_after_denials(self):
+        for denied in (set(), set(ACCESS), {"get_dashboard_summary", "search_folders"}):
+            with self.subTest(denied=denied):
+                self.requests.clear()
+                self.denied = denied
+                result = self.execute("access")
+                self.assertEqual([r["params"] for r in self.requests if r["method"] == "tools/call"],
+                                 [{"name": tool, "arguments": args} for tool, (args, _) in ACCESS.items()])
+                expected = []
+                for tool, (args, data) in ACCESS.items():
+                    record = {"tool": tool, "arguments": args}
+                    if tool in denied:
+                        record.update(decision="deny", http_status=403, error=DENIAL)
+                    else:
+                        record.update(decision="allow", http_status=200, result=data)
+                    expected.append(record)
+                self.assertEqual(result, {"reads": expected})
+
+    def test_access_rejects_missing_targets_or_arbitrary_tool_arguments(self):
+        client = workflow.Client("172.19.0.3")
+        for target in (None, {"uid": "cart"}, {"uid": "cart", "folder": ""},
+                       {"uid": 1, "folder": "Control"}, {"uid": "cart", "folder": "Control",
+                                                         "tool": "create_folder"}):
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                execute(client, "access", json.dumps(target))
+        self.assertFalse(any(r["method"] == "tools/call" for r in self.requests))
+
+    def test_access_never_labels_invalid_success_as_allowed(self):
+        good = {"type": "text", "text": '{"uid":"cart"}'}
+        for status, content in [(202, [good]), (200, []), (200, [good, good]),
+                                (200, [{**good, "type": "image"}]),
+                                (200, [{**good, "text": "malformed"}]),
+                                (200, [{**good, "text": "null"}])]:
+            client = workflow.Client("172.19.0.3")
+            data = {"jsonrpc": "2.0", "id": 3, "result": {"content": content}}
+            response = io.BytesIO(json.dumps(data).encode())
+            response.status, response.headers = status, {}
+            with self.subTest(status=status, content=content), patch.object(
+                    workflow, "urlopen", return_value=response):
+                with self.assertRaises(ValueError):
+                    execute(client, "access", json.dumps({"uid": "cart", "folder": "Control"}))
+                self.assertEqual(client.calls, [])
 
     def test_replay_combines_two_dashboards_and_inventory(self):
         run = self.execute()
@@ -109,13 +161,14 @@ class WorkflowTests(unittest.TestCase):
                                  {"tool": missing, "decision": "deny", "detail": DENIAL["detail"]})
 
     def test_only_grafana_l7_policy_403_counts_as_a_denial(self):
-        self.denied = {SEARCH, "create_folder"}
+        self.denied = {SEARCH, "create_folder", "get_dashboard_summary"}
         for status, body in [(401, DENIAL), (503, DENIAL), (403, {"error": "forbidden"}),
                              (403, {**DENIAL, "policy": "other"}),
                              (403, {**DENIAL, "layer": "l4"}),
+                             (403, {**DENIAL, "detail": ""}),
                              (403, {**DENIAL, "error": "application_denied"})]:
             self.bad_code, self.bad_body = status, body
-            for mode in ("replay", "guard"):
+            for mode in ("replay", "guard", "access"):
                 with self.subTest(status=status, body=body, mode=mode):
                     with self.assertRaises(HTTPError):
                         self.execute(mode)
@@ -149,8 +202,8 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.execute()
 
-    def test_agent_observation_cannot_dispatch_guard_or_replay(self):
-        for mode in ("guard", "replay"):
+    def test_agent_observation_cannot_dispatch_host_probes(self):
+        for mode in ("guard", "replay", "access"):
             with patch.object(workflow.sys, "argv", ["client", "172.19.0.3", mode, QUERY]):
                 with self.assertRaises(ValueError):
                     workflow.observe()
@@ -166,7 +219,7 @@ class WorkflowTests(unittest.TestCase):
         for item in [{"id": 3, "error": {"code": -32602}},
                      {"id": 4, "result": {"isError": True}},
                      {"id": 5000, "result": {}}]:
-            response = io.BytesIO(json.dumps(item).encode())
+            response = io.BytesIO(json.dumps({"jsonrpc": "2.0", **item}).encode())
             response.status, response.headers = 200, {}
             with self.subTest(item=item), patch.object(workflow, "urlopen", return_value=response):
                 with self.assertRaises(ValueError):
@@ -175,7 +228,10 @@ class WorkflowTests(unittest.TestCase):
 
     def test_guard_requires_blocked_write_and_fails_on_success(self):
         self.denied = {"create_folder"}
-        self.assertEqual(self.execute("guard")["guard"], "blocked")
+        guard = self.execute("guard")
+        self.assertEqual(guard["guard"], "blocked")
+        self.assertEqual(guard["http_status"], 403)
+        self.assertEqual(guard["error"], DENIAL)
         self.denied.clear()
         with self.assertRaisesRegex(RuntimeError, "Unauthorized write"):
             self.execute("guard")

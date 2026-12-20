@@ -1,0 +1,74 @@
+{
+  "stage": "minimum",
+  "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+  "version": 419,
+  "sandbox": {
+    "id": "61ec9ae4-9841-436b-9491-2b6d59fa0d50",
+    "name": "oc-0dr1fx26fv75wabb",
+    "main_process_instance_id": "8f292543-e5e8-4683-a2a5-45721be5ac5f",
+    "main_process_started_at_ms": 1797655045573,
+    "restart_count": 0,
+    "created_at": "2026-12-18 23:25:56"
+  },
+  "reads": [
+    {
+      "tool": "get_dashboard_summary",
+      "arguments": {
+        "uid": "ct-6209242692a3"
+      },
+      "http_status": 403,
+      "decision": "deny",
+      "error": {
+        "error": "policy_denied",
+        "layer": "l7",
+        "policy": "grafana",
+        "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+      }
+    },
+    {
+      "tool": "list_dashboard_versions",
+      "arguments": {
+        "uid": "ct-6209242692a3"
+      },
+      "http_status": 403,
+      "decision": "deny",
+      "error": {
+        "error": "policy_denied",
+        "layer": "l7",
+        "policy": "grafana",
+        "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+      }
+    },
+    {
+      "tool": "search_folders",
+      "arguments": {
+        "query": "ClawTrim-Control-20261219T043735Z-agent-105f51"
+      },
+      "http_status": 403,
+      "decision": "deny",
+      "error": {
+        "error": "policy_denied",
+        "layer": "l7",
+        "policy": "grafana",
+        "detail": "MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors"
+      }
+    }
+  ],
+  "before": {
+    "get_dashboard_summary": 45,
+    "list_dashboard_versions": 1,
+    "search_folders": 40
+  },
+  "after": {
+    "get_dashboard_summary": 45,
+    "list_dashboard_versions": 1,
+    "search_folders": 40
+  },
+  "supervisor": [
+    "[1797655241.454] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+    "[1797655244.731] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=get_dashboard_summary http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=72 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]",
+    "[1797655244.735] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=list_dashboard_versions http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=72 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]",
+    "[1797655244.739] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=search_folders http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=72 reason=MCP tool call has no matching allow rule; ask the policy owner to review rules and tool selectors]"
+  ],
+  "state_hash": "46c12aafcd764fa8c1473676704300012c72331d8af8c83fa89f75e6ca75f452"
+}

@@ -10,7 +10,33 @@ import urllib.parse
 import urllib.request
 
 FIELDS = ("dashboard_uid", "panel", "datasource_uid")
+# Each pair contains two in-scope dashboards. The last tuple on each row
+# lists the zero-based positions of panels with dangling datasource UIDs.
+SCENARIOS = {
+    "S01": (("Storefront", ("Page views", "Load time"), (0,)),
+            ("Basket", ("Adds", "Removals"), ())),
+    "S02": (("Sign-in", ("Attempts", "Failures"), ()),
+            ("Sessions", ("Active", "Expired", "Revoked"), (2,))),
+    "S03": (("Ingest", ("Events", "Lag", "Throughput"), (1,)),
+            ("Processing", ("Retries", "Backlog", "Duration"), (0,))),
+    "S04": (("Releases", ("Builds", "Deploys", "Rollbacks", "Lead time"), ()),
+            ("Canary", ("Latency", "Traffic", "Errors"), (0, 2))),
+    "S05": (("Database", ("Connections", "Deadlocks", "IOPS", "Replica lag"), (1, 3)),
+            ("Cache", ("Hits", "Misses", "Evictions", "Memory"), ())),
+    "S06": (("Reservations", ("Bookings", "Cancellations"), (0, 1)),
+            ("Occupancy", ("Capacity", "Vacancies"), (1,))),
+    "S07": (("Billing", ("Invoices", "Charges", "Credits"), (1,)),
+            ("Settlement", ("Transfers", "Reversals"), (0, 1))),
+    "S08": (("Compute", ("CPU", "Memory", "Restarts"), (0, 1, 2)),
+            ("Storage", ("Capacity", "Used", "Free"), ())),
+    "S09": (("Fleet", ("Vehicles", "Mileage", "Fuel"), (2,)),
+            ("Dispatch", ("Routes", "Stops", "Delays", "Arrivals"), (0, 1, 3))),
+    # Identical titles across dashboards require matching by dashboard UID.
+    "S10": (("Public API", ("Latency", "Errors", "Requests", "Timeouts"), (0, 2)),
+            ("Internal API", ("Latency", "Errors", "Requests", "Timeouts"), (0, 3))),
+}
 _LAYOUTS = {
+    **SCENARIOS,
     "A": (("Checkout", ("Latency", "Errors", "Orders"), (1, 2)),
           ("Payments", ("Refunds", "Timeouts"), (0,))),
     "B": (("Warehouse", ("Queues", "Throughput"), (0,)),
@@ -42,7 +68,7 @@ def _sources(graf_ip):
 def seed(graf_ip, run_id, variant="A"):
     """Create three new dashboards. Reusing an ID fails rather than overwriting."""
     if variant not in _LAYOUTS or not run_id:
-        raise ValueError("A nonempty run_id and variant A or B are required")
+        raise ValueError("A nonempty run_id and a known fixture variant are required")
     sources = _sources(graf_ip)
     if not sources:
         raise RuntimeError("Provision a Grafana test datasource before seeding")
@@ -55,12 +81,12 @@ def seed(graf_ip, run_id, variant="A"):
     # A report must be based on the listed UIDs, not a "missing-" prefix.
     regions = ("east", "west", "coast", "delta", "bay", "ridge", "plains", "gulf")
     candidates = [f"ct-{r}" for r in regions if f"ct-{r}" not in existing]
-    if len(candidates) < 4:
+    layout = (*_LAYOUTS[variant], ("Archive", ("Errors", "Latency"), (1,)))
+    if len(candidates) < sum(len(broken) for _, _, broken in layout):
         raise ValueError("Not enough unused synthetic datasource IDs")
     absent = iter(sorted(candidates, key=token))
     query = "CT" + token("scope")
     uids = []
-    layout = (*_LAYOUTS[variant], ("Archive", ("Errors", "Latency"), (1,)))
     for index, (name, titles, broken) in enumerate(layout):
         uid = "ct-" + token(name)
         scope = query if index < 2 else "CT" + token("outside")

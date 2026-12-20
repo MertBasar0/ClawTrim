@@ -1,0 +1,97 @@
+{
+  "active_version": 386,
+  "config_revision": 13815799444513702100,
+  "hash": "6785ae3470b96abda7324b79bfbc8aa079e0eaa1e3f2da729eaa78284d33babb",
+  "policy": {
+    "filesystem_policy": {
+      "include_workdir": false,
+      "read_only": [
+        "/usr",
+        "/lib",
+        "/bin",
+        "/etc",
+        "/dev",
+        "/proc"
+      ],
+      "read_write": [
+        "/sandbox",
+        "/agent",
+        "/tmp"
+      ]
+    },
+    "landlock": {
+      "compatibility": "hard_requirement"
+    },
+    "network_policies": {
+      "grafana": {
+        "binaries": [
+          {
+            "path": "/usr/local/bin/python3.12"
+          }
+        ],
+        "endpoints": [
+          {
+            "deny_rules": [
+              {
+                "method": "tools/call",
+                "tool": "create_folder"
+              }
+            ],
+            "enforcement": "enforce",
+            "host": "172.19.0.3",
+            "mcp": {
+              "versions": [
+                "2025-11-25"
+              ]
+            },
+            "path": "/mcp",
+            "port": 8000,
+            "protocol": "mcp",
+            "rules": [
+              {
+                "allow": {
+                  "method": "initialize"
+                }
+              },
+              {
+                "allow": {
+                  "method": "notifications/initialized"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/list"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/call",
+                  "tool": "get_dashboard_summary"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/call",
+                  "tool": "list_datasources"
+                }
+              },
+              {
+                "allow": {
+                  "method": "tools/call",
+                  "tool": "search_folders"
+                }
+              }
+            ]
+          }
+        ],
+        "name": "grafana"
+      }
+    },
+    "version": 1
+  },
+  "policy_source": "sandbox",
+  "sandbox": "oc-0dr1fx26fv75wabb",
+  "scope": "sandbox",
+  "status": "effective",
+  "version": 386
+}

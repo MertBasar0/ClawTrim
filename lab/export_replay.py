@@ -11,8 +11,8 @@ from .recording import recording
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "demo/replay.html"
-SEARCH = "20261219T001501Z-agent-5ac01e"
-DEMO = "20261219T001858Z-demo-5aa9a1"
+SEARCH = "20261219T043735Z-agent-105f51"
+DEMO = "20261219T044501Z-demo-5400f7"
 
 
 def data_uri(path, mime):

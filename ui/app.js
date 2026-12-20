@@ -135,6 +135,8 @@ function progress() {
   }
   if (tick.type === "done" && tick.mode === "demo") return t("stoppingNote");
   if (tick.type === "agent" || tick.type === "mcp") return t(agent.stage);
+  if (tick.type === "access" || (tick.type === "guard" && tick.actor === "probe"))
+    return t("probe") + " · " + t(tick.stage);
   if (min) return t("checking") + " · " + t(tick.mode === "demo" ? "demo" : "minimum");
   return t(tick.type === "ready" ? "ready" : "loading");
 }
@@ -292,6 +294,7 @@ function placeholder(message) {
   return '<span class="placeholder">' + icon("clock") + esc(message) + "</span>";
 }
 
+const hits = (n) => esc(n) + " " + t(n === 1 ? "hit" : "hits");
 function row(e) {
   const runs = {
     begin: [t("source"), t(e.mode) + " · " + t("start")],
@@ -302,6 +305,7 @@ function row(e) {
       t(e.stage) + " · " + e.findings?.length + " " + t("diagnosis").toLocaleLowerCase(),
     ],
     mcp: ["OpenShell", e.tool],
+    access: [t("probe"), t("access") + " · " + t(e.stage)],
     guard: ["OpenShell", e.tool + " · " + t(e.actor === "agent" ? "agent" : "probe")],
     trial: [
       "ClawTrim",
@@ -317,9 +321,9 @@ function row(e) {
   };
   let [by, msg] = runs[e.type];
   const reject = e.type === "guard" || e.decision === "deny" || e.status === "FAIL";
-  const result =
+  let result =
     e.type === "guard"
-      ? "HTTP 403"
+      ? "HTTP " + e.status
       : reject
         ? t("deny")
         : e.decision
@@ -327,6 +331,7 @@ function row(e) {
           : ["ready", "agent", "begin"].includes(e.type)
             ? ""
             : t("pass");
+  if (e.type === "access") result = hits(e.reads.reduce((sum, read) => sum + read.hits, 0));
   return (
     '<div class="event ' +
     (reject ? "blocked" : "") +
@@ -343,6 +348,7 @@ function row(e) {
 }
 function stream() {
   const events = view.events;
+  $("#access").hidden = !last(events, "access");
   const tail = events.slice(-3).reverse();
   html("#tail", tail.length ? tail.map(row).join("") : placeholder(progress()));
   html(
@@ -350,6 +356,60 @@ function stream() {
     icon("hash") +
       (view.min ? t("version") + " " + code(view.min.hash.slice(0, 12)) : t("proof")) +
       icon("right"),
+  );
+}
+function accessTable() {
+  const { events, final, error, min } = view;
+  const probes = events.filter((e) => e.type === "access");
+  if (!probes.length) return "";
+  const tools = new Set(probes.flatMap((e) => e.reads.map((r) => r.tool)));
+  const phases = [
+    ["baseline", "before", state.candidates],
+    ["minimum", "after", min?.grants],
+    ["restored", "restored", state.candidates],
+    ["retrimmed", "retrimmed", min?.grants],
+  ].map(([stage, label, grants]) => ({
+    label: t(label),
+    grants,
+    reads: probes.findLast((e) => e.stage === stage)?.reads,
+    guard: events.findLast((e) => e.type === "guard" && e.stage === stage),
+    task: events.findLast((e) => e.type === "task" && e.stage === stage + "-A"),
+  }));
+  const pending = '<span aria-label="' + t("unknown") + '">—</span>';
+  const line = (label, cell) => {
+    const cells = phases.map((phase) => "<td>" + (cell(phase) ?? pending) + "</td>").join("");
+    return '<tr><th scope="row">' + label + "</th>" + cells + "</tr>";
+  };
+  const heading = phases.map(({ label, reads, grants }) => {
+    const count = reads && grants ? grants.length + " " + t("grantCount") : "—";
+    return '<th scope="col">' + label + "<small>" + count + "</small></th>";
+  }).join("");
+  const status = final
+    ? tag(icon("ok") + t("verified"))
+    : tag(t(error ? "unconfirmed" : "checking"), error ? "bad" : "neutral");
+  let rows = "";
+  for (const tool of tools) {
+    rows += line(code(tool), ({ reads }) => {
+      const read = reads?.find((r) => r.tool === tool);
+      if (!read) return;
+      return (
+        tag("HTTP " + esc(read.http_status), read.decision === "allow" ? "good" : "bad") +
+        "<small>" + hits(read.hits) + "</small>"
+      );
+    });
+  }
+  rows += line(code("create_folder") + "<small>" + t("denyRule") + "</small>", ({ guard }) =>
+    guard && tag("HTTP " + esc(guard.status), "bad"),
+  );
+  rows += line(
+    "OpenClaw<small>" + t("findings") + "</small>",
+    ({ task }) => task && esc(task.reported) + " / " + task.findings.length,
+  );
+  return (
+    inline(t("probe") + " · Grafana", status) +
+    "<p>" + t("accessInfo") + "</p>" +
+    '<table class="access-table" aria-labelledby="detailTitle"><thead><tr><th scope="col">' +
+    t("method") + "</th>" + heading + "</tr></thead><tbody>" + rows + "</tbody></table>"
   );
 }
 function showDetail(which) {
@@ -443,6 +503,8 @@ function drawDetail() {
           "/" +
           grants.length,
       );
+  } else if (detail === "access") {
+    body = accessTable();
   } else if (detail === "grafana") {
     body = turn
       ? "<p>" +

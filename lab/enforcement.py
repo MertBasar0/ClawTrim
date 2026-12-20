@@ -112,8 +112,11 @@ class Sandbox:
         return command("openshell", "sandbox", "exec", "--no-tty", "--no-login-shell",
                        self.name, "--", *args, stdin=stdin)
 
-    def stage(self, *, demo=False):
+    def stage(self, *, demo=False, study=False):
+        require(not (demo and study), "Choose a single client")
         suffix = (HERE / "demo_client.py").read_text() if demo else "observe()\n"
+        if study:
+            suffix = (HERE / "study_client.py").read_text()
         script = self.client + "\n" + suffix
         self.run("sh", "-c", "cat > /sandbox/ct.py", stdin=script)
         self.client_hash = hashlib.sha256(script.encode()).hexdigest()

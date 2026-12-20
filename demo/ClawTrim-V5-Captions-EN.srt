@@ -1,0 +1,129 @@
+1
+00:00:00,355 --> 00:00:02,430
+Same agent. Same endpoint.
+
+2
+00:00:02,608 --> 00:00:05,664
+One call succeeds. The next gets a 403.
+
+3
+00:00:05,732 --> 00:00:09,748
+NVIDIA OpenShell checks the name
+of each tool the agent calls.
+
+4
+00:00:10,116 --> 00:00:14,622
+So how much access does OpenClaw need
+to find broken Grafana panels?
+
+5
+00:00:14,840 --> 00:00:18,686
+We ran 120 isolated sessions
+on test dashboards,
+
+6
+00:00:18,714 --> 00:00:21,407
+across 20 scenarios and two model seeds.
+
+7
+00:00:21,675 --> 00:00:23,558
+We started with six read permissions.
+
+8
+00:00:23,696 --> 00:00:25,308
+OpenClaw used just three.
+
+9
+00:00:25,435 --> 00:00:28,961
+Search dashboards, read panel queries,
+and list data sources.
+
+10
+00:00:29,289 --> 00:00:33,150
+Take a look at these two dashboards.
+Both have a panel called Track 10.
+
+11
+00:00:33,288 --> 00:00:37,581
+OpenClaw flags Rail east,
+but that panel has a working data source.
+
+12
+00:00:37,689 --> 00:00:42,046
+ClawTrim drops the unsupported claim.
+Three valid findings remain.
+
+13
+00:00:42,234 --> 00:00:46,485
+With tools switched off, OpenClaw reviews
+the same evidence once more.
+
+14
+00:00:46,673 --> 00:00:48,954
+There it is. Rail west, Track 10.
+
+15
+00:00:49,122 --> 00:00:53,372
+All four findings now match
+an independent snapshot from Grafana.
+
+16
+00:00:53,680 --> 00:00:56,886
+Now remove panel access
+in a separate control session.
+
+17
+00:00:57,034 --> 00:00:59,194
+Watch the OpenShell supervisor log.
+
+18
+00:00:59,202 --> 00:01:00,695
+Dashboard search succeeds.
+
+19
+00:01:00,783 --> 00:01:02,832
+OpenShell blocks the panel query.
+
+20
+00:01:03,000 --> 00:01:04,840
+Listing data sources still works.
+
+21
+00:01:05,028 --> 00:01:07,886
+OpenClaw correctly reports incomplete data.
+
+22
+00:01:08,024 --> 00:01:10,910
+All 40 controls confirm the expected block.
+
+23
+00:01:11,298 --> 00:01:16,210
+With three tools, 26 of 40 first answers
+matched the reference exactly.
+
+24
+00:01:16,318 --> 00:01:18,158
+Filtering brought that to 38.
+
+25
+00:01:18,266 --> 00:01:20,511
+After two reviews, all 40 matched.
+
+26
+00:01:20,819 --> 00:01:23,576
+With all six tools, 37 were exact.
+
+27
+00:01:23,714 --> 00:01:27,858
+Two failures and one inconclusive run
+are right here for inspection.
+
+28
+00:01:28,146 --> 00:01:33,715
+Open the offline demo. Pick H03, seed 7.
+Compare Trimmed and Control.
+
+29
+00:01:34,103 --> 00:01:38,140
+ClawTrim. Half the permissions.
+Forty verified diagnoses.

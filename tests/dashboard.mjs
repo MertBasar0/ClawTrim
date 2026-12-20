@@ -68,12 +68,53 @@ try {
   }
   await page.click("#lang");
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  const snapshot = await (await page.request.get(url + "/api/state")).json();
+  const probes = snapshot.events.filter((e) => e.type === "access");
+  assert.equal(await page.locator("#access").isVisible(), probes.length > 0);
+  if (probes.length) {
+    assert.deepEqual(probes.map((e) => e.stage), ["baseline", "minimum", "restored", "retrimmed"]);
+    await page.click("#access");
+    await page.waitForSelector("#detailBody .tag.good");
+    const rows = page.locator(".access-table tbody tr");
+    assert.equal(await rows.count(), 5);
+    for (const tool of ["get_dashboard_summary", "list_dashboard_versions", "search_folders"]) {
+      const row = rows.filter({ hasText: tool });
+      assert.deepEqual(await row.locator(".tag").allTextContents(),
+        ["HTTP 200", "HTTP 403", "HTTP 200", "HTTP 403"]);
+      assert.deepEqual(await row.locator("small").allTextContents(),
+        ["1 hit", "0 hits", "1 hit", "0 hits"]);
+    }
+    const guard = rows.filter({ hasText: "create_folder" });
+    assert.deepEqual(await guard.locator(".tag").allTextContents(), Array(4).fill("HTTP 403"));
+    const tasks = rows.filter({ hasText: "OpenClaw" });
+    assert.deepEqual(await tasks.locator("td").allTextContents(), probes.map(({ stage }) => {
+      const task = snapshot.events.find((e) => e.type === "task" && e.stage === stage + "-A");
+      return task.reported + " / " + task.findings.length;
+    }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.locator("#detailBody").evaluate((el) =>
+      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1366, height: 768 });
+  }
   await page.click("#replay");
   await page.waitForSelector("#badge.neutral");
   assert.ok(await page.locator("#download").isHidden());
+  assert.ok(await page.locator("#access").isHidden());
   await page.click("#replay");
   assert.match(await page.locator("#badge").innerText(), /Paused/);
   await page.click("#replay");
+  if (probes.length) {
+    // An open comparison must update as evidence arrives. Empty cells are unknown.
+    await page.click("#access");
+    const cells = page.locator(".access-table tbody tr").first().locator("td");
+    assert.match(await cells.nth(0).innerText(), /HTTP 200/);
+    assert.equal(await cells.nth(1).innerText(), "—");
+    await cells.nth(1).locator(".tag").waitFor({ timeout: 25000 });
+    assert.match(await cells.nth(1).innerText(), /HTTP 403/);
+    assert.equal(await cells.nth(2).innerText(), "—");
+    await page.keyboard.press("Escape");
+  }
   await page.waitForSelector("#badge.good", { timeout: 45000 });
   await page.click("#lang");
   assert.equal(await page.locator("#panels").innerText(), initial);
@@ -85,7 +126,7 @@ try {
 
   // Drop the last task, guard and audit confirmation, keeping the provisional denial.
   // Reproduce a model that failed to report its result despite reaching OpenShell.
-  const interrupted = await (await page.request.get(url + "/api/state")).json();
+  const interrupted = snapshot;
   interrupted.events.splice(-3);
   assert.equal(interrupted.events.at(-1).decision, "deny");
   interrupted.phase = "failed";
@@ -101,6 +142,11 @@ try {
   assert.match(await page.locator("#write").innerText(), /Sonuç eksik/);
   assert.ok(await page.locator("#download").isHidden());
   assert.match(await page.locator("#replay").innerText(), /Son kayda dön/);
+  if (probes.length) {
+    await page.click("#access");
+    assert.match(await page.locator("#detailBody .inline").innerText(), /Sonuç eksik/);
+    await page.keyboard.press("Escape");
+  }
   assert.deepEqual(errors, []);
   console.log(
     "PASS · layout, details, filters, language, replay, verified YAML and incomplete demo",

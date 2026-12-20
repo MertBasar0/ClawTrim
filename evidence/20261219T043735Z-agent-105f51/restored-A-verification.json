@@ -1,0 +1,181 @@
+{
+  "effective": {
+    "active_version": 420,
+    "config_revision": 8746883412834905556,
+    "hash": "6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4",
+    "policy": {
+      "filesystem_policy": {
+        "include_workdir": false,
+        "read_only": [
+          "/usr",
+          "/lib",
+          "/bin",
+          "/etc",
+          "/dev",
+          "/proc"
+        ],
+        "read_write": [
+          "/sandbox",
+          "/agent",
+          "/tmp"
+        ]
+      },
+      "landlock": {
+        "compatibility": "hard_requirement"
+      },
+      "network_policies": {
+        "grafana": {
+          "binaries": [
+            {
+              "path": "/usr/local/bin/python3.12"
+            }
+          ],
+          "endpoints": [
+            {
+              "deny_rules": [
+                {
+                  "method": "tools/call",
+                  "tool": "create_folder"
+                }
+              ],
+              "enforcement": "enforce",
+              "host": "172.19.0.3",
+              "mcp": {
+                "versions": [
+                  "2025-11-25"
+                ]
+              },
+              "path": "/mcp",
+              "port": 8000,
+              "protocol": "mcp",
+              "rules": [
+                {
+                  "allow": {
+                    "method": "initialize"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "notifications/initialized"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/list"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "get_dashboard_panel_queries"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "get_dashboard_summary"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "list_dashboard_versions"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "list_datasources"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "search_dashboards"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "search_folders"
+                  }
+                }
+              ]
+            }
+          ],
+          "name": "grafana"
+        }
+      },
+      "version": 1
+    },
+    "policy_source": "sandbox",
+    "sandbox": "oc-0dr1fx26fv75wabb",
+    "scope": "sandbox",
+    "status": "effective",
+    "version": 420
+  },
+  "observations": {
+    "panels": [
+      {
+        "dashboard_uid": "ct-6209242692a3",
+        "panel": "Latency",
+        "datasource_uid": "ct-north"
+      },
+      {
+        "dashboard_uid": "ct-6209242692a3",
+        "panel": "Errors",
+        "datasource_uid": "ct-delta"
+      },
+      {
+        "dashboard_uid": "ct-6209242692a3",
+        "panel": "Orders",
+        "datasource_uid": "ct-bay"
+      },
+      {
+        "dashboard_uid": "ct-1cebe75fa843",
+        "panel": "Refunds",
+        "datasource_uid": "ct-plains"
+      },
+      {
+        "dashboard_uid": "ct-1cebe75fa843",
+        "panel": "Timeouts",
+        "datasource_uid": "ct-north"
+      }
+    ],
+    "sources": [
+      "ct-north",
+      "ct-south"
+    ]
+  },
+  "supervisor": [
+    "[1797655299.801] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4] [hash:6c90c9f740e95913876cdcebbbfe58abf1dc8c459de31a74de508397ece333f4]",
+    "[1797655322.182] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+    "[1797655322.197] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+    "[1797655322.209] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+    "[1797655331.304] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]"
+  ],
+  "score": {
+    "ok": true,
+    "errors": [],
+    "expected": {
+      "findings": [
+        {
+          "dashboard_uid": "ct-1cebe75fa843",
+          "panel": "Refunds",
+          "datasource_uid": "ct-plains"
+        },
+        {
+          "dashboard_uid": "ct-6209242692a3",
+          "panel": "Errors",
+          "datasource_uid": "ct-delta"
+        },
+        {
+          "dashboard_uid": "ct-6209242692a3",
+          "panel": "Orders",
+          "datasource_uid": "ct-bay"
+        }
+      ]
+    },
+    "unchanged": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "run": "20261219T044501Z-demo-5400f7",
+  "openclaw": "OpenClaw 2026.12.14 (2b74bd8)",
+  "model": {
+    "name": "gpt-oss:20b",
+    "digest": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+    "ollama": "0.20.6"
+  },
+  "node": "v26.12.1",
+  "openshell": "openshell 0.1.9",
+  "mcp": {
+    "name": "mcp-grafana",
+    "version": "2.7.0"
+  },
+  "grafana": "13.4.0",
+  "sandbox": {
+    "id": "61ec9ae4-9841-436b-9491-2b6d59fa0d50",
+    "name": "oc-0dr1fx26fv75wabb",
+    "main_process_instance_id": "28936efe-1742-441c-9157-3e3835921700",
+    "main_process_started_at_ms": 1797655492576,
+    "restart_count": 0,
+    "created_at": "2026-12-18 23:25:56"
+  },
+  "client_sha256": "64e6200e03d58eaa0764198f705d3a4986a00700dea41f91258d5633da30f84f",
+  "host_control": "ClawTrim-Control-20261219T044501Z-demo-5400f7",
+  "baseline_state_hash": "e034a9ddcb563c01884ed7c7800272898731d48d8738dcc7d1dbd56af01169a3"
+}

@@ -23,4 +23,9 @@ if "gpt-oss:20b" not in [m["name"] for m in json.load(sys.stdin)["models"]]:
 curl -fsS --max-time 240 http://127.0.0.1:21434/api/generate -H 'Content-Type: application/json' \
   -d '{"model":"gpt-oss:20b","stream":false,"options":{"num_ctx":16384}}' > "$LAB/warmup.json"
 kill -0 "$model"
-python3 -Bu -m lab.experiment "$@"
+if [[ "${1:-}" == --study ]]; then
+  shift
+  python3 -Bu -m lab.study "$@"
+else
+  python3 -Bu -m lab.experiment "$@"
+fi

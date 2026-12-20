@@ -33,6 +33,13 @@ try {
   await page.click('[data-detail="permissions"]');
   assert.equal(await page.locator(".matrix .cell").count(), 64);
   await page.keyboard.press("Escape");
+  await page.click("#access");
+  assert.match(await page.locator("#detailTitle").innerText(), /Compare access/);
+  assert.deepEqual(await page.locator(".access-table thead small").allTextContents(),
+    ["6 grants", "3 grants", "6 grants", "3 grants"]);
+  assert.deepEqual(await page.locator(".access-table tbody tr").first().locator(".tag").allTextContents(),
+    ["HTTP 200", "HTTP 403", "HTTP 200", "HTTP 403"]);
+  await page.keyboard.press("Escape");
   await page.click("#replay");
   await page.click("#replay");
   assert.match(await page.locator("#badge").innerText(), /Paused/);
@@ -43,6 +50,11 @@ try {
   assert.match(await page.locator("#write").innerText(), /HTTP 403/);
   await page.click("#lang");
   assert.equal(await page.locator("html").getAttribute("lang"), "tr");
+  await page.click("#access");
+  assert.match(await page.locator("#detailTitle").innerText(), /Erişimi karşılaştır/);
+  assert.deepEqual(await page.locator(".access-table tbody tr").first().locator("small").allTextContents(),
+    ["1 istek", "0 istek", "1 istek", "0 istek"]);
+  await page.keyboard.press("Escape");
   const download = page.waitForEvent("download");
   await page.click("#download");
   const policy = await download;

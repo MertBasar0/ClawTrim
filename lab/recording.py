@@ -46,8 +46,17 @@ def _events(path, summary, mode):
 
     def guard(stage, policy_hash):
         probe = _read(path, stage + "-guard.json")
-        emit("guard", probe["supervisor"][-1], stage=stage, tool=WRITE, status=403,
+        emit("guard", probe["supervisor"][-1], stage=stage, tool=WRITE,
+             status=probe["probe"].get("http_status", 403),
              actor="probe", hash=policy_hash)
+
+    def compare(stage, policy_hash):
+        guard(stage, policy_hash)
+        if "access" in summary:
+            event, = [e for e in summary["access"] if e["stage"] == stage]
+            record = _read(path, stage + "-access.json")
+            emit("access", record["supervisor"][-1], **event)
+        turn(stage + "-A")
 
     def turn(stage):
         meta = _read(path, stage + "-agent.json")
@@ -67,8 +76,8 @@ def _events(path, summary, mode):
          openshell=summary["openshell"].removeprefix("openshell "))
     policy_hash = summary["policy_hash"]
     if mode == "search":
-        guard("baseline", summary["agents"][0]["policy_hash"])
-        turn("baseline-A")
+        wide_hash = summary["agents"][0]["policy_hash"]
+        compare("baseline", wide_hash)
         search = _read(path, "search.json")
         for row in search["trials"]:
             evidence = row["evidence"]
@@ -76,8 +85,10 @@ def _events(path, summary, mode):
                  grants=row["grants"], status=row["status"], blocked=evidence["client"].get("blocked"),
                  hash=evidence["policy_hash"])
         emit("minimum", grants=search["minimum"], removed=search["proof"]["removed"], hash=policy_hash)
-        guard("minimum", policy_hash)
-        turn("minimum-A")
+        compare("minimum", policy_hash)
+        if "access" in summary:
+            compare("restored", wide_hash)
+            compare("retrimmed", policy_hash)
         turn("minimum-B")
         guard("holdout", policy_hash)
     else:

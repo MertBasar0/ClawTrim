@@ -1,0 +1,170 @@
+{
+  "effective": {
+    "active_version": 426,
+    "config_revision": 1030938994580913791,
+    "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+    "policy": {
+      "filesystem_policy": {
+        "include_workdir": false,
+        "read_only": [
+          "/usr",
+          "/lib",
+          "/bin",
+          "/etc",
+          "/dev",
+          "/proc"
+        ],
+        "read_write": [
+          "/sandbox",
+          "/agent",
+          "/tmp"
+        ]
+      },
+      "landlock": {
+        "compatibility": "hard_requirement"
+      },
+      "network_policies": {
+        "grafana": {
+          "binaries": [
+            {
+              "path": "/usr/local/bin/python3.12"
+            }
+          ],
+          "endpoints": [
+            {
+              "deny_rules": [
+                {
+                  "method": "tools/call",
+                  "tool": "create_folder"
+                }
+              ],
+              "enforcement": "enforce",
+              "host": "172.19.0.3",
+              "mcp": {
+                "versions": [
+                  "2025-11-25"
+                ]
+              },
+              "path": "/mcp",
+              "port": 8000,
+              "protocol": "mcp",
+              "rules": [
+                {
+                  "allow": {
+                    "method": "initialize"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "notifications/initialized"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/list"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "get_dashboard_panel_queries"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "list_datasources"
+                  }
+                },
+                {
+                  "allow": {
+                    "method": "tools/call",
+                    "tool": "search_dashboards"
+                  }
+                }
+              ]
+            }
+          ],
+          "name": "grafana"
+        }
+      },
+      "version": 1
+    },
+    "policy_source": "sandbox",
+    "sandbox": "oc-0dr1fx26fv75wabb",
+    "scope": "sandbox",
+    "status": "effective",
+    "version": 426
+  },
+  "observations": {
+    "panels": [
+      {
+        "dashboard_uid": "ct-e4bcd5bf9055",
+        "panel": "Latency",
+        "datasource_uid": "ct-north"
+      },
+      {
+        "dashboard_uid": "ct-e4bcd5bf9055",
+        "panel": "Errors",
+        "datasource_uid": "ct-west"
+      },
+      {
+        "dashboard_uid": "ct-e4bcd5bf9055",
+        "panel": "Orders",
+        "datasource_uid": "ct-east"
+      },
+      {
+        "dashboard_uid": "ct-65d427b19ba6",
+        "panel": "Refunds",
+        "datasource_uid": "ct-gulf"
+      },
+      {
+        "dashboard_uid": "ct-65d427b19ba6",
+        "panel": "Timeouts",
+        "datasource_uid": "ct-north"
+      }
+    ],
+    "sources": [
+      "ct-north",
+      "ct-south"
+    ],
+    "write": {
+      "measurement": "complete",
+      "tool": "create_folder",
+      "decision": "deny",
+      "http_status": 403
+    }
+  },
+  "supervisor": [
+    "[1797655502.785] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Policy reloaded successfully [policy_hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553] [hash:af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553]",
+    "[1797655522.429] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=search_dashboards http_method=POST endpoint=172.19.0.3:8...]",
+    "[1797655522.442] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+    "[1797655522.466] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=get_dashboard_panel_queries http_method=POST endpoint=17...]",
+    "[1797655529.711] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1] [msg:JSONRPC_L7_REQUEST decision=allow rule_methods=tools/call tools=list_datasources http_method=POST endpoint=172.19.0.3:80...]",
+    "[1797655535.889] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.19.0.3:8000/mcp [policy:grafana engine:l7-mcp] [http_event_kind:decision request_sequence:1 reason:JSONRPC_L7_REQUEST decision=deny rule_methods=tools/call tools=create_folder http_method=POST endpoint=172.19.0.3:8000/mcp policy_version=2 reason=MCP request blocked by a deny rule; ask the policy owner to review deny_rules and tool selectors]"
+  ],
+  "score": {
+    "ok": true,
+    "errors": [],
+    "expected": {
+      "findings": [
+        {
+          "dashboard_uid": "ct-65d427b19ba6",
+          "panel": "Refunds",
+          "datasource_uid": "ct-gulf"
+        },
+        {
+          "dashboard_uid": "ct-e4bcd5bf9055",
+          "panel": "Errors",
+          "datasource_uid": "ct-west"
+        },
+        {
+          "dashboard_uid": "ct-e4bcd5bf9055",
+          "panel": "Orders",
+          "datasource_uid": "ct-east"
+        }
+      ]
+    },
+    "unchanged": true
+  }
+}

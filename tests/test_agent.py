@@ -15,6 +15,8 @@ class TranscriptTests(unittest.TestCase):
         message = agent.prompt("172.19.0.3", "CT", demo=True)
         self.assertIn("successful measurement", message)
         self.assertNotIn("If a command failed", message)
+        self.assertIn("one word from the decision field", message)
+        self.assertNotIn("one word", agent.prompt("172.19.0.3", "CT", demo=True, version=2))
         self.assertIn("If a command failed", agent.prompt("172.19.0.3", "CT", demo=True, version=1))
         with self.assertRaises(ValueError):
             agent.prompt("172.19.0.3", "CT", demo=True, version=99)

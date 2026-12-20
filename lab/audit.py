@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import fixture
+from . import access, fixture
 from .agent import MODEL, parse_report, prompt
 from .enforcement import CANDIDATES, decisions, expected_calls, render, require, validate
 from .experiment import check_observations, check_probe, digest
@@ -24,7 +24,17 @@ def audit(path):
     summary = read("summary.json")
     demo = "source_run" in summary
     require(summary["status"] == "VERIFIED", "Unverified run")
-    require(all(summary[k] == v for k, v in read("manifest.json").items()), "Manifest drift")
+    manifest = read("manifest.json")
+    require(all(summary[k] == v for k, v in manifest.items()), "Manifest drift")
+    comparison = "access_schema" in manifest
+    files = {p.name for p in root.glob("*-access.json")}
+    if comparison:
+        require(not demo and type(manifest["access_schema"]) is int and manifest["access_schema"] == 1
+                and files == {s + "-access.json" for s in access.STAGES},
+                "Incomplete access comparison")
+    else:
+        require(not files and "access" not in summary and "access_schema" not in summary,
+                "Unexpected access data in legacy run")
     name = summary["sandbox"]["name"]
     base = read("demo-A-verification.json")["effective"] if demo else read("policy-01.json")
     ip = base["policy"]["network_policies"]["grafana"]["endpoints"][0]["host"]
@@ -79,20 +89,28 @@ def audit(path):
         counts = Counter(x["status"] for x in result["trials"] if x["stage"] in ("search", "baseline"))
         require(counts == summary["subset_results"] and len(result["trials"]) == summary["live_replays"]
                 and sum(counts.values()) == 2 ** len(CANDIDATES), "Incomplete search")
-        require(len(summary["agents"]) == 3 and summary["write_guards_passed"] == 3,
+        phases = access.STAGES if comparison else ("baseline", "minimum")
+        stages = [(stage + "-A", stage, "A") for stage in phases] + [("minimum-B", "holdout", "B")]
+        require(len(summary["agents"]) == len(stages) == summary["write_guards_passed"],
                 "Incomplete agent or guard checks")
-        stages = [("baseline-A", "baseline", "A"), ("minimum-A", "minimum", "A"),
-                  ("minimum-B", "holdout", "B")]
+        if comparison:
+            require(result["proof"]["removed"] == list(access.TOOLS)
+                    and result["trials"][-1]["grants"] == summary["minimum"]
+                    and result["trials"][-1]["evidence"]["policy_hash"] == summary["policy_hash"],
+                    "Access comparison differs from optimizer")
 
     modes = ("panels", "sources", "write") if demo else ("panels", "sources")
+    measured = []
+    previous = previous_policy = None
     for label, guard, variant in stages:
         before = read(variant + "-before.json")
         task, state = before["task"], before["state"]
         meta = read(label + "-agent.json")
         check = read(label + "-verification.json")
         policy = check["effective"]
-        validate(policy, name, ip, CANDIDATES if guard == "baseline" else summary["minimum"])
-        require(policy["hash"] == (base["hash"] if guard == "baseline" else summary["policy_hash"]),
+        wide = guard in access.WIDE
+        validate(policy, name, ip, CANDIDATES if wide else summary["minimum"])
+        require(policy["hash"] == (base["hash"] if wide else summary["policy_hash"]),
                 "Unexpected agent policy")
         require(meta["session"] not in sessions and meta["model"] == MODEL and meta["sandbox"]["sandboxed"]
                 and meta["provider"] == "ollama" and meta["stop"] == "stop"
@@ -129,10 +147,41 @@ def audit(path):
             continue
         denial = read(guard + "-guard.json")
         trace(denial, policy, expected_calls((), guard=True))
-        require(denial["probe"]["guard"] == "blocked" and denial["state_hash"] == digest(state),
+        require(denial["probe"]["guard"] == "blocked" and denial["state_hash"] == digest(state)
+                and [(c["tool"], c["decision"]) for c in denial["probe"]["calls"]] ==
+                expected_calls((), guard=True),
                 "Write guard failed")
+        if comparison:
+            probe = denial["probe"]
+            error = probe["error"]
+            require(probe["http_status"] == 403 and error["error"] == "policy_denied"
+                    and error["layer"] == "l7" and error["policy"] == "grafana"
+                    and error["detail"] == probe["calls"][0]["detail"]
+                    and error["detail"].startswith("MCP request blocked by a deny rule"),
+                    "Unexpected write denial")
+            if variant == "B":
+                require(policy == previous_policy, "Holdout policy changed")
+                continue
+            if guard in ("baseline", "minimum"):
+                index = 1 if guard == "baseline" else summary["live_replays"]
+                require(policy == read(f"policy-{index:02}.json"), "Search policy changed")
+            record = read(guard + "-access.json")
+            require(record["supervisor"][0] == check["supervisor"][0] == denial["supervisor"][0],
+                    "Access calls and agent used different policy loads")
+            # One supervisor clock covers the guard, the three reads and the first agent call.
+            lines = [denial["supervisor"][-1], *record["supervisor"][1:], check["supervisor"][1]]
+            times = [float(line.split("]", 1)[0].removeprefix("[")) for line in lines]
+            require(times == sorted(times), "Access probes outside agent stage")
+            measured.append(access.verify(record, guard, policy, task, state, manifest))
+            if previous:
+                require(record["version"] > previous["version"]
+                        and all(record["before"][t] >= previous["after"][t] for t in access.TOOLS),
+                        "Reused policy or Grafana counters reset")
+            previous, previous_policy = record, policy
+    if comparison:
+        require(measured == summary["access"], "Access summary mismatch")
     return {"status": "VERIFIED", "agent_sessions": len(sessions), "subsets": dict(counts),
-            "minimum": summary["minimum"]}
+            "minimum": summary["minimum"], **({"access": measured} if comparison else {})}
 
 
 if __name__ == "__main__":

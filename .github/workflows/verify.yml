@@ -16,8 +16,12 @@ jobs:
         run: |
           /usr/bin/python3 -B -m lab.audit evidence/20261219T001501Z-agent-5ac01e
           /usr/bin/python3 -B -m lab.audit evidence/20261219T001858Z-demo-5aa9a1
+          /usr/bin/python3 -B -m lab.audit evidence/20261219T043735Z-agent-105f51
+          /usr/bin/python3 -B -m lab.audit evidence/20261219T044501Z-demo-5400f7
           /usr/bin/python3 -B -m lab.export_replay --check
           (cd evidence/20261218T030602Z && sha256sum -c SHA256SUMS)
+      - name: Recompute all 120 V5 outcomes from the public demo
+        run: /usr/bin/python3 -B -m lab.verify_demo
       - name: Run the offline tests
         run: /usr/bin/python3 -B -m unittest discover -s tests -v
       - name: Check shell and JavaScript syntax

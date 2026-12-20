@@ -11,7 +11,7 @@ import subprocess
 import threading
 import uuid
 
-from . import agent, fixture
+from . import access, agent, fixture
 from .enforcement import (CANDIDATES, WRITE, Sandbox, command, decisions, expected_calls, require)
 from .optimizer import optimize
 from .workflow import Client
@@ -55,6 +55,7 @@ class Experiment:
         self.showcase = showcase
         self.seq = 0
         self.agents = []
+        self.comparison = []
         self.run_id = out.name
 
     def emit(self, kind, **fields):
@@ -101,14 +102,29 @@ class Experiment:
         old = set(self.box.logs())
         result = self.box.probe(self.task["query"], "guard")
         calls = expected_calls((), guard=True)
-        require(result["guard"] == "blocked" and
+        require(result["guard"] == "blocked" and result["http_status"] == 403 and
+                result["error"]["detail"].startswith("MCP request blocked by a deny rule") and
                 [(c["tool"], c["decision"]) for c in result["calls"]] == calls,
                 "Missing MCP write rejection")
         logs = self.box.evidence(old, policy, calls)
         save(self.out / (label + "-guard.json"), {
             "probe": result, "supervisor": logs, "state_hash": digest(self.unchanged()),
         })
-        self.emit("guard", stage=label, tool=WRITE, status=403, actor="probe", hash=policy["hash"])
+        self.emit("guard", stage=label, tool=WRITE, status=result["http_status"],
+                  actor="probe", hash=policy["hash"])
+
+    def compare(self, stage, policy, manifest):
+        """Keep control traffic separate from the model and the subset search."""
+        self.guard(stage, policy)
+        record = access.measure(self.box, stage, policy, self.task, self.control)
+        record["state_hash"] = digest(self.unchanged())
+        save(self.out / (stage + "-access.json"), record)
+        event = access.verify(record, stage, policy, self.task, self.state, manifest)
+        self.comparison.append(event)
+        self.emit("access", **event)
+        self.progress("Access", stage, [(r["tool"], r["http_status"], r["hits"])
+                                        for r in event["reads"]])
+        return self.turn(stage + "-A", policy)
 
     def turn(self, label, policy, *, demo=False):
         self.progress("Agent", label)
@@ -208,6 +224,8 @@ class Experiment:
             "sandbox": box.initial, "client_sha256": box.client_hash,
             "host_control": control["title"], "baseline_state_hash": digest(self.state),
         }
+        if not demo:
+            manifest["access_schema"] = 1
         save(self.out / "manifest.json", manifest)
         self.emit("ready", model=agent.MODEL, grafana=manifest["grafana"],
                   openshell=manifest["openshell"].removeprefix("openshell "))
@@ -237,22 +255,28 @@ class Experiment:
         manifest = self.prepare()
         self.wide = box.apply(CANDIDATES)
         (self.out / "baseline.yaml").write_bytes(box.applied_yaml)
-        self.guard("baseline", self.wide)
-        self.baseline_raw = self.turn("baseline-A", self.wide)
+        self.baseline_raw = self.compare("baseline", self.wide, manifest)
         result = optimize(CANDIDATES, self.evaluate, exhaustive=True)
         save(self.out / "search.json", result)
         require(result["status"] == "VERIFIED", result.get("reason", "Search unverified"))
         minimum = result["minimum"]
+        require(result["proof"]["removed"] == list(access.TOOLS),
+                "Measured reads differ from removed grants")
         policy = box.effective()
         require(policy["hash"] == result["trials"][-1]["evidence"]["policy_hash"],
                 "Unexpected final policy")
         self.emit("minimum", grants=minimum, removed=result["proof"]["removed"], hash=policy["hash"])
-        self.guard("minimum", policy)
-        self.turn("minimum-A", policy)
+        self.compare("minimum", policy, manifest)
+        restored = box.apply(CANDIDATES)
+        require(restored["hash"] == self.wide["hash"], "Baseline policy not restored")
+        self.compare("restored", restored, manifest)
+        retrimmed = box.apply(minimum)
+        require(retrimmed["hash"] == policy["hash"], "Minimum policy not restored")
+        self.compare("retrimmed", retrimmed, manifest)
         original_task, original_state = self.task, self.state
         self.task, self.state = self.seed("B")
-        self.turn("minimum-B", policy)
-        self.guard("holdout", policy)
+        self.turn("minimum-B", retrimmed)
+        self.guard("holdout", retrimmed)
         require(fixture.snapshot(box.graf, original_task) == original_state, "Original fixture changed")
         require(agent.model_info() == manifest["model"], "Local model changed")
         proof = result["proof"]
@@ -261,7 +285,8 @@ class Experiment:
             **manifest, "status": "VERIFIED", "scope": "fixed Grafana workflow on tested MCP server",
             "agents": self.agents, "candidates": result["candidates"], "minimum": minimum,
             "policy_hash": policy["hash"], "proof": proof, "subset_results": dict(counts),
-            "live_replays": self.seq, "write_guards_passed": 3,
+            "live_replays": self.seq, "write_guards_passed": len(self.comparison) + 1,
+            "access": self.comparison,
         }
 
 
