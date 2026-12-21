@@ -1,0 +1,93 @@
+1
+00:00:00,355 --> 00:00:04,157
+When an AI agent finishes a job,
+who takes its access away?
+
+2
+00:00:04,475 --> 00:00:07,140
+Watch ClawTrim do it with NVIDIA OpenShell.
+
+3
+00:00:07,578 --> 00:00:11,679
+OpenClaw needs the last two changes
+to a Grafana dashboard.
+
+4
+00:00:11,887 --> 00:00:16,607
+Its three tools can diagnose broken panels,
+but none can read version history.
+
+5
+00:00:16,825 --> 00:00:20,137
+OpenShell blocks the call.
+Nothing reaches Grafana.
+
+6
+00:00:20,415 --> 00:00:23,194
+ClawTrim asks a human to approve
+one more tool.
+
+7
+00:00:23,402 --> 00:00:26,580
+It can read history across this sandbox.
+It can’t write.
+
+8
+00:00:26,868 --> 00:00:29,329
+The operator approves a 90-second window.
+
+9
+00:00:29,617 --> 00:00:33,441
+NVIDIA OpenShell applies the policy,
+and the clock is ticking.
+
+10
+00:00:33,779 --> 00:00:37,774
+The same agent tries again.
+This time, one request gets through.
+
+11
+00:00:38,092 --> 00:00:41,340
+Here’s the rollout.
+First a canary, then every region.
+
+12
+00:00:41,658 --> 00:00:45,546
+Just 16.7 seconds into the window,
+the job is done.
+
+13
+00:00:45,734 --> 00:00:47,811
+ClawTrim starts rollback immediately.
+
+14
+00:00:47,949 --> 00:00:52,904
+In 1.16 seconds, OpenShell confirms
+the original policy is back.
+
+15
+00:00:53,222 --> 00:00:55,553
+So what happens if the agent asks again?
+
+16
+00:00:55,961 --> 00:00:58,867
+403.
+Zero requests reach Grafana.
+
+17
+00:00:59,205 --> 00:01:02,005
+Even during the grant,
+the write test stayed blocked.
+
+18
+00:01:02,253 --> 00:01:05,437
+And the original task still finds
+the same three issues.
+
+19
+00:01:05,885 --> 00:01:08,048
+ClawTrim and NVIDIA OpenShell.
+
+20
+00:01:08,256 --> 00:01:10,817
+Human approval. Automatic revocation.
