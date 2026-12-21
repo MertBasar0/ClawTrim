@@ -1,0 +1,92 @@
+name: ClawTrim policy review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-review:
+    name: Review Grafana MCP permissions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the reviewer and baseline
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before || github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Compare the proposed policy with the trusted revision
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          invalid() {
+            echo "::error file=policies/grafana.yaml::INVALID — $1"
+            echo "### ClawTrim · INVALID — $1" >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          }
+
+          # This public repository can fetch objects anonymously. Never check out the proposal.
+          base=$(git rev-parse HEAD)
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || invalid "Bad candidate SHA."
+          echo "Comparing \`$base\` → \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$GITHUB_REF" =~ ^refs/pull/[0-9]+/merge$ ]] || invalid "Missing PR merge ref."
+            git fetch --quiet --no-tags --no-recurse-submodules --depth=2 origin "$GITHUB_REF" ||
+              invalid "Unable to fetch the PR merge ref."
+            [[ "$(git rev-parse FETCH_HEAD)" == "$GITHUB_SHA" && "$(git rev-parse FETCH_HEAD^1)" == "$base" ]] ||
+              invalid "The PR merge or its base moved. Run the check on the latest revision."
+          elif [[ "$base" != "$GITHUB_SHA" ]]; then
+            git fetch --quiet --no-tags --no-recurse-submodules --depth=1 origin "$GITHUB_SHA" ||
+              invalid "Unable to fetch the proposed revision."
+          fi
+
+          # Match the entire managed tree, including modes. Read exact blob bytes, without filters.
+          extract_policy() {
+            local entries blob size pattern
+            entries=$(git ls-tree -rt "$1" -- policies)
+            pattern=$'^040000 tree [0-9a-f]{40}\tpolicies\n100644 blob ([0-9a-f]{40})\tpolicies/grafana[.]yaml$'
+            [[ "$entries" =~ $pattern ]] || invalid "Expected only a regular policies/grafana.yaml."
+            blob=${BASH_REMATCH[1]}
+            size=$(git cat-file -s "$blob")
+            (( size <= 4096 )) || invalid "Policy exceeds 4096 bytes."
+            git cat-file blob "$blob" > "$2"
+          }
+
+          work=$(mktemp -d "$RUNNER_TEMP/clawtrim.XXXXXXXX")
+          extract_policy "$GITHUB_SHA" "$work/proposed.yaml"
+
+          # First adoption only. The base predates both the reviewer and the policy.
+          existing=$(git ls-tree HEAD -- policies lab/policy_review.py)
+          if [[ -z "$existing" ]]; then
+            verified=cbc3a46cd2c61d4f10d6731d02943e90e79f77a452b1e16094b8fc44733c1a2e
+            echo "$verified  $work/proposed.yaml" | sha256sum -c --status ||
+              invalid "First adoption requires the exact verified policy."
+            echo '### ClawTrim · Bootstrap matched the pinned policy. No replay on first adoption.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          extract_policy "$base" "$work/base.yaml"
+          [[ -f lab/policy_review.py && ! -L lab/policy_review.py ]] ||
+            invalid "The trusted reviewer is missing."
+          status=0
+          /usr/bin/python3 -B -m lab.policy_review \
+            --baseline "$work/base.yaml" --candidate "$work/proposed.yaml" \
+            --json "$work/review.json" --markdown "$work/review.md" || status=$?
+          [[ -s "$work/review.json" && -s "$work/review.md" ]] || invalid "Incomplete reviewer output."
+          cat "$work/review.md" >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) ;;
+            1) echo "::error file=policies/grafana.yaml::BLOCK — required access is missing." ;;
+            3) echo "::error file=policies/grafana.yaml::REVIEW — inspect the grant changes." ;;
+            *) echo "::error file=policies/grafana.yaml::INVALID — policy review failed." ;;
+          esac
+          exit "$status"

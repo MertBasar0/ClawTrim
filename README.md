@@ -2,11 +2,17 @@
 
 **Which Grafana permissions can an OpenClaw agent give up and still find every broken panel?** ClawTrim tests smaller MCP policies against the task. NVIDIA OpenShell enforces each tool decision inside the sandbox. An independent Grafana REST snapshot supplies the answer key.
 
-[**Watch the 100-second film**](https://mertbasar0.github.io/ClawTrim/) · [**Explore 120 sessions**](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) · [OpenShell decisions](docs/openshell-decisions.csv) · [Verified policy](evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml)
+[**Try the policy lab**](https://mertbasar0.github.io/ClawTrim/policy-review.html#29) · [**Watch the 100-second film**](https://mertbasar0.github.io/ClawTrim/) · [**Explore 120 sessions**](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) · [OpenShell decisions](docs/openshell-decisions.csv) · [Verified policy](evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml)
 
 [![ClawTrim V5. Half the permissions. 40 out of 40 final diagnoses verified with three read tools.](demo/ClawTrim-V5-OpenShell-Cover.png)](https://mertbasar0.github.io/ClawTrim/)
 
 [MP4](demo/ClawTrim-V5-OpenShell-EN.mp4) · [English captions](demo/ClawTrim-V5-Captions-EN.srt) · [Offline HTML](https://github.com/MertBasar0/ClawTrim/raw/refs/heads/main/demo/ClawTrim-V5-Demo.html) · [Chapters and transcript](docs/V5.md) · [Run the lab](docs/LAB.md)
+
+## Try a policy change
+
+Open [**Swap a read** in the policy lab](https://mertbasar0.github.io/ClawTrim/policy-review.html#29) or save [the offline HTML](demo/policy-review.html). Both policies have three grants. Trial 29 cannot list data sources. **Optimize permissions** restores that read, drops dashboard versions and shows the four allowed calls in trial 31. **One extra** passes the task but requires review. The editor uses the earlier 64 recorded probes and shows matching V5 sessions separately.
+
+Check [the proposed YAML](policies/grafana.yaml) locally with `python3 -B -m lab.policy_review`. The [GitHub Actions workflow](.github/workflows/policy-review.yml) compares the proposal with the base revision. It reports added, removed and missing tools without deploying a policy. [CLI, decision rules and workflow setup](docs/Policy-Review.md)
 
 ## Watch OpenShell make the decision
 

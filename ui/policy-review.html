@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ClawTrim · Grafana policy review</title>
+<!-- styles -->
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="trim" viewBox="0 0 24 24"><path d="M3 4h18M6 12h12M9 20h6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 6 6 5 5 0 0 1-5 5h-3"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><img src="/brand.svg" alt="" width="31" height="31">ClawTrim <span data-text="lab">Policy lab</span></div>
+    <div class="tools">
+      <span class="offline" data-text="offline">Offline · Recorded evidence</span>
+      <button id="open"><svg aria-hidden="true" class="up"><use href="#download"/></svg><span data-text="open">Import YAML</span></button>
+      <input id="import" type="file" accept=".yaml,.yml" hidden>
+      <button id="language" lang="tr">TR</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>This offline editor needs JavaScript. You can also run python3 -B -m lab.policy_review.</noscript>
+  <div class="intro">
+    <div>
+      <div class="kicker"><img src="/grafana.svg" alt="" width="20" height="20"><span data-text="task">GRAFANA · MISSING DATA SOURCES</span></div>
+      <h1 data-text="title">Which reads can you remove?</h1>
+      <p data-text="subtitle">Change a permission to replay the task and check the proposed policy.</p>
+    </div>
+    <div class="actions">
+      <button id="undo" disabled><svg aria-hidden="true"><use href="#back"/></svg><span data-text="undo">Undo</span></button>
+      <button id="optimize" class="primary"><svg aria-hidden="true"><use href="#trim"/></svg><span></span></button>
+    </div>
+  </div>
+  <nav id="presets">
+    <span data-text="examples">Try a policy</span>
+    <button data-trial="1"><span data-text="full">Full access</span> <small>#01</small></button>
+    <button data-trial="29"><span data-text="swap">Swap a read</span> <small>#29</small></button>
+    <button data-trial="50"><span data-text="extra">One extra</span> <small>#50</small></button>
+    <button data-trial="31"><span data-text="min">Minimum</span> <small>#31</small></button>
+  </nav>
+  <div class="board">
+    <div id="compact" aria-hidden="true"></div>
+    <section class="editor card" aria-labelledby="editor-title">
+      <div class="card-heading">
+        <h2 id="editor-title" data-text="reads">MCP read permissions</h2>
+        <div class="meter"><span id="segments" aria-hidden="true"></span><b id="count"></b></div>
+      </div>
+      <div class="columns labels">
+        <span data-text="tool">Tool</span><span data-text="base">Approved</span><span data-text="proposed">Proposed</span>
+      </div>
+      <div id="switches"></div>
+      <div class="guard"><svg aria-hidden="true"><use href="#lock"/></svg><code>create_folder</code><strong data-text="locked">Always denied</strong></div>
+    </section>
+    <section class="result card" aria-labelledby="status-title">
+      <div class="decision" aria-live="polite" aria-atomic="true">
+        <div class="between">
+          <div class="status"><h2 id="status-title" data-text="gate">Policy check</h2><strong id="verdict"></strong></div>
+          <span id="trial"></span>
+        </div>
+        <h3 id="headline"></h3>
+        <p id="reason"></p>
+        <div id="transition" hidden></div>
+      </div>
+      <div class="trace-area">
+        <div class="between"><h2>NVIDIA OpenShell</h2><span id="outcome"></span></div>
+        <div class="endpoint">POST /mcp <span>·</span> tools/call <span>·</span> <span data-text="recorded">Recorded calls</span></div>
+        <ol id="trace"></ol>
+      </div>
+      <div class="cohort"><b>V5</b><span id="cohort"></span></div>
+    </section>
+  </div>
+  <div class="exports card">
+    <div><strong data-text="diff">Changes from approved</strong><span id="delta"></span></div>
+    <div class="actions">
+      <button id="export-json"><svg aria-hidden="true"><use href="#download"/></svg><span data-text="json">Review JSON</span></button>
+      <button id="export-yaml"><svg aria-hidden="true"><use href="#download"/></svg><span></span></button>
+    </div>
+  </div>
+  <section class="explore card" aria-labelledby="all-title">
+    <div class="between">
+      <h2 id="all-title" data-text="all">All 64 recorded policies</h2>
+      <span id="coverage"></span>
+    </div>
+    <div id="grid" role="group"></div>
+    <div id="legend"></div>
+    <details>
+      <summary data-text="more">Evidence and limits</summary>
+      <p data-text="method"></p>
+      <p id="proof"></p>
+      <p id="hash"></p>
+    </details>
+  </section>
+  <footer>
+    <span data-text="foot">Local comparison only. No agent runs or policy changes.</span>
+    <div><a href="replay.html" data-text="replay">Access replay ↗</a><a href="ClawTrim-V5-Demo.html" data-text="sessions">120 V5 sessions ↗</a></div>
+  </footer>
+</main>
+<!-- application -->
+</body>
+</html>
