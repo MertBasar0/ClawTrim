@@ -18,7 +18,11 @@ MINIMUM = (ROOT / "evidence" / DEMO / "verified-policy.yaml").read_bytes()
 INVENTORY = b"          - allow: {method: tools/call, tool: list_datasources}\n"
 MISSING = MINIMUM.replace(INVENTORY, b"")
 EXTRA = MINIMUM.replace(INVENTORY, INVENTORY.replace(b"list_datasources", b"list_dashboard_versions") + INVENTORY)
-ENV = dict(PATH=os.environ["PATH"], GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+# A fetch may start detached maintenance on newer Git versions. These repositories
+# live only for the test and must have no background writers during cleanup.
+ENV = dict(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="maintenance.auto", GIT_CONFIG_VALUE_0="false",
+           GIT_CONFIG_KEY_1="gc.auto", GIT_CONFIG_VALUE_1="0",
+           PATH=os.environ["PATH"], GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
            GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0", GIT_AUTHOR_NAME="Fixture",
            GIT_AUTHOR_EMAIL="test@example.com", GIT_COMMITTER_NAME="Fixture",
            GIT_COMMITTER_EMAIL="test@example.com")
