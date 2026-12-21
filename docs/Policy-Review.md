@@ -74,6 +74,16 @@ The job checks out the baseline with read-only contents permission and no persis
 
 **Repository settings.** To enforce the check before merging, require **Review Grafana MCP permissions** in branch rules and protect workflow and reviewer changes through independent review. The workflow itself can change in a pull request. A successful check alone cannot establish the integrity of future workflow edits. Push checks report changes after the push.
 
+### Follow a policy change through a real pull request
+
+[Pull request #1](https://github.com/MertBasar0/ClawTrim/pull/1) exercises the same three proposals you can open in the editor. The two red checks are deliberate. Open the job summary to compare the proposed grants with the base revision and see the recorded OpenShell calls.
+
+| Try the policy | What changed | Expected decision | GitHub Actions |
+| --- | --- | --- | --- |
+| [29 · Swap a read](https://mertbasar0.github.io/ClawTrim/policy-review.html#29) | Three grants remain, but `list_dashboard_versions` replaces `list_datasources`. The inventory call fails. | BLOCK | [Exit 1](https://github.com/MertBasar0/ClawTrim/actions/runs/50740827216) |
+| [50 · One extra](https://mertbasar0.github.io/ClawTrim/policy-review.html#50) | Restoring the inventory read recovers all three findings. The version read is still unnecessary. | REVIEW | [Exit 3](https://github.com/MertBasar0/ClawTrim/actions/runs/50740907283) |
+| [31 · Minimum](https://mertbasar0.github.io/ClawTrim/policy-review.html#31) | Removing the extra read restores the original policy byte for byte. | APPROVE | [Final checks](https://github.com/MertBasar0/ClawTrim/pull/1/checks) |
+
 ## Verify or rebuild the editor
 
 ```bash
