@@ -31,6 +31,8 @@ def build(root=ROOT):
         return (ui / name).read_text(encoding="utf-8")
 
     page = read("index.html").replace('<html lang="tr">', '<html lang="en">')
+    # The local navigation requires a running monitor. Preserve the standalone replay.
+    page = re.sub(r"^ +<(?:nav |link )[^>]* data-live[^\n]*\n", "", page, flags=re.MULTILINE)
     page = page.replace("<title>ClawTrim</title>", "<title>ClawTrim · Offline recording</title>")
     page = re.sub(r'"/([\w-]+\.svg)"', lambda m: '"' + data_uri(ui / m[1], "image/svg+xml") + '"', page)
     policy = data_uri(evidence / DEMO / "verified-policy.yaml", "application/yaml")

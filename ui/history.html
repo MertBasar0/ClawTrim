@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ClawTrim · Geçici erişim</title>
+  <link rel="icon" href="/brand.svg">
+  <link rel="stylesheet" href="/history.css">
+  <link rel="stylesheet" href="/navigation.css">
+  <script type="module" src="/history.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/brand.svg" alt="" width="32" height="32">ClawTrim</a>
+      <nav class="claw-nav">
+        <a href="/"><span lang="tr">Konsol</span><span lang="en">Console</span></a>
+        <a aria-current="page" href="/history"><span lang="tr">Geçici erişim</span><span lang="en">Temporary access</span></a>
+      </nav>
+      <div class="tools">
+        <span id="connection" data-online="false"><i></i><span></span></span><span class="divider"></span>
+        <button id="lang" class="bare" aria-label="English / Türkçe"><i data-icon="globe"></i><span>TR</span></button>
+        <button id="full" class="bare" aria-label="Tam ekran"><i data-icon="full"></i></button>
+      </div>
+    </div>
+  </header>
+  <main id="panel" class="wrap">
+    <section class="overview">
+      <div>
+        <div class="heading"><h1 data-tr="title"></h1><span class="chip" id="badge" role="status"></span></div>
+        <div class="subtitle" id="info"></div>
+      </div>
+      <div class="actions">
+        <button id="replay" disabled></button>
+        <button id="run" class="primary" disabled></button>
+      </div>
+    </section>
+    <section class="surface">
+      <div class="triptych">
+        <section class="side left">
+          <div class="product"><img src="/openclaw.svg" width="30" alt="">OpenClaw<span class="role" data-tr="agent"></span></div>
+          <h2 data-tr="permission"></h2>
+          <div class="code"><i data-icon="key"></i>list_dashboard_versions</div>
+          <div class="target"><span data-tr="target"></span><code id="uid"></code></div>
+          <p class="scope" data-tr="scope"></p>
+          <div id="controls" hidden>
+            <button id="approve" class="primary" disabled></button>
+            <button id="decline" disabled></button>
+          </div>
+          <div id="requestState" class="fact" role="status"></div>
+        </section>
+
+        <section class="gate">
+          <div class="product"><i data-icon="shield"></i>NVIDIA OpenShell</div>
+          <div class="gauge">
+            <svg viewBox="0 0 200 200" aria-hidden="true" class="ring">
+              <circle class="inner" cx="100" cy="100" r="75"/>
+              <circle class="ticks" cx="100" cy="100" r="92" pathLength="120"/>
+              <circle id="arc" cx="100" cy="100" r="92" pathLength="120"/>
+              <circle class="track" cx="100" cy="100" r="81"/>
+            </svg>
+            <i id="dialIcon"></i>
+            <strong id="timer" role="timer">--:--</strong>
+            <span id="timerCaption"></span>
+          </div>
+          <div class="gateFoot">
+            <strong id="revokeState" role="status"></strong>
+            <span id="leaseNote"></span>
+          </div>
+        </section>
+
+        <section class="side right">
+          <div class="product"><img src="/grafana.svg" width="29" alt="">Grafana<span class="role" data-tr="task"></span></div>
+          <h2 data-tr="revisions"></h2>
+          <div id="versions"></div>
+          <div id="result" class="fact" role="status"></div>
+        </section>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+    <section id="evidence" class="surface">
+      <div class="proofTitle"><h2><i data-icon="pulse"></i><span data-tr="evidence"></span></h2>
+        <span id="diagnoses"></span>
+      </div>
+      <table>
+        <thead><tr>
+          <th data-tr="check"></th><th data-tr="before"></th><th data-tr="during"></th><th data-tr="after"></th>
+        </tr></thead>
+        <tbody>
+          <tr id="read"><th><span data-tr="read"></span></th><td></td><td></td><td></td></tr>
+          <tr id="hits"><th><span data-tr="hits"></span></th><td></td><td></td><td></td></tr>
+          <tr id="write"><th><span data-tr="write"></span><code>create_folder</code></th><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <footer>
+      <span><i data-icon="box"></i><span id="runtime"></span></span>
+      <span><i data-icon="hash"></i><span id="policy"></span></span>
+      <span id="source"></span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from .enforcement import CANDIDATES
 from .recording import recording
+from .history_monitor import HistoryMonitor
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ui"
@@ -20,13 +21,15 @@ ACTIVE = ("running", "stopping")
 STATIC = {"/" + f.relative_to(UI).as_posix(): f for f in UI.rglob("*")
           if f.suffix in {".js", ".css", ".woff2", ".svg"} and f.is_file() and not f.is_symlink()}
 STATIC["/"] = UI / "index.html"
+STATIC["/history"] = UI / "history.html"
 
 
 class Monitor:
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, *, automated=False):
         self.root = root
         self.changed = threading.Condition()
         self.version = 0
+        self.access = HistoryMonitor(root, self.changed, automated=automated)
         self.history = recording(root / "evidence")
         self.events = self.history
         self.started = None
@@ -48,6 +51,12 @@ class Monitor:
         return json.dumps(dict(phase=self.phase, started=self.started, events=self.events,
                                saved=bool(self.history), candidates=CANDIDATES), separators=(",", ":"))
 
+    def access_action(self, name, token=None):
+        with self.changed:
+            if name == "run" and self.phase in ACTIVE:
+                return False
+            return self.access.action(name, token)
+
     def action(self, name):
         with self.changed:
             if name == "stop":
@@ -59,7 +68,7 @@ class Monitor:
                 return False
             elif name == "restore" and self.history:
                 self.events, self.started, self.phase = self.history, None, "recorded"
-            elif name == "run":
+            elif name == "run" and self.access.phase != "running":
                 self.events, self.started, self.phase = [], time.time(), "running"
                 self.worker = threading.Thread(target=self.run, name="clawtrim-lab")
                 self.worker.start()
@@ -118,6 +127,7 @@ class Monitor:
 
     def close(self):
         self.action("stop")
+        self.access.close()
         if self.worker:
             self.worker.join()
 
@@ -155,6 +165,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(status=403)
         path = urlsplit(self.path).path
         monitor = self.server.monitor
+        if path == "/api/history/events":
+            return self.stream(monitor.access)
+        if path == "/api/history/state":
+            with monitor.changed:
+                data = monitor.access.snapshot().encode()
+            return self.send(data, "application/json")
         if path == "/api/events":
             return self.stream(monitor)
         if path == "/api/state":
@@ -193,6 +209,12 @@ class Handler(BaseHTTPRequestHandler):
                 or self.headers.get("X-ClawTrim") != "1" or self.headers.get("Content-Length") != "0"
                 or "Transfer-Encoding" in self.headers):
             return self.send(status=403)
+        if self.path in ("/api/history/run", "/api/history/restore",
+                         "/api/history/approve", "/api/history/decline"):
+            tokens = self.headers.get_all("X-ClawTrim-Request", [])
+            token = tokens[0] if len(tokens) == 1 else None
+            accepted = self.server.monitor.access_action(self.path.split("/")[-1], token)
+            return self.send(status=202 if accepted else 409)
         if self.path not in ("/api/run", "/api/stop", "/api/restore"):
             return self.send(status=404)
         self.send(status=202 if self.server.monitor.action(self.path[5:]) else 409)

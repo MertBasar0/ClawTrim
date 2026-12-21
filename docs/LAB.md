@@ -6,6 +6,8 @@ Run commands from the repository root. The first section uses only Python and a 
 
 ## Local dashboard
 
+Choose **Temporary access** for the [operator approval workflow](HISTORY.md). For the original permission search, use **Console**. The public [dashboard replay](https://mertbasar0.github.io/ClawTrim/history.html) requires no installation.
+
 ```bash
 python3 -B -m lab.dashboard
 ```

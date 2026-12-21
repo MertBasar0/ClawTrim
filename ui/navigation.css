@@ -1,0 +1,30 @@
+.claw-nav {
+  display:flex; align-items:center; gap:5px; margin-right:auto; margin-left:clamp(20px,4vw,68px)
+}
+.claw-nav a {
+  display:flex; align-items:center; justify-content:center; padding:7px 13px; border-radius:8px;
+  font:540 14px/1.4 Geist,Arial,sans-serif; color:#abb5c4; text-decoration:none;
+  background:none; border:0; white-space:nowrap;
+}
+.claw-nav a:hover {color:#fff;background:#1c222a}
+.claw-nav a[aria-current] {background:#20272f;color:#f4f8fa}
+html[lang=tr] .claw-nav [lang=en], html[lang=en] .claw-nav [lang=tr] {display:none}
+@media(max-width:850px){
+  .claw-nav{margin-left:14px;gap:0}
+  .claw-nav a {font-size:12px;padding:7px 8px}
+}
+@media(max-width:650px){
+  .claw-nav a[aria-current]{display:none}
+  .claw-nav a{color:#56e6c0;padding:6px 4px}
+  .claw-nav {margin-left:auto;margin-right:10px}
+  .bar #connection span{display:none}
+}
+@media(max-width:480px){
+  .bar #connection,.bar .divider{display:none}
+  .bar .tools{gap:4px}
+  .bar .brand{font-size:18px;gap:5px}
+  .bar .brand img{width:24px;height:24px}
+}
+@media(max-width:360px){
+  .bar .tools #full{display:none}
+}

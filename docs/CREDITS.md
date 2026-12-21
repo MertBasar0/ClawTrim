@@ -12,9 +12,13 @@ ClawTrim was built for the December 2026 OpenClaw Challenge. Its contributions i
 
 The [run manifest](../evidence/20261219T001858Z-demo-5aa9a1/manifest.json) identifies the tested software and model digest. Dependencies are installed separately. The [runtime lockfile](../lab/runtime/package-lock.json) and [Node lockfile](../lab/runtime/node/package-lock.json) record npm package versions and integrity values. No paid API or account is needed to inspect the files.
 
+## Operator approval and automatic revocation
+
+The [73-second film](https://mertbasar0.github.io/ClawTrim/#access) and [read-only dashboard replay](https://mertbasar0.github.io/ClawTrim/history.html) use one operator-approved OpenClaw run, separate from V5. The dashboard was captured in English using verified events. The film compresses waiting time and illustrates the recorded decision with a pointer. See [the three policy checks](temporary-access.csv) and [production notes](Temporary-Access.md#production-notes).
+
 ## V5 evaluation and film
 
-The [100-second film](https://mertbasar0.github.io/ClawTrim/) presents the recorded V5 evaluation using captures of the offline demo and graphics derived from supervisor events. It slows the decisions down for readability. The tool traces come from OpenShell. HTTP status comes from the MCP client. The film uses an original electronic score and a locally synthesized Kokoro voice. The DGX Spark is the prize the project is targeting. See [the evaluation notes](V5.md) for versions, scope, verification and the transcript.
+The [100-second film](https://mertbasar0.github.io/ClawTrim/#v5) presents the recorded V5 evaluation using captures of the offline demo and graphics derived from supervisor events. It slows the decisions down for readability. The tool traces come from OpenShell. HTTP status comes from the MCP client. The film uses an original electronic score and a locally synthesized Kokoro voice. The DGX Spark is the prize the project is targeting. See [the evaluation notes](V5.md) for versions, scope, verification and the transcript.
 
 ## Assets and assistance
 

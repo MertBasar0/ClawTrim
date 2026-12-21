@@ -1,0 +1,104 @@
+{
+  "events": [
+    {
+      "type": "setup",
+      "ts": 1797894978.0,
+      "run": "5b2db206",
+      "mode": "dashboard",
+      "uid": "ct-9ecd9ab7303a",
+      "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+      "version": 22
+    },
+    {
+      "type": "diagnosis",
+      "ts": 1797895002.286,
+      "stage": "before",
+      "findings": 3
+    },
+    {
+      "type": "read",
+      "ts": 1797895019.509,
+      "stage": "before",
+      "status": 403,
+      "hits": 0,
+      "write": 403,
+      "version": 22,
+      "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553"
+    },
+    {
+      "type": "request",
+      "ts": 1797895020.031,
+      "until": 1797895200.031,
+      "ttl": 90
+    },
+    {
+      "type": "decision",
+      "ts": 1797895048.762,
+      "decision": "approved"
+    },
+    {
+      "type": "active",
+      "ts": 1797895049.964,
+      "until": 1797895138.821,
+      "version": 23,
+      "hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8"
+    },
+    {
+      "type": "read",
+      "ts": 1797895064.789,
+      "stage": "during",
+      "status": 200,
+      "hits": 1,
+      "write": 403,
+      "version": 23,
+      "hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+      "versions": [
+        {
+          "version": 3,
+          "message": "Promote release f4148b4b to all regions",
+          "created": "2026-12-21T23:16:24Z"
+        },
+        {
+          "version": 2,
+          "message": "Start canary for release f4148b4b",
+          "created": "2026-12-21T23:16:23Z"
+        }
+      ]
+    },
+    {
+      "type": "revoking",
+      "ts": 1797895065.53,
+      "reason": "completed"
+    },
+    {
+      "type": "revoked",
+      "ts": 1797895066.694,
+      "reason": "completed",
+      "rollbackMs": 1163.4,
+      "version": 24,
+      "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553"
+    },
+    {
+      "type": "read",
+      "ts": 1797895079.306,
+      "stage": "after",
+      "status": 403,
+      "hits": 0,
+      "write": 403,
+      "version": 24,
+      "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553"
+    },
+    {
+      "type": "diagnosis",
+      "ts": 1797895094.647,
+      "stage": "after",
+      "findings": 3
+    },
+    {
+      "type": "closed",
+      "ts": 1797895094.647,
+      "verified": true
+    }
+  ],
+  "revokeAtMs": 16709.1
+}

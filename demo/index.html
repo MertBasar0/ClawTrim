@@ -4,93 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Watch NVIDIA OpenShell enforce tool permissions for an OpenClaw Grafana audit. Explore 120 recorded sessions and replay the scores offline.">
-<meta property="og:image" content="https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-OpenShell-Cover.png">
-<title>ClawTrim · OpenClaw under NVIDIA OpenShell</title>
+<title>ClawTrim · Human approval and automatic revocation with NVIDIA OpenShell</title>
+<meta name="description" content="Watch an operator grant one extra Grafana read, see NVIDIA OpenShell enforce the policy and check the same agent's next call after rollback. Explore 120 separate OpenClaw sessions.">
+<meta property="og:image" content="https://mertbasar0.github.io/ClawTrim/ClawTrim-OpenShell-Temporary-Access-EN-Cover.png">
 <style>
 *{box-sizing:border-box}
-:root{--mint:#62e8c6;--line:#23303c;--muted:#b0bccc;color:#f1f6fb;background:#090e14;font:16px/1.5 system-ui,sans-serif}
-body{background:radial-gradient(ellipse at top left,#0e2829,transparent 58%);margin:0;min-height:100vh}
-main{width:min(1320px,93%);margin:auto;padding:25px 0 42px}
-header,footer,.links,.brand{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+:root{--mint:#62e8c6;--lime:#b3ec57;--line:#27333c;--muted:#aebccc;color:#f1f6fb;background:#080d11;font:16px/1.48 system-ui,sans-serif}
+body{background:radial-gradient(ellipse at top left,#0b2727,transparent 60%);margin:0;min-height:100vh}
+main{width:min(1360px,93%);margin:auto;padding:20px 0 36px}
+header,footer,.links,.brand,.picker,.picker a{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 header,footer{justify-content:space-between}
-header{padding-bottom:22px;border-bottom:1px solid var(--line)}
-.brand{font-weight:700;font-size:25px;letter-spacing:-1px;gap:10px}
-small,time,.tag{font:600 13px ui-monospace,monospace;letter-spacing:.04em;color:var(--mint)}
+header{padding-bottom:19px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:25px;letter-spacing:-1px;gap:9px}
+.brand span{font-size:18px;letter-spacing:-.4px;color:var(--lime);border-left:1px solid #4e6369;padding-left:18px;margin-left:9px}
+time,.tag,.number{font:600 13px ui-monospace,monospace;letter-spacing:.035em;color:var(--mint)}
 a{text-decoration:none;color:var(--mint);font-weight:600}
 a:hover{text-decoration:underline}
-.primary{background:var(--mint);color:#042023;padding:12px 18px;border-radius:10px}
+.primary{background:var(--mint);color:#042023;padding:11px 16px;border-radius:10px}
 .primary:hover{background:#a3ffe6;text-decoration:none}
 :focus-visible{outline:3px solid #bbadff;outline-offset:4px}
-h1{font-size:clamp(27px,3.3vw,52px);letter-spacing:-.05em;line-height:1.12;margin:30px 0 12px;font-weight:670}
-p{margin:0 0 25px;color:var(--muted);font-size:clamp(16px,1.42vw,20px)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,25%);align-items:start;gap:clamp(15px,2vw,30px)}
+.picker{margin:18px 0 0;gap:8px}
+.picker a{border-radius:10px;padding:10px 16px;border:1px solid var(--line);color:var(--muted);gap:12px;font-size:15px}
+.picker a[aria-current],.picker a:hover{background:#162c2b;color:white;border-color:#387461;text-decoration:none}
+.picker a:not([aria-current]) .number{color:var(--muted)}
+h1{font-size:clamp(26px,3vw,46px);letter-spacing:-.045em;line-height:1.14;margin:18px 0 9px;font-weight:665}
+p{margin:0 0 19px;color:var(--muted);font-size:clamp(16px,1.28vw,19px)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,25%);align-items:start;gap:clamp(15px,2vw,30px)}
 video{background:#030608;width:100%;aspect-ratio:16/9;display:block;border-radius:16px;border:1px solid #294240}
-nav{padding:18px 15px;background:#10171e;border:1px solid var(--line);border-radius:16px}
-.tag{padding:3px 11px 14px;display:block;letter-spacing:.09em}
-button{display:flex;align-items:center;text-align:left;gap:14px;width:100%;background:transparent;border:0;color:#c6d1de;font:inherit;font-size:clamp(14px,1.15vw,16px);padding:clamp(10px,1.1vw,15px) 11px;cursor:pointer;border-radius:8px}
+.chapters{padding:16px 13px;background:#10171e;border:1px solid var(--line);border-radius:16px}
+.tag{padding:5px 10px 13px;display:block;letter-spacing:.085em}
+button{display:flex;align-items:center;text-align:left;gap:13px;width:100%;background:transparent;border:0;color:#c6d1de;font:inherit;font-size:clamp(14px,1.06vw,16px);padding:clamp(9px,1.02vw,14px) 10px;cursor:pointer;border-radius:8px}
 button:hover{background:#192735}
 button[aria-current]{color:#edfff9;background:#17362f;font-weight:600}
 button:not([aria-current]) time{color:#95a8bf}
-footer{font-size:14px;margin:23px 0 0;gap:13px;color:var(--muted)}
-footer .links{gap:15px}
-@media(max-width:970px){.layout{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}.tag{grid-column:1/-1}}
-@media(max-width:620px){main{padding-top:16px}header{gap:13px;padding-bottom:15px}.brand{font-size:22px}.primary{padding:10px 12px}.links{gap:12px;font-size:14px}h1{margin-top:21px}nav{display:block}p{margin-bottom:16px}footer{margin-top:16px}}
+footer{font-size:14px;margin:18px 0 0;gap:13px;color:var(--muted)}
+footer .links{gap:14px}
+@media(max-width:990px){.layout{grid-template-columns:1fr}.chapters{display:grid;grid-template-columns:1fr 1fr}.tag{grid-column:1/-1}header{gap:12px}}
+@media(max-width:630px){main{padding-top:14px}header{padding-bottom:13px}.brand{font-size:22px}.brand span{font-size:16px;padding-left:11px;margin-left:2px}.primary{padding:9px 10px}.links{gap:11px;font-size:14px}.picker{display:grid;grid-template-columns:1fr 1fr;gap:7px}.picker a{padding:10px;font-size:14px;align-content:start;gap:3px}.number{width:100%}h1{margin-top:17px}.chapters{display:block}p{margin-bottom:16px}footer{margin-top:16px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><svg aria-hidden="true" width="33" height="33" viewBox="0 0 36 36" fill="#50e1bf"><path d="M3 13 13 3h7L5 27 2 22Z M23 3h8L13 33H6Z M34 5v13L23 33h-7Z"/></svg>ClawTrim <small>V5</small></div>
-<div class="links"><a href="https://github.com/MertBasar0/ClawTrim">Source &amp; evidence</a><a href="policy-review.html">Try the policy lab &#8599;</a><a class="primary" href="ClawTrim-V5-Demo.html">Explore 120 sessions &#8599;</a></div>
+<div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36" fill="#50e1bf"><path d="M3 13 13 3h7L5 27 2 22Z M23 3h8L13 33H6Z M34 5v13L23 33h-7Z"/></svg>ClawTrim <span>NVIDIA OpenShell</span></div>
+<div class="links"><a href="https://github.com/MertBasar0/ClawTrim">Source</a><a href="policy-review.html">Policy lab</a><a class="primary" href="history.html">Replay the dashboard ↗</a></div>
 </header>
+<nav class="picker" aria-label="Choose a film">
+<a href="#access" aria-current="page"><span class="number">01</span>Temporary access</a>
+<a href="#v5"><span class="number">02</span>120 OpenClaw sessions</a>
+</nav>
+<section data-film="access">
+<h1>Human approval. Automatic revocation.</h1>
+<p>OpenClaw asks for one more Grafana read. Watch NVIDIA OpenShell enforce the change, then see what happens when the job ends.</p>
+<div class="layout">
+<video id="film" playsinline controls preload="metadata" poster="ClawTrim-OpenShell-Temporary-Access-EN-Cover.png" aria-label="Temporary Grafana access with NVIDIA OpenShell, English with open captions" src="ClawTrim-OpenShell-Temporary-Access-EN.mp4">
+<a href="ClawTrim-OpenShell-Temporary-Access-EN.mp4">Download the video</a>
+</video>
+<nav class="chapters" aria-label="Temporary access chapters">
+<span class="tag">CHAPTERS · 01:13</span>
+<button data-at="0" aria-current="true"><time>00:00</time>Who revokes access?</button>
+<button data-at="7.473"><time>00:07</time>OpenShell blocks the read</button>
+<button data-at="20.31" data-link="approval"><time>00:20</time>Human approval</button>
+<button data-at="29.512"><time>00:30</time>Temporary access</button>
+<button data-at="37.957"><time>00:38</time>Two Grafana revisions</button>
+<button data-at="45.6" data-link="revocation"><time>00:46</time>Automatic revocation</button>
+<button data-at="53.087" data-link="recheck"><time>00:53</time>The agent tries again</button>
+<button data-at="65.7"><time>01:06</time>All three decisions</button>
+</nav>
+</div>
+<footer>
+<span>Verified replay · Timing edited · English captions</span>
+<div class="links"><a href="ClawTrim-OpenShell-Temporary-Access-EN.mp4" download>Download MP4</a><a href="ClawTrim-OpenShell-Temporary-Access-EN.srt" download>Subtitles</a><a href="https://github.com/MertBasar0/ClawTrim/blob/main/docs/temporary-access.csv">OpenShell checks</a><a href="https://github.com/MertBasar0/ClawTrim/blob/main/docs/HISTORY.md">Run the live console ↗</a></div>
+</footer>
+</section>
+<section data-film="v5">
 <h1>Which Grafana tools does OpenClaw need?</h1>
 <p>NVIDIA OpenShell checks the tool behind each <code>POST /mcp</code>. Watch one call get blocked while the next succeeds.</p>
 <div class="layout">
-<video id="film" playsinline controls preload="metadata" poster="ClawTrim-V5-OpenShell-Cover.png" aria-label="ClawTrim with NVIDIA OpenShell, English with open captions" src="ClawTrim-V5-OpenShell-EN.mp4">
+<video id="evaluation" playsinline controls preload="none" poster="ClawTrim-V5-OpenShell-Cover.png" aria-label="120 OpenClaw sessions with NVIDIA OpenShell, English with open captions" src="ClawTrim-V5-OpenShell-EN.mp4">
 <a href="ClawTrim-V5-OpenShell-EN.mp4">Download the video</a>
 </video>
-<nav aria-label="Video chapters">
+<nav class="chapters" aria-label="Evaluation chapters">
 <span class="tag">CHAPTERS · 01:40</span>
 <button data-at="0" aria-current="true"><time>00:00</time>Same endpoint, two decisions</button>
 <button data-at="10"><time>00:10</time>The Grafana task</button>
 <button data-at="21.6"><time>00:22</time>Six permissions to three</button>
 <button data-at="29.18"><time>00:29</time>The wrong Track 10</button>
-<button data-at="53.59"><time>00:54</time>OpenShell blocks a call</button>
+<button data-at="53.59" data-link="openshell"><time>00:54</time>OpenShell blocks a call</button>
 <button data-at="71.14"><time>01:11</time>Results and exceptions</button>
 <button data-at="88.06"><time>01:28</time>Inspect the evidence</button>
 </nav>
 </div>
 <footer>
 <span>Recorded lab · 20 scenarios · 2 model seeds · English captions</span>
-<div class="links"><a href="ClawTrim-V5-OpenShell-EN.mp4" download>Download MP4</a><a href="ClawTrim-V5-Captions-EN.srt" download>Subtitles</a><a href="ClawTrim-V5-Demo.html" download>Save offline demo</a><a href="replay.html">Earlier write test</a></div>
+<div class="links"><a href="ClawTrim-V5-OpenShell-EN.mp4" download>Download MP4</a><a href="ClawTrim-V5-Captions-EN.srt" download>Subtitles</a><a href="ClawTrim-V5-Demo.html">Explore 120 sessions ↗</a><a href="replay.html">Earlier write test</a></div>
 </footer>
+</section>
 </main>
 <script>
-const film=document.querySelector('#film');
-const chapters=Array.from(document.querySelectorAll('button[data-at]'));
-function mark(){
-  const active=chapters.filter(b=>Number(b.dataset.at)<=film.currentTime+.001).pop();
-  for(const b of chapters){
-    if(b===active)b.setAttribute('aria-current','true');
-    else b.removeAttribute('aria-current');
+const films = [...document.querySelectorAll('[data-film]')].map(section => {
+  const video = section.querySelector('video');
+  const link = document.querySelector('.picker [href="#' + section.dataset.film + '"]');
+  const chapters = [...section.querySelectorAll('button[data-at]')];
+  function mark() {
+    const active = chapters.filter(b => Number(b.dataset.at) <= video.currentTime + .001).pop();
+    for (const button of chapters) {
+      if (button === active) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    }
   }
-}
-for(const b of chapters)b.addEventListener('click',()=>{
-  film.currentTime=Number(b.dataset.at);
-  film.play().catch(()=>film.focus());
-  mark();
-});
-film.addEventListener('timeupdate',mark);
-function openChapter(){
-  if(location.hash==='#openshell'){
-    film.currentTime=Number(chapters[4].dataset.at);
+  for (const button of chapters) button.addEventListener('click', () => {
+    video.currentTime = Number(button.dataset.at);
+    video.play().catch(() => video.focus());
     mark();
+  });
+  video.addEventListener('timeupdate', mark);
+  return {section, video, link, chapters, mark};
+});
+function chooseFilm() {
+  const name = location.hash.slice(1);
+  const chosen = films.find(f => f.section.dataset.film === name || f.chapters.some(b => b.dataset.link === name)) || films[0];
+  for (const f of films) {
+    f.section.hidden = f !== chosen;
+    f.video.onloadedmetadata = null;
+    if (f !== chosen) {
+      f.video.pause();
+      f.link.removeAttribute('aria-current');
+      continue;
+    }
+    f.link.setAttribute('aria-current', 'page');
+    const chapter = f.chapters.find(b => b.dataset.link === name);
+    f.video.preload = 'metadata';
+    if (chapter) {
+      const seek = () => {
+        f.video.currentTime = Number(chapter.dataset.at);
+        f.mark();
+      };
+      if (f.video.readyState) seek();
+      else f.video.onloadedmetadata = seek;
+    }
   }
 }
-if(film.readyState)openChapter();
-else film.addEventListener('loadedmetadata',openChapter,{once:true});
-window.addEventListener('hashchange',openChapter);
+chooseFilm();
+window.addEventListener('hashchange', chooseFilm);
 </script>
 </body>
 </html>

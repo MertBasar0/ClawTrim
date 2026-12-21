@@ -1,0 +1,4 @@
+run,date_utc,time_utc,stage,policy_version,policy_sha256,read_tools,mcp_tool,openshell_decision,history_http,grafana_history_gets,create_folder_http
+5b2db206,2026-12-21,23:16:58.339,before,22,af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553,3,list_dashboard_versions,deny,403,0,403
+5b2db206,2026-12-21,23:17:41.826,during,23,5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8,4,list_dashboard_versions,allow,200,1,403
+5b2db206,2026-12-21,23:17:58.093,after,24,af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553,3,list_dashboard_versions,deny,403,0,403

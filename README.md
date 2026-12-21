@@ -1,18 +1,44 @@
 # ClawTrim
 
-**Which Grafana permissions can an OpenClaw agent give up and still find every broken panel?** ClawTrim tests smaller MCP policies against the task. NVIDIA OpenShell enforces each tool decision inside the sandbox. An independent Grafana REST snapshot supplies the answer key.
+**When an OpenClaw agent finishes a job, who takes its access away?** ClawTrim finds the smallest set of Grafana reads that completes a task. When a second task needs another tool, an operator can grant it temporarily. **NVIDIA OpenShell** enforces each MCP call while ClawTrim manages approval, rollback and verification.
 
-[**Try the policy lab**](https://mertbasar0.github.io/ClawTrim/policy-review.html#29) · [**Watch the 100-second film**](https://mertbasar0.github.io/ClawTrim/) · [**Explore 120 sessions**](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) · [OpenShell decisions](docs/openshell-decisions.csv) · [Verified policy](evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml)
+[**Watch the 73-second demo**](https://mertbasar0.github.io/ClawTrim/#access) · [**Replay the dashboard**](https://mertbasar0.github.io/ClawTrim/history.html) · [Run the live console](docs/HISTORY.md) · [Watch the 120-session film](https://mertbasar0.github.io/ClawTrim/#v5)
 
-[![ClawTrim V5. Half the permissions. 40 out of 40 final diagnoses verified with three read tools.](demo/ClawTrim-V5-OpenShell-Cover.png)](https://mertbasar0.github.io/ClawTrim/)
+[![Human approval and automatic revocation. NVIDIA OpenShell denies the first read, allows the approved read and blocks it again.](demo/ClawTrim-OpenShell-Temporary-Access-EN-Cover.png)](https://mertbasar0.github.io/ClawTrim/#access)
 
-[MP4](demo/ClawTrim-V5-OpenShell-EN.mp4) · [English captions](demo/ClawTrim-V5-Captions-EN.srt) · [Offline HTML](https://github.com/MertBasar0/ClawTrim/raw/refs/heads/main/demo/ClawTrim-V5-Demo.html) · [Chapters and transcript](docs/V5.md) · [Run the lab](docs/LAB.md)
+[MP4](demo/ClawTrim-OpenShell-Temporary-Access-EN.mp4) · [English captions](demo/ClawTrim-OpenShell-Temporary-Access-EN.srt) · [Chapters and transcript](docs/Temporary-Access.md) · [Approval at 00:20](https://mertbasar0.github.io/ClawTrim/#approval) · [Rollback at 00:46](https://mertbasar0.github.io/ClawTrim/#revocation)
+
+## One extra tool for a second task
+
+An agent can diagnose broken panels with three reads. To explain a rollout, it needs the last two revisions of a Grafana dashboard. The same OpenClaw session tried `list_dashboard_versions` three times on `POST /mcp` in verified run `5b2db206`.
+
+| Phase | OpenShell policy | History call | History GETs reaching Grafana | Separate `create_folder` probe |
+| --- | --- | --- | ---: | --- |
+| Before approval | v22 · 3 reads | Denied · 403 | 0 | 403 |
+| Operator approved | v23 · 4 reads | Allowed · 200 | 1 | 403 |
+| After automatic rollback | v24 · 3 reads | Denied · 403 | 0 | 403 |
+
+The operator approved a **90-second window**. ClawTrim verified both revisions against Grafana and started rollback **16.71 seconds** into that budget. The original policy hash was back **1.16 seconds** later. The final denial came from a fresh call. The original diagnosis still found all three issues.
+
+[Step through the request](https://mertbasar0.github.io/ClawTrim/history.html#request), [inspect the rollback](https://mertbasar0.github.io/ClawTrim/history.html#revoke) or [compare the full policy hashes](docs/temporary-access.csv). The public replay is read-only. For real decisions, [install the isolated lab](docs/LAB.md#run-the-agent-and-optimizer), run `python3 -B -m lab.dashboard` and open [Temporary access](http://127.0.0.1:8765/history). Choose **Run live** and approve or decline in the browser.
+
+The temporary read covers **all dashboards visible to that sandbox**. The local console trusts the host operator. The watchdog starts rollback when the task ends or the budget expires. Policy propagation takes additional time. [Scope, failure paths and verification](docs/HISTORY.md)
 
 ## Try a policy change
 
 Open [**Swap a read** in the policy lab](https://mertbasar0.github.io/ClawTrim/policy-review.html#29) or save [the offline HTML](demo/policy-review.html). Both policies have three grants. Trial 29 cannot list data sources. **Optimize permissions** restores that read, drops dashboard versions and shows the four allowed calls in trial 31. **One extra** passes the task but requires review. The editor uses the earlier 64 recorded probes and shows matching V5 sessions separately.
 
 Check [the proposed YAML](policies/grafana.yaml) locally with `python3 -B -m lab.policy_review`. The [GitHub Actions workflow](.github/workflows/policy-review.yml) compares the proposal with the base revision. It reports added, removed and missing tools without deploying a policy. [Follow the real pull request](https://github.com/MertBasar0/ClawTrim/pull/1) · [CLI, decision rules and workflow setup](docs/Policy-Review.md)
+
+## The 120-session film
+
+[**Watch the 100-second evaluation**](https://mertbasar0.github.io/ClawTrim/#v5) · [**Explore 120 sessions**](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) · [OpenShell decisions](docs/openshell-decisions.csv) · [Verified policy](evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml)
+
+The earlier frozen V5 study measures which permissions the diagnosis needs. The operator-approved history run above is a separate experiment.
+
+[![ClawTrim V5. Half the permissions. 40 out of 40 final diagnoses verified with three read tools.](demo/ClawTrim-V5-OpenShell-Cover.png)](https://mertbasar0.github.io/ClawTrim/#v5)
+
+[MP4](demo/ClawTrim-V5-OpenShell-EN.mp4) · [English captions](demo/ClawTrim-V5-Captions-EN.srt) · [Offline HTML](https://github.com/MertBasar0/ClawTrim/raw/refs/heads/main/demo/ClawTrim-V5-Demo.html) · [Chapters and transcript](docs/V5.md) · [Run the lab](docs/LAB.md)
 
 ## Watch OpenShell make the decision
 
@@ -56,6 +82,7 @@ Python 3.12 and the standard library are sufficient. This reads local files with
 git clone https://github.com/MertBasar0/ClawTrim.git
 cd ClawTrim
 python3 -B -m lab.verify_demo
+python3 -B -m lab.export_history --check
 python3 -B -m unittest discover -s tests
 ```
 
@@ -118,7 +145,7 @@ Both audits should print `VERIFIED`. The first recomputes the search, the second
 
 ## Run a fresh experiment
 
-For a local server with playback, run `python3 -B -m lab.dashboard` and open [127.0.0.1:8765](http://127.0.0.1:8765). The globe switches between Turkish and English. Running a fresh agent requires the [Linux lab setup](docs/LAB.md#run-the-agent-and-optimizer), including Docker Engine, Ollama and local model weights. **Run live** creates test dashboards and control folders in the disposable environment.
+For the [operator approval workflow](docs/HISTORY.md), select **Temporary access**. For a local server with playback, run `python3 -B -m lab.dashboard` and open [127.0.0.1:8765](http://127.0.0.1:8765). The globe switches between Turkish and English. Running a fresh agent requires the [Linux lab setup](docs/LAB.md#run-the-agent-and-optimizer), including Docker Engine, Ollama and local model weights. **Run live** creates test dashboards and control folders in the disposable environment.
 
 - [Setup, runtime versions, isolation and known limits](docs/LAB.md)
 - [OpenClaw agent configuration and command checks](lab/agent.py)
