@@ -17,7 +17,6 @@ network_policies:
           - allow: {method: notifications/initialized}
           - allow: {method: tools/list}
           - allow: {method: tools/call, tool: get_dashboard_panel_queries}
-          - allow: {method: tools/call, tool: list_dashboard_versions}
           - allow: {method: tools/call, tool: list_datasources}
           - allow: {method: tools/call, tool: search_dashboards}
         deny_rules:

@@ -12,7 +12,7 @@
 
 Open [**Swap a read** in the policy lab](https://mertbasar0.github.io/ClawTrim/policy-review.html#29) or save [the offline HTML](demo/policy-review.html). Both policies have three grants. Trial 29 cannot list data sources. **Optimize permissions** restores that read, drops dashboard versions and shows the four allowed calls in trial 31. **One extra** passes the task but requires review. The editor uses the earlier 64 recorded probes and shows matching V5 sessions separately.
 
-Check [the proposed YAML](policies/grafana.yaml) locally with `python3 -B -m lab.policy_review`. The [GitHub Actions workflow](.github/workflows/policy-review.yml) compares the proposal with the base revision. It reports added, removed and missing tools without deploying a policy. [CLI, decision rules and workflow setup](docs/Policy-Review.md)
+Check [the proposed YAML](policies/grafana.yaml) locally with `python3 -B -m lab.policy_review`. The [GitHub Actions workflow](.github/workflows/policy-review.yml) compares the proposal with the base revision. It reports added, removed and missing tools without deploying a policy. [Follow the real pull request](https://github.com/MertBasar0/ClawTrim/pull/1) · [CLI, decision rules and workflow setup](docs/Policy-Review.md)
 
 ## Watch OpenShell make the decision
 
