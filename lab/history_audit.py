@@ -43,12 +43,13 @@ def _canonical(obj):
     return json.dumps(obj, sort_keys=True, allow_nan=False)
 
 
-def _agent(row, truth, ip, allowed):
+def _agent(row, truth, ip, allowed, *, single=False):
     turn = row["agent"]
     phase, tools, seq = turn["phase"], turn["tools"], turn["seq"]
     require(turn["passed"] is True and "error" not in turn
             and all(turn["checks"][k] is True for k in ("agent", "transcript", "observation", "report"))
-            and phase in history_agent.PHASES and (phase == "during") == allowed
+            and phase in (history_agent.SINGLE_PHASES if single else history_agent.PHASES)
+            and (phase == "during") == allowed
             and re.fullmatch(r"agent:clawtrim:history-[0-9a-f]{32}", turn["session_key"])
             and isinstance(turn["session"], str) and turn["session"].strip()
             and turn["provider"] == "ollama" and turn["model"] == MODEL
@@ -70,24 +71,43 @@ def _agent(row, truth, ip, allowed):
             "Agent evidence differs from the current read")
 
 
-def verify(row, truth, sandbox, ip, grants, *, agent=False):
+def verify(row, truth, sandbox, ip, grants, *, agent=False, single_stage=None):
     """Check one read and its separate host-initiated forbidden write."""
     render(ip, grants)  # Reject unrecognized tools or public addresses.
     policy = row["policy"]
-    allowed = history.TOOL in grants
+    native_allow = history.TOOL in grants
+    refusal = history_agent.REFUSALS.get(single_stage)
+    allowed = native_allow and refusal is None
+    if single_stage is not None:
+        require(agent and single_stage in history_agent.SINGLE_PHASES
+                and row["agent"]["phase"] == single_stage
+                and grants == (BASE if single_stage in ("before", "after") else EXPANDED),
+                "Unexpected single-use measurement")
     require(row["sandbox"] == sandbox and sandbox["main_process_instance_id"]
             and type(policy["version"]) is int and type(policy["active_version"]) is int
             and policy["scope"] == policy["policy_source"] == "sandbox", "Invalid policy context")
     validate(policy, sandbox["name"], ip, grants)
-    history.verify_result(row["observation"], truth, allowed)
+    history.verify_result(row["observation"], truth, allowed, refusal=refusal)
     history.verify_counters(row["before"], row["after"], allowed)
     _guard(row["guard"])
-    _trace(row["supervisor"], policy, ip, allowed)
+    _trace(row["supervisor"], policy, ip, native_allow)
     require(("agent" in row) == agent, "Missing or unexpected agent evidence")
     if agent:
-        _agent(row, truth, ip, allowed)
+        _agent(row, truth, ip, allowed, single=single_stage is not None)
     return {"http_status": row["observation"]["http_status"], "write_status": row["guard"]["http_status"],
             "hits": row["after"][history.TOOL] - row["before"][history.TOOL]}
+
+
+def scope_fields(row, uid):
+    """Only project a measured result after checking the observation and native trace."""
+    blocked = row["observation"].get("blocked")
+    if not blocked:
+        layer, reason = "grafana", "allow"
+    elif blocked["layer"] == "clawtrim":
+        layer, reason = "clawtrim", blocked["reason"]
+    else:
+        layer, reason = "openshell", "policy_denied"
+    return dict(uid=uid, layer=layer, reason=reason, remaining=int(reason == "wrong-uid"))
 
 
 def verify_sequence(rows, truth, sandbox, ip):

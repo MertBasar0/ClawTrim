@@ -9,10 +9,11 @@ import stat
 from . import history_verify
 from .enforcement import require
 from .history import TOOL
-from .history_audit import _time
+from .history_audit import _time, scope_fields
 from .study4_verify import _unique
 
 RUN = re.compile(r"[0-9]{8}T[0-9]{6}Z-history-[a-f0-9]{8}")
+SINGLE_RUN = re.compile(r"[0-9]{8}T[0-9]{6}Z-single-[a-f0-9]{8}")
 
 
 def _inventory(path):
@@ -39,8 +40,13 @@ def _verified(path, *, approved_only):
     files = _inventory(path)
     if approved_only and _read(path, "summary").get("decision") != "approved":
         return []
-    report = history_verify.verify(path)
-    result = _events(path, report)
+    single = bool(SINGLE_RUN.fullmatch(path.name))
+    if single:
+        from .single_verify import verify
+        report = verify(path)
+    else:
+        report = history_verify.verify(path)
+    result = _events(path, report, single=single)
     require(files == _inventory(path), "Evidence changed during replay audit")
     return result
 
@@ -55,7 +61,7 @@ def _epoch(text):
     return instant.timestamp()
 
 
-def _events(path, report):
+def _events(path, report, *, single=False):
     started = datetime.strptime(path.name[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
     approval = _read(path, "approval/decision")
     require(re.fullmatch(r"ct-[0-9a-f]{12}", report["uid"])
@@ -77,6 +83,8 @@ def _events(path, report):
     def measurement(stage):
         row = _read(path, stage)
         extra = {}
+        if single:
+            extra.update(scope_fields(row, report["other" if stage == "other" else "uid"]))
         if stage == "during":
             # Select only the verified revision fields. Never expose a prompt, trace or challenge.
             extra["versions"] = [{k: item[k] for k in ("version", "message", "created")}
@@ -87,18 +95,29 @@ def _events(path, report):
 
     emit("setup", started.timestamp(), run=path.name, mode=report["mode"], uid=report["uid"],
          session=approval["session"], sandbox=approval["sandbox"],
-         hash=approval["policy_hash"], version=approval["version"])
+         hash=approval["policy_hash"], version=approval["version"],
+         **({"other": report["other"]} if single else {}))
     diagnosis("before", report["diagnosis"][0])
     measurement("before")
     requested = _epoch(approval["requested"])
-    emit("request", requested, until=requested + 180, ttl=approval["ttl"])
+    emit("request", requested, until=requested + 180, ttl=approval["ttl"],
+         **({"uid": report["uid"], "uses": 1} if single else {}))
     emit("decision", _epoch(approval["decided"]), decision=report["decision"])
     if report["decision"] == "approved":
         receipt = report["revocation"]
         start = _epoch(receipt["started"])
         emit("active", _epoch(receipt["granted"]), until=start + receipt["ttl"],
              version=receipt["version"], hash=receipt["policy_hash"])
+        if single:
+            gate = _read(path, "approval/gate")
+            armed = start + gate["started"] - receipt["monotonic"]["started"]
+            emit("armed", max(armed, events[-1]["ts"]), until=start + receipt["ttl"])
+            measurement("other")
+            used = start + (gate["events"][1]["at"] - receipt["monotonic"]["started"])
+            emit("consumed", used, uid=report["uid"], remaining=0)
         measurement("during")
+        if single:
+            measurement("repeat")
         revoke = (_epoch(receipt["revoking"]) if "revoking" in receipt
                   else start + receipt["revoke_at_ms"] / 1000)
         emit("revoking", revoke, reason=receipt["reason"])
@@ -113,18 +132,19 @@ def _events(path, report):
     return events
 
 
-def recording(evidence: Path, run: str | None = None) -> list[dict]:
+def recording(evidence: Path, run: str | None = None, *, single=False) -> list[dict]:
     """Replay a named verified outcome, or discover the newest verified grant."""
     root = Path(evidence)
+    pattern = SINGLE_RUN if single else RUN
     if root.is_symlink() or any(p.is_symlink() for p in root.parents):
         require(run is None, "Linked evidence directory")
         return []
     if run is not None:
-        require(isinstance(run, str) and RUN.fullmatch(run), "Invalid history name")
+        require(isinstance(run, str) and pattern.fullmatch(run), "Invalid history name")
         return _verified(root / run, approved_only=False)
 
     try:
-        names = sorted((p.name for p in root.iterdir() if RUN.fullmatch(p.name)), reverse=True)
+        names = sorted((p.name for p in root.iterdir() if pattern.fullmatch(p.name)), reverse=True)
     except OSError:
         return []
     for name in names:

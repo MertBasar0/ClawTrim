@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ClawTrim · Single-use access with NVIDIA OpenShell</title>
+  <!-- styles -->
+  <link rel="icon" href="/brand.svg">
+</head>
+<body>
+  <header>
+    <div class="frame mast">
+      <div class="logo"><img src="/brand.svg" width="32" height="32" alt="">ClawTrim</div>
+      <span class="product">Access replay</span>
+      <div class="right">
+        <span class="offline"><i data-icon="offline"></i>Offline<span> · Read only</span></span>
+        <button id="verify" aria-haspopup="dialog"><i data-icon="terminal"></i>Verify evidence</button>
+      </div>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to replay this recording offline.</noscript>
+  <div class="frame layout">
+    <aside>
+      <nav aria-label="Recordings">
+        <div class="group">
+          <h2>Operator run</h2>
+          <a data-case="operator" href="#operator"><i data-icon="key"></i>Single-use access</a>
+        </div>
+        <div class="group">
+          <h2>Failure tests <span>5</span></h2>
+          <a data-case="declined" href="#declined"><i data-icon="deny"></i>Request declined</a>
+          <a data-case="timeout" href="#timeout"><i data-icon="clock"></i>Late approval</a>
+          <a data-case="task-error" href="#task-error"><i data-icon="warn"></i>Task error</a>
+          <a data-case="expired" href="#expired"><i data-icon="hourglass"></i>Grant expired</a>
+          <a data-case="owner-lost" href="#owner-lost"><i data-icon="pulse"></i>Owner process lost</a>
+        </div>
+      </nav>
+      <section class="key">
+        <h2>Enforcement</h2>
+        <div><i data-icon="shield"></i><span>NVIDIA OpenShell<small>Tool and network policy</small></span></div>
+        <div><img src="/brand.svg" width="19" height="19" alt=""><span>ClawTrim<small id="scope"></small></span></div>
+      </section>
+    </aside>
+    <main>
+      <div class="byline"><span id="source"></span><span id="date"></span></div>
+      <div class="headline"><h1 id="title"></h1><span id="verdict" role="status"></span></div>
+      <p id="story"></p>
+      <section class="surface" aria-label="Recorded history calls">
+        <div id="flow">
+          <article id="agent">
+            <div class="art"><img src="/openclaw.svg" alt=""><i data-icon="terminal"></i></div>
+            <h3></h3><p></p>
+          </article>
+          <div class="wire"></div>
+          <article id="shell">
+            <div class="art"><i data-icon="shield"></i></div>
+            <h3>NVIDIA OpenShell</h3><p></p>
+          </article>
+          <div class="wire"></div>
+          <article id="gate">
+            <div class="art"><img src="/brand.svg" alt=""></div>
+            <h3>ClawTrim</h3><p></p>
+          </article>
+          <div class="wire"></div>
+          <article id="grafana">
+            <div class="art"><img src="/grafana.svg" alt=""></div>
+            <h3>Grafana</h3><p></p>
+          </article>
+        </div>
+        <div class="transport">
+          <div class="buttons">
+            <button id="play"></button>
+            <button id="restart" aria-label="Replay from the beginning" title="Replay from the beginning"><i data-icon="restart"></i></button>
+          </div>
+          <div id="track" role="group" aria-label="Jump to a step in the recording"></div>
+        </div>
+        <div class="stats" id="stats"></div>
+      </section>
+      <section id="checks" class="surface">
+        <div class="section-title">
+          <h2>Access checks</h2>
+          <code id="tool"></code>
+          <button id="inspect" aria-haspopup="dialog">Inspect trace <i data-icon="arrow"></i></button>
+        </div>
+        <table>
+          <caption class="sr">History calls and separate write probes in the sandbox</caption>
+          <thead><tr id="columns"></tr></thead>
+          <tbody id="probes"></tbody>
+        </table>
+        <div id="outcome"></div>
+      </section>
+      <footer>Recorded in an isolated Grafana lab. Replay timing is compressed. Each write test used a separate <code>create_folder</code> call.</footer>
+    </main>
+  </div>
+  <dialog id="trace" aria-labelledby="traceTitle">
+    <div class="dialog-head"><h2 id="traceTitle">Recorded evidence</h2><button aria-label="Close trace"><i data-icon="close"></i></button></div>
+    <div class="dialog-content" id="details"></div>
+  </dialog>
+  <dialog id="verification" aria-labelledby="verifyTitle">
+    <div class="dialog-head"><h2 id="verifyTitle">Verify evidence</h2><button aria-label="Close verification"><i data-icon="close"></i></button></div>
+    <div class="dialog-content">
+      <p id="integrity" role="status"></p>
+      <p>The browser compares both embedded recordings with their saved SHA-256 digests. This check covers the data inside this copy.</p>
+      <h3>Check the entire file</h3>
+      <p>From the ClawTrim project directory, use Python 3.12. On Windows, replace <code>python3</code> with <code>python</code>.</p>
+      <code class="command">python3 -B -m lab.export_single --check</code>
+      <p>The verifier checks the operator run and five scripted tests, then rebuilds this page in memory and compares every byte. It needs no network, model or private logs.</p>
+      <h3>On the recording host</h3>
+      <p>Add <code>--audit-local</code> to compare the original lab records and archived OpenClaw commands. These checks establish consistency. They cannot authenticate the operator or the host.</p>
+    </div>
+  </dialog>
+  <!-- recording -->
+  <!-- player -->
+</body>
+</html>

@@ -22,6 +22,7 @@ STATIC = {"/" + f.relative_to(UI).as_posix(): f for f in UI.rglob("*")
           if f.suffix in {".js", ".css", ".woff2", ".svg"} and f.is_file() and not f.is_symlink()}
 STATIC["/"] = UI / "index.html"
 STATIC["/history"] = UI / "history.html"
+STATIC["/single"] = UI / "single.html"
 
 
 class Monitor:
@@ -30,6 +31,7 @@ class Monitor:
         self.changed = threading.Condition()
         self.version = 0
         self.access = HistoryMonitor(root, self.changed, automated=automated)
+        self.single = HistoryMonitor(root, self.changed, automated=automated, single=True)
         self.history = recording(root / "evidence")
         self.events = self.history
         self.started = None
@@ -51,11 +53,12 @@ class Monitor:
         return json.dumps(dict(phase=self.phase, started=self.started, events=self.events,
                                saved=bool(self.history), candidates=CANDIDATES), separators=(",", ":"))
 
-    def access_action(self, name, token=None):
+    def access_action(self, name, token=None, *, single=False):
         with self.changed:
-            if name == "run" and self.phase in ACTIVE:
+            if name == "run" and (self.phase in ACTIVE or self.access.phase == "running"
+                                  or self.single.phase == "running"):
                 return False
-            return self.access.action(name, token)
+            return (self.single if single else self.access).action(name, token)
 
     def action(self, name):
         with self.changed:
@@ -68,7 +71,7 @@ class Monitor:
                 return False
             elif name == "restore" and self.history:
                 self.events, self.started, self.phase = self.history, None, "recorded"
-            elif name == "run" and self.access.phase != "running":
+            elif name == "run" and self.access.phase != "running" and self.single.phase != "running":
                 self.events, self.started, self.phase = [], time.time(), "running"
                 self.worker = threading.Thread(target=self.run, name="clawtrim-lab")
                 self.worker.start()
@@ -128,6 +131,7 @@ class Monitor:
     def close(self):
         self.action("stop")
         self.access.close()
+        self.single.close()
         if self.worker:
             self.worker.join()
 
@@ -155,6 +159,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def send(self, body=b"", mime="text/plain", status=200):
         self.headers_for(status, mime, len(body))
+        # All POSTs close after one response. Tell clients before they try to
+        # reuse that socket for the next state snapshot.
+        if self.close_connection:
+            self.send_header("Connection", "close")
         if mime == "application/yaml":
             self.send_header("Content-Disposition", 'attachment; filename="clawtrim-verified.yaml"')
         self.end_headers()
@@ -165,11 +173,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(status=403)
         path = urlsplit(self.path).path
         monitor = self.server.monitor
-        if path == "/api/history/events":
-            return self.stream(monitor.access)
-        if path == "/api/history/state":
+        if path in ("/api/history/events", "/api/single/events"):
+            return self.stream(monitor.single if path.startswith("/api/single/") else monitor.access)
+        if path in ("/api/history/state", "/api/single/state"):
             with monitor.changed:
-                data = monitor.access.snapshot().encode()
+                access = monitor.single if path.startswith("/api/single/") else monitor.access
+                data = access.snapshot().encode()
             return self.send(data, "application/json")
         if path == "/api/events":
             return self.stream(monitor)
@@ -210,10 +219,13 @@ class Handler(BaseHTTPRequestHandler):
                 or "Transfer-Encoding" in self.headers):
             return self.send(status=403)
         if self.path in ("/api/history/run", "/api/history/restore",
-                         "/api/history/approve", "/api/history/decline"):
+                         "/api/history/approve", "/api/history/decline",
+                         "/api/single/run", "/api/single/restore",
+                         "/api/single/approve", "/api/single/decline"):
             tokens = self.headers.get_all("X-ClawTrim-Request", [])
             token = tokens[0] if len(tokens) == 1 else None
-            accepted = self.server.monitor.access_action(self.path.split("/")[-1], token)
+            accepted = self.server.monitor.access_action(self.path.split("/")[-1], token,
+                                                         single=self.path.startswith("/api/single/"))
             return self.send(status=202 if accepted else 409)
         if self.path not in ("/api/run", "/api/stop", "/api/restore"):
             return self.send(status=404)

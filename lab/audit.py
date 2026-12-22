@@ -16,11 +16,13 @@ def audit(path):
     root = Path(path)
 
     def read(name):
-        return json.loads((root / name).read_text())
+        return json.loads((root / name).read_text(encoding="utf-8"))
 
+    # The Linux recorder sorts by case-sensitive filename. WindowsPath folds case.
+    entries = sorted(root.iterdir(), key=lambda path: path.name)
     checksums = "".join(hashlib.sha256(f.read_bytes()).hexdigest() + "  " + f.name + "\n"
-                        for f in sorted(root.iterdir()) if f.is_file() and f.name != "SHA256SUMS")
-    require(checksums == (root / "SHA256SUMS").read_text(), "Manifest mismatch")
+                        for f in entries if f.is_file() and f.name != "SHA256SUMS")
+    require(checksums == (root / "SHA256SUMS").read_text(encoding="utf-8"), "Manifest mismatch")
     summary = read("summary.json")
     demo = "source_run" in summary
     require(summary["status"] == "VERIFIED", "Unverified run")

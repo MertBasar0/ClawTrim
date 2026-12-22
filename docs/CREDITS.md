@@ -12,6 +12,10 @@ ClawTrim was built for the December 2026 OpenClaw Challenge. Its contributions i
 
 The [run manifest](../evidence/20261219T001858Z-demo-5aa9a1/manifest.json) identifies the tested software and model digest. Dependencies are installed separately. The [runtime lockfile](../lab/runtime/package-lock.json) and [Node lockfile](../lab/runtime/node/package-lock.json) record npm package versions and integrity values. No paid API or account is needed to inspect the files.
 
+## One dashboard, one read
+
+The [101-second film](https://mertbasar0.github.io/ClawTrim/#single) uses the [interactive replay](https://mertbasar0.github.io/ClawTrim/single.html) and cropped console frames from the operator-approved OpenClaw run `622ad2b8`. A scripted MCP client exercised five failure cases on a timed tool grant in `8b17a9e4`. Neither run is part of V5. Timing is compressed. An illustrated pointer follows the recorded decision. The film uses a locally synthesized Kokoro voice and an original score. [Transcript and production notes](Single-Use-Film.md) · [Recorded checks](single-use-checks.csv)
+
 ## Operator approval and automatic revocation
 
 The [73-second film](https://mertbasar0.github.io/ClawTrim/#access) and [read-only dashboard replay](https://mertbasar0.github.io/ClawTrim/history.html) use one operator-approved OpenClaw run, separate from V5. The dashboard was captured in English using verified events. The film compresses waiting time and illustrates the recorded decision with a pointer. See [the three policy checks](temporary-access.csv) and [production notes](Temporary-Access.md#production-notes).

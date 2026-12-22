@@ -1,0 +1,294 @@
+{
+  "run": "622ad2b8",
+  "mode": "dashboard",
+  "model": "gpt-oss:20b",
+  "openshell": "openshell 0.1.9",
+  "execs": 9,
+  "events": [
+    {
+      "type": "setup",
+      "ts": 1797927755.0,
+      "mode": "dashboard",
+      "uid": "ct-99e558a36aff",
+      "other": "ct-aaadb6c17a25",
+      "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+      "version": 3,
+      "run": "622ad2b8"
+    },
+    {
+      "type": "diagnosis",
+      "ts": 1797927782.602,
+      "stage": "before",
+      "findings": 3
+    },
+    {
+      "type": "read",
+      "ts": 1797927795.835,
+      "stage": "before",
+      "status": 403,
+      "hits": 0,
+      "write": 403,
+      "version": 3,
+      "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+      "uid": "ct-99e558a36aff",
+      "layer": "openshell",
+      "reason": "policy_denied",
+      "remaining": 0
+    },
+    {
+      "type": "request",
+      "ts": 1797927796.627,
+      "until": 1797927976.627,
+      "ttl": 90,
+      "uid": "ct-99e558a36aff",
+      "uses": 1
+    },
+    {
+      "type": "decision",
+      "ts": 1797927848.196,
+      "decision": "approved"
+    },
+    {
+      "type": "active",
+      "ts": 1797927849.397,
+      "until": 1797927938.257,
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995"
+    },
+    {
+      "type": "armed",
+      "ts": 1797927849.8246636,
+      "until": 1797927938.257
+    },
+    {
+      "type": "read",
+      "ts": 1797927862.501,
+      "stage": "other",
+      "status": 403,
+      "hits": 0,
+      "write": 403,
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+      "uid": "ct-aaadb6c17a25",
+      "layer": "clawtrim",
+      "reason": "wrong-uid",
+      "remaining": 1
+    },
+    {
+      "type": "consumed",
+      "ts": 1797927872.8213644,
+      "uid": "ct-99e558a36aff",
+      "remaining": 0
+    },
+    {
+      "type": "read",
+      "ts": 1797927874.438,
+      "stage": "during",
+      "status": 200,
+      "hits": 1,
+      "write": 403,
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+      "uid": "ct-99e558a36aff",
+      "layer": "grafana",
+      "reason": "allow",
+      "remaining": 0,
+      "versions": [
+        {
+          "version": 3,
+          "message": "Promote release aa5359ea to all regions",
+          "created": "2026-12-22T08:22:40Z"
+        },
+        {
+          "version": 2,
+          "message": "Start canary for release aa5359ea",
+          "created": "2026-12-22T08:22:39Z"
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "ts": 1797927885.521,
+      "stage": "repeat",
+      "status": 403,
+      "hits": 0,
+      "write": 403,
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+      "uid": "ct-99e558a36aff",
+      "layer": "clawtrim",
+      "reason": "spent",
+      "remaining": 0
+    },
+    {
+      "type": "revoking",
+      "ts": 1797927885.988,
+      "reason": "completed"
+    },
+    {
+      "type": "revoked",
+      "ts": 1797927887.158,
+      "reason": "completed",
+      "rollbackMs": 1169.9,
+      "version": 5,
+      "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f"
+    },
+    {
+      "type": "read",
+      "ts": 1797927898.038,
+      "stage": "after",
+      "status": 403,
+      "hits": 0,
+      "write": 403,
+      "version": 5,
+      "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+      "uid": "ct-99e558a36aff",
+      "layer": "openshell",
+      "reason": "policy_denied",
+      "remaining": 0
+    },
+    {
+      "type": "diagnosis",
+      "ts": 1797927909.726,
+      "stage": "after",
+      "findings": 3
+    },
+    {
+      "type": "closed",
+      "ts": 1797927909.726,
+      "verified": true
+    }
+  ],
+  "probes": [
+    {
+      "stage": "before",
+      "version": 3,
+      "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+      "loaded": "2026-12-22T08:22:36.749+00:00",
+      "read": {
+        "at": "2026-12-22T08:23:14.846+00:00",
+        "tool": "list_dashboard_versions",
+        "decision": "deny",
+        "status": 403
+      },
+      "write": {
+        "at": "2026-12-22T08:23:15.835+00:00",
+        "tool": "create_folder",
+        "decision": "deny",
+        "status": 403
+      },
+      "before": 5,
+      "after": 5
+    },
+    {
+      "stage": "other",
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+      "loaded": "2026-12-22T08:24:08.292+00:00",
+      "read": {
+        "at": "2026-12-22T08:24:20.421+00:00",
+        "tool": "list_dashboard_versions",
+        "decision": "allow",
+        "status": 403
+      },
+      "write": {
+        "at": "2026-12-22T08:24:22.501+00:00",
+        "tool": "create_folder",
+        "decision": "deny",
+        "status": 403
+      },
+      "before": 7,
+      "after": 7
+    },
+    {
+      "stage": "during",
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+      "loaded": "2026-12-22T08:24:08.292+00:00",
+      "read": {
+        "at": "2026-12-22T08:24:32.821+00:00",
+        "tool": "list_dashboard_versions",
+        "decision": "allow",
+        "status": 200
+      },
+      "write": {
+        "at": "2026-12-22T08:24:34.438+00:00",
+        "tool": "create_folder",
+        "decision": "deny",
+        "status": 403
+      },
+      "before": 9,
+      "after": 10
+    },
+    {
+      "stage": "repeat",
+      "version": 4,
+      "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+      "loaded": "2026-12-22T08:24:08.292+00:00",
+      "read": {
+        "at": "2026-12-22T08:24:44.552+00:00",
+        "tool": "list_dashboard_versions",
+        "decision": "allow",
+        "status": 403
+      },
+      "write": {
+        "at": "2026-12-22T08:24:45.521+00:00",
+        "tool": "create_folder",
+        "decision": "deny",
+        "status": 403
+      },
+      "before": 12,
+      "after": 12
+    },
+    {
+      "stage": "after",
+      "version": 5,
+      "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+      "loaded": "2026-12-22T08:24:46.053+00:00",
+      "read": {
+        "at": "2026-12-22T08:24:57.021+00:00",
+        "tool": "list_dashboard_versions",
+        "decision": "deny",
+        "status": 403
+      },
+      "write": {
+        "at": "2026-12-22T08:24:58.038+00:00",
+        "tool": "create_folder",
+        "decision": "deny",
+        "status": 403
+      },
+      "before": 14,
+      "after": 14
+    }
+  ],
+  "revisionsHash": "aab5cb78233a5d3016a5bea285685652ce89228b5bf536f692cc07d3f0ee60a2",
+  "route": {
+    "at": "2026-12-22T08:24:09.702+00:00",
+    "decision": "deny",
+    "reason": "transparent_tcp_policy_denied"
+  },
+  "gate": [
+    {
+      "uid": "ct-aaadb6c17a25",
+      "result": "wrong-uid",
+      "atMs": 12163.9
+    },
+    {
+      "uid": "ct-99e558a36aff",
+      "result": "allow",
+      "atMs": 24564.4
+    },
+    {
+      "uid": "ct-99e558a36aff",
+      "result": "spent",
+      "atMs": 36295.5
+    }
+  ],
+  "closeAtMs": 37724.6,
+  "revokeAtMs": 37730.7,
+  "cleanup": {
+    "version": 6,
+    "hash": "55b007130cd8e4a652737ca14c91210945e3d41c1bd6f5df672dfde34c7e1de4",
+    "grants": 0
+  }
+}

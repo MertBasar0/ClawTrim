@@ -22,8 +22,8 @@ class AuditTests(unittest.TestCase):
         manifest = self.root / "SHA256SUMS"
         manifest.write_text("".join(
             f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
-            for p in sorted(self.root.iterdir()) if p.is_file() and p != manifest
-        ))
+            for p in sorted(self.root.iterdir(), key=lambda p: p.name) if p.is_file() and p != manifest
+        ), encoding="utf-8", newline="\n")
 
     def test_captured_run(self):
         result = audit(self.root)
@@ -36,7 +36,7 @@ class AuditTests(unittest.TestCase):
 
     def test_changed_report_rejected_before_and_after_rehash(self):
         path = self.root / "minimum-B-agent.json"
-        agent = json.loads(path.read_text())
+        agent = json.loads(path.read_bytes())
         agent["final"] = '{"findings":[]}'
         path.write_text(json.dumps(agent))
         with self.assertRaisesRegex(RuntimeError, "Manifest mismatch"):
@@ -47,7 +47,7 @@ class AuditTests(unittest.TestCase):
 
     def test_missing_supervisor_denial_rejected_after_rehash(self):
         path = self.root / "holdout-guard.json"
-        guard = json.loads(path.read_text())
+        guard = json.loads(path.read_bytes())
         self.assertIn("tools=create_folder", guard["supervisor"].pop())
         path.write_text(json.dumps(guard))
         self.rehash()
@@ -56,7 +56,7 @@ class AuditTests(unittest.TestCase):
 
     def test_missing_search_trial_rejected_after_rehash(self):
         path = self.root / "search.json"
-        search = json.loads(path.read_text())
+        search = json.loads(path.read_bytes())
         del search["trials"][1]
         path.write_text(json.dumps(search))
         self.rehash()
@@ -65,7 +65,7 @@ class AuditTests(unittest.TestCase):
 
     def test_reject_non_numeric_policy_index_before_read(self):
         path = self.root / "search.json"
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_bytes())
         data["trials"][2]["trial"] = "03"
         path.write_text(json.dumps(data))
         self.rehash()

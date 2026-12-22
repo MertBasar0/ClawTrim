@@ -1,0 +1,267 @@
+{
+  "run": "8b17a9e4",
+  "mode": "scripted-test",
+  "cases": [
+    {
+      "id": "declined",
+      "request": {
+        "requested": "2026-12-21T07:52:35.714+00:00",
+        "decided": "2026-12-21T07:52:35.768+00:00",
+        "decision": "declined",
+        "ttl": 30,
+        "version": 16,
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "added": [
+          "list_dashboard_versions"
+        ]
+      },
+      "closed": {
+        "version": 16,
+        "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "loaded": "2026-12-21T07:52:31.927+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:36.354+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "deny",
+          "status": 403
+        },
+        "write": {
+          "at": "2026-12-21T07:52:36.574+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 3,
+        "after": 3
+      }
+    },
+    {
+      "id": "timeout",
+      "request": {
+        "requested": "2026-12-21T07:52:37.382+00:00",
+        "decided": "2026-12-21T07:52:38.483+00:00",
+        "decision": "timeout",
+        "ttl": 30,
+        "version": 16,
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "added": [
+          "list_dashboard_versions"
+        ]
+      },
+      "closed": {
+        "version": 16,
+        "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "loaded": "2026-12-21T07:52:31.927+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:38.948+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "deny",
+          "status": 403
+        },
+        "write": {
+          "at": "2026-12-21T07:52:39.164+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 5,
+        "after": 5
+      }
+    },
+    {
+      "id": "task-error",
+      "request": {
+        "requested": "2026-12-21T07:52:39.702+00:00",
+        "decided": "2026-12-21T07:52:39.752+00:00",
+        "decision": "approved",
+        "ttl": 30,
+        "version": 16,
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "added": [
+          "list_dashboard_versions"
+        ]
+      },
+      "receipt": {
+        "started": "2026-12-21T07:52:39.811+00:00",
+        "granted": "2026-12-21T07:52:40.952+00:00",
+        "revoked": "2026-12-21T07:52:43.281+00:00",
+        "ttl": 30,
+        "reason": "task-error",
+        "version": 17,
+        "policy_hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "revoke_at_ms": 2304.8,
+        "rollback_ms": 1165.3,
+        "restored_version": 18,
+        "restored_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553"
+      },
+      "active": {
+        "version": 17,
+        "hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "loaded": "2026-12-21T07:52:39.845+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:41.429+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "allow",
+          "status": 200
+        },
+        "write": {
+          "at": "2026-12-21T07:52:41.661+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 7,
+        "after": 8
+      },
+      "closed": {
+        "version": 18,
+        "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "loaded": "2026-12-21T07:52:42.176+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:43.832+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "deny",
+          "status": 403
+        },
+        "write": {
+          "at": "2026-12-21T07:52:44.054+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 10,
+        "after": 10
+      }
+    },
+    {
+      "id": "expired",
+      "request": {
+        "requested": "2026-12-21T07:52:44.868+00:00",
+        "decided": "2026-12-21T07:52:44.919+00:00",
+        "decision": "approved",
+        "ttl": 8,
+        "version": 18,
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "added": [
+          "list_dashboard_versions"
+        ]
+      },
+      "receipt": {
+        "started": "2026-12-21T07:52:44.977+00:00",
+        "granted": "2026-12-21T07:52:46.114+00:00",
+        "revoked": "2026-12-21T07:52:54.143+00:00",
+        "ttl": 8,
+        "reason": "expired",
+        "version": 19,
+        "policy_hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "revoke_at_ms": 8002.9,
+        "rollback_ms": 1163.7,
+        "restored_version": 20,
+        "restored_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553"
+      },
+      "active": {
+        "version": 19,
+        "hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "loaded": "2026-12-21T07:52:45.012+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:46.563+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "allow",
+          "status": 200
+        },
+        "write": {
+          "at": "2026-12-21T07:52:46.785+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 12,
+        "after": 13
+      },
+      "closed": {
+        "version": 20,
+        "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "loaded": "2026-12-21T07:52:53.039+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:54.787+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "deny",
+          "status": 403
+        },
+        "write": {
+          "at": "2026-12-21T07:52:55.007+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 15,
+        "after": 15
+      }
+    },
+    {
+      "id": "owner-lost",
+      "request": {
+        "requested": "2026-12-21T07:52:55.811+00:00",
+        "decided": "2026-12-21T07:52:55.862+00:00",
+        "decision": "approved",
+        "ttl": 30,
+        "version": 20,
+        "policy_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "added": [
+          "list_dashboard_versions"
+        ]
+      },
+      "receipt": {
+        "started": "2026-12-21T07:52:55.920+00:00",
+        "granted": "2026-12-21T07:52:57.064+00:00",
+        "revoked": "2026-12-21T07:52:59.429+00:00",
+        "ttl": 30,
+        "reason": "owner-lost",
+        "version": 21,
+        "policy_hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "revoke_at_ms": 2335.9,
+        "rollback_ms": 1172.7,
+        "restored_version": 22,
+        "restored_hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553"
+      },
+      "active": {
+        "version": 21,
+        "hash": "5251409040753f4f1ce0bc2b5349ca48217f84112e35a8486ca6343e8aa6c7c8",
+        "loaded": "2026-12-21T07:52:55.956+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:57.548+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "allow",
+          "status": 200
+        },
+        "write": {
+          "at": "2026-12-21T07:52:57.782+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 17,
+        "after": 18
+      },
+      "closed": {
+        "version": 22,
+        "hash": "af146483a43da29027cff79babcc54c90e8ec7f9900b8df4b84267bfc8bcf553",
+        "loaded": "2026-12-21T07:52:58.322+00:00",
+        "read": {
+          "at": "2026-12-21T07:52:59.913+00:00",
+          "tool": "list_dashboard_versions",
+          "decision": "deny",
+          "status": 403
+        },
+        "write": {
+          "at": "2026-12-21T07:53:00.138+00:00",
+          "tool": "create_folder",
+          "decision": "deny",
+          "status": 403
+        },
+        "before": 20,
+        "after": 20
+      }
+    }
+  ]
+}

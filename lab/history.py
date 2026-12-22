@@ -100,11 +100,16 @@ def probe(box, uid):
     return json.loads(box.run("python3", "-I", "-", box.ip, uid, stdin=client_source(box)))
 
 
-def verify_result(result, truth, allowed):
+def verify_result(result, truth, allowed, *, refusal=None):
     """Require an exact read or a native L7 rejection, never a generic HTTP failure."""
     require(type(allowed) is bool and isinstance(result, dict)
             and type(result.get("http_status")) is int, "Invalid history observation")
-    if allowed:
+    if refusal is not None:
+        require(not allowed and refusal in ("wrong-uid", "spent")
+                and result == {"calls": [{"tool": TOOL, "decision": "deny", "detail": refusal}],
+                               "http_status": 403, "blocked": {"layer": "clawtrim", "reason": refusal}},
+                "Missing ClawTrim dashboard denial")
+    elif allowed:
         require(result == {"calls": [{"tool": TOOL, "decision": "allow"}],
                            "http_status": 200, **expected(truth)}
                 and all(type(r["version"]) is int for r in result["versions"]),

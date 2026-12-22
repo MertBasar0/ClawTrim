@@ -1,0 +1,40 @@
+  <main id="failures" class="wrap" hidden>
+    <div class="overview">
+      <div>
+        <div class="heading"><h1 id="failureHeading"></h1><span class="chip" id="caseTotal"></span></div>
+        <p id="failureIntro"></p>
+      </div>
+      <span class="caseRun"></span>
+    </div>
+    <div class="caseLayout">
+      <nav class="surface" id="caseList" aria-labelledby="failureHeading"></nav>
+      <section class="surface" id="failureProof" aria-labelledby="caseTitle">
+        <div class="caseLead">
+          <div class="caseHeading">
+            <h2 id="caseTitle" aria-live="polite"></h2>
+            <span class="caseVerdict"></span>
+          </div>
+          <p id="caseStory"></p>
+          <div id="caseTimes"></div>
+        </div>
+        <div class="caseChecks">
+          <div class="proofTitle">
+            <h2><i data-icon="shield"></i>NVIDIA OpenShell</h2>
+            <span id="policyMatch"></span>
+          </div>
+          <table aria-label="MCP · Grafana">
+            <thead id="probeHead"></thead>
+            <tbody id="probeBody"></tbody>
+          </table>
+          <details id="caseDetails">
+            <summary id="traceTitle"></summary>
+            <div id="caseTrace"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+    <div class="caseFoot">
+      <span id="caseNote"></span>
+      <div><span id="caseVerify"></span> <code>python3 -B -m lab.export_history --check</code></div>
+    </div>
+  </main>

@@ -81,7 +81,9 @@ class HistoryMonitorTests(unittest.TestCase):
             self.assertEqual(self.http("approve", **{"X-ClawTrim-Request": invalid}).status, 409)
         self.host.sendall.assert_not_called()
         headers = {"X-ClawTrim-Request": token}
-        self.assertEqual(self.http("approve", **headers).status, 202)
+        response = self.http("approve", **headers)
+        self.assertEqual(response.status, 202)
+        self.assertEqual(response.headers["Connection"], "close")
         self.assertEqual(self.http("decline", **headers).status, 409)
         self.host.sendall.assert_called_once()
         self.assertEqual(json.loads(self.host.sendall.call_args.args[0]), {"answer": CHALLENGE})

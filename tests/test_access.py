@@ -35,7 +35,7 @@ class AccessTests(unittest.TestCase):
     bundle = ROOT / "evidence" / SEARCH
 
     def read(self, name):
-        return json.loads((self.bundle / name).read_text())
+        return json.loads((self.bundle / name).read_bytes())
 
     def test_audited_recording_keeps_probes_out_of_agent_and_search_counts(self):
         result = audit(self.bundle)
@@ -115,7 +115,8 @@ class AccessTests(unittest.TestCase):
                     path.unlink()
                 (root / "SHA256SUMS").write_text("".join(
                     f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
-                    for p in sorted(root.iterdir()) if p.name != "SHA256SUMS"))
+                    for p in sorted(root.iterdir(), key=lambda p: p.name) if p.name != "SHA256SUMS"
+                ), encoding="utf-8", newline="\n")
                 with self.assertRaisesRegex(RuntimeError, reason):
                     audit(root)
                 shutil.copyfile(self.bundle / name, path)

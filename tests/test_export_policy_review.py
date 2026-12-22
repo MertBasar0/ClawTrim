@@ -26,7 +26,8 @@ class PolicyExportTests(unittest.TestCase):
         for name in ("replay.html", "ClawTrim-V5-Demo.html"):
             self.assertIn(f'href="{name}"', self.html)
             self.assertTrue((export.OUTPUT.parent / name).is_file())
-        self.assertIn('href="policy-review.html"', (export.OUTPUT.parent / "index.html").read_text())
+        index = (export.OUTPUT.parent / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="policy-review.html"', index)
 
     def test_all_downloadable_policies_and_reviews_match_cli(self):
         catalog = Catalog()

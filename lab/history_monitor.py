@@ -8,9 +8,10 @@ import threading
 import time
 
 from .enforcement import require
-from .history_replay import RUN, recording
+from .history_replay import RUN, SINGLE_RUN, recording
 
 LAUNCH = ("bash", "lab/isolated", "bash", "lab/history.sh", "--dashboard")
+SINGLE_LAUNCH = ("bash", "lab/isolated", "bash", "lab/scope.sh", "--dashboard")
 
 
 def comparable(events):
@@ -20,17 +21,23 @@ def comparable(events):
 
 
 class HistoryMonitor:
-    def __init__(self, root, changed, *, automated=False):
+    def __init__(self, root, changed, *, automated=False, single=False):
         self.root = root
         self.changed = changed
         self.automated = automated  # Set by the local browser test harness only.
         self.version = 0
-        self.saved = recording(root / "evidence")
+        self.single = single
+        self.saved = self.replay()
         self.events = self.saved
         self.phase = "recorded" if self.saved else "idle"
         self.started = self.worker = self.channel = self.error = None
         self.pending = self.challenge = self.deadline = None
         self.closing = False
+
+    def replay(self, **options):
+        if self.single:
+            options["single"] = True
+        return recording(self.root / "evidence", **options)
 
     def update(self):
         self.version += 1
@@ -80,12 +87,17 @@ class HistoryMonitor:
     def receive(self, event):
         with self.changed:
             kind = event["type"]
-            require(kind in {"setup", "diagnosis", "read", "request", "decision", "active",
-                             "revoking", "revoked", "closed"} and len(self.events) < 12,
+            require((kind in {"setup", "diagnosis", "read", "request", "decision", "active",
+                              "revoking", "revoked", "closed"} or (self.single and kind in ("armed", "consumed")))
+                    and len(self.events) < (16 if self.single else 12),
                     "Unexpected dashboard event")
             if kind == "setup":
-                require(not self.events and RUN.fullmatch(event["run"])
+                pattern = SINGLE_RUN if self.single else RUN
+                require(not self.events and pattern.fullmatch(event["run"])
                         and event["mode"] == "dashboard", "Wrong history run")
+                if self.single:
+                    require(all(re.fullmatch("ct-[0-9a-f]{12}", event[k]) for k in ("uid", "other"))
+                            and event["uid"] != event["other"], "Wrong dashboard pair")
                 if self.automated:
                     event["mode"] = "dashboard-test"
             else:
@@ -95,6 +107,12 @@ class HistoryMonitor:
                         and self.events[-1]["stage"] == "before" and self.events[-1]["status"] == 403
                         and self.events[-1]["hits"] == 0 and self.events[-1]["write"] == 403
                         and event["ttl"] == 90, "Approval without a verified initial denial")
+                if self.single:
+                    require(type(event["uses"]) is int and event["uses"] == 1
+                            and self.events[0]["uid"] == event["uid"] == self.events[-1]["uid"]
+                            and self.events[-1]["layer"] == "openshell", "Wrong dashboard or use count")
+                else:
+                    require("uses" not in event, "Wrong approval channel")
                 challenge = event.pop("challenge")
                 require(re.fullmatch(r"APPROVE [0-9a-f]{12}", challenge), "Invalid challenge")
                 self.deadline = time.monotonic() + min(180, event["until"] - time.time())
@@ -119,7 +137,8 @@ class HistoryMonitor:
                     if self.closing:
                         return
                     self.channel = host
-                with subprocess.Popen((*LAUNCH, str(fd)), cwd=self.root, pass_fds=(fd,),
+                launch = SINGLE_LAUNCH if self.single else LAUNCH
+                with subprocess.Popen((*launch, str(fd)), cwd=self.root, pass_fds=(fd,),
                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL, start_new_session=True) as proc:
                     child.close()
@@ -135,7 +154,7 @@ class HistoryMonitor:
             require(code == 0 and self.events and self.events[-1]["type"] == "closed",
                     "Incomplete history run")
             problem = "verification"
-            audited = recording(self.root / "evidence", run=self.events[0]["run"])
+            audited = self.replay(run=self.events[0]["run"])
             require(comparable(audited) == comparable(self.events), "Live and audited events disagree")
             decision = next(e["decision"] for e in audited if e["type"] == "decision")
             outcome = "verified" if decision == "approved" else decision

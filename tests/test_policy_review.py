@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from lab import policy_review as policy
 from lab.enforcement import CANDIDATES, render
+from tests.fs_support import make_symlink
 
 
 PANELS = "get_dashboard_panel_queries"
@@ -151,9 +152,9 @@ class PolicyReviewTests(unittest.TestCase):
             summary = self.root / (verdict + ".md")
             actual, out, err = self.run_cli("--candidate", proposed, "--json", data, "--markdown", summary)
             self.assertEqual((actual, err), (code, ""))
-            self.assertEqual(summary.read_text(), out)
+            self.assertEqual(summary.read_text(encoding="utf-8"), out)
             self.assertIn(verdict, out)
-            self.assertNotIn("untrusted-input", out + data.read_text())
+            self.assertNotIn("untrusted-input", out + data.read_text(encoding="utf-8"))
             report = json.loads(data.read_bytes())
             self.assertEqual(report["verdict"], verdict)
             if grants:
@@ -170,17 +171,23 @@ class PolicyReviewTests(unittest.TestCase):
                 self.assertIn("Candidate", report["reason"])
                 self.assertNotIn("trial", report)
 
+    def assert_rejected_on_both_sides(self, path):
+        for baseline, candidate in ((path, policy.REFERENCE), (policy.REFERENCE, path)):
+            code, out, err = self.run_cli("--baseline", baseline, "--candidate", candidate)
+            self.assertEqual((code, err), (2, ""))
+            self.assertIn("Baseline" if path == baseline else "Candidate", out)
+            self.assertNotIn("private-content", out)
+
     def test_cli_rejects_unsafe_files_on_both_sides(self):
-        link = self.root / "link.yaml"
-        link.symlink_to(policy.REFERENCE)
         malformed = self.root / "malformed.yaml"
         malformed.write_bytes(b"private-content" * policy.MAX_BYTES)
-        for path in (link, malformed, self.root, self.root / "missing"):
-            for baseline, candidate in ((path, policy.REFERENCE), (policy.REFERENCE, path)):
-                code, out, err = self.run_cli("--baseline", baseline, "--candidate", candidate)
-                self.assertEqual((code, err), (2, ""))
-                self.assertIn("Baseline" if path == baseline else "Candidate", out)
-                self.assertNotIn("private-content", out)
+        for path in (malformed, self.root, self.root / "missing"):
+            self.assert_rejected_on_both_sides(path)
+
+    def test_cli_rejects_symlinks_on_both_sides(self):
+        link = self.root / "link.yaml"
+        make_symlink(link, policy.REFERENCE)
+        self.assert_rejected_on_both_sides(link)
 
     def test_output_collision_cannot_emit_a_misleading_approval(self):
         path = self.root / "same-output"
@@ -189,19 +196,24 @@ class PolicyReviewTests(unittest.TestCase):
         self.assertIn("INVALID", err)
         self.assertFalse(path.exists() and path.read_bytes())
 
-    def test_reports_never_overwrite_existing_files_or_follow_symlinks(self):
+    def assert_report_rejected(self, path):
         candidate = self.root / "candidate.yaml"
         candidate.write_bytes(document(MINIMUM))
+        for option in ("--json", "--markdown"):
+            code, out, err = self.run_cli("--candidate", candidate, option, path)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("INVALID", err)
+            self.assertEqual(candidate.read_bytes(), document(MINIMUM))
+
+    def test_reports_never_overwrite_existing_files(self):
+        self.assert_report_rejected(self.root / "candidate.yaml")
+
+    def test_reports_never_follow_symlinks(self):
         target = self.root / "new"
         link = self.root / "dangling"
-        link.symlink_to(target)
-        for option in ("--json", "--markdown"):
-            for path in (candidate, link):
-                code, out, err = self.run_cli("--candidate", candidate, option, path)
-                self.assertEqual((code, out), (2, ""))
-                self.assertIn("INVALID", err)
-                self.assertEqual(candidate.read_bytes(), document(MINIMUM))
-                self.assertFalse(target.exists())
+        make_symlink(link, target)
+        self.assert_report_rejected(link)
+        self.assertFalse(target.exists())
 
 
 if __name__ == "__main__":

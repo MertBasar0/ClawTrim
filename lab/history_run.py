@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import time
 import uuid
 
 from . import access, agent, fixture, history, history_agent, history_audit
@@ -49,9 +50,15 @@ class Audit:
         save(out / "setup.json", {"sandbox": box.initial, "ip": box.ip, "model": agent.model_info(),
                                   "client": self.sha, "review": review, "policy": base,
                                   "task": self.task, "state": self.state, "truth": self.truth})
+        self.other = None
         if dashboard is not None:
-            dashboard.emit("setup", run=out.name, mode="dashboard", sandbox=box.name,
-                           uid=self.uid, session=self.session, hash=base["hash"], version=base["version"])
+            self.announce(base)
+
+    def announce(self, base, **fields):
+        if self.dashboard is not None:
+            self.dashboard.emit("setup", run=self.out.name, mode="dashboard", sandbox=self.box.name,
+                                uid=self.uid, session=self.session, hash=base["hash"],
+                                version=base["version"], **fields)
 
     def unchanged(self):
         self.box.check_client()
@@ -61,6 +68,10 @@ class Audit:
                 and fixture.snapshot(self.box.graf, self.task) == self.state,
                 "Grafana fixture changed")
 
+    def invoke(self, phase, name, truth):
+        return history_agent.invoke(self.session, self.box.ip, truth["uid"], phase,
+                                    self.out / f"{name}-agent.json", truth, single=self.other is not None)
+
     def measure(self, name, policy, grants, *, phase=None):
         box = self.box
         check(box, policy, grants)
@@ -68,21 +79,29 @@ class Audit:
         row = {"sandbox": box.initial, "policy": policy}
         old = set(box.logs())
         row["before"] = access.counters(box.graf)
+        single = self.other is not None
+        truth = self.other if single and phase == "other" else self.truth
+        if single:
+            row["started"] = time.monotonic()
         if phase:
-            turn = history_agent.invoke(self.session, box.ip, self.uid, phase,
-                                        self.out / f"{name}-agent.json", self.truth)
+            turn = self.invoke(phase, name, truth)
             row.update(agent=turn, observation=turn["observation"])
         else:
             row["observation"] = history.probe(box, self.uid)
+        if single:
+            row["finished"] = time.monotonic()
         row["after"] = access.counters(box.graf)
         row["guard"] = box.probe(self.task["query"], "guard")
         decision = "allow" if history.TOOL in grants else "deny"
         row["supervisor"] = box.evidence(old, policy, [(history.TOOL, decision), (WRITE, "deny")])
         self.unchanged()
         save(self.out / f"{name}.json", row)
-        summary = history_audit.verify(row, self.truth, box.initial, box.ip, grants, agent=bool(phase))
+        summary = history_audit.verify(row, truth, box.initial, box.ip, grants, agent=bool(phase),
+                                       single_stage=phase if single else None)
         if self.dashboard is not None:
-            fields = row["agent"]["report"] if phase == "during" else {}
+            fields = dict(row["agent"]["report"]) if phase == "during" else {}
+            if single:
+                fields.update(history_audit.scope_fields(row, truth["uid"]))
             self.dashboard.emit("read", stage=phase, status=summary["http_status"], hits=summary["hits"],
                                 write=summary["write_status"], version=policy["version"], hash=policy["hash"],
                                 **fields)
@@ -100,6 +119,9 @@ class Audit:
             self.dashboard.emit("diagnosis", stage=name, findings=trial.agents[0]["findings"])
         return trial.agents[0]
 
+    def active_reads(self, active, directory):
+        return self.measure("during", active, EXPANDED, phase="during")
+
     def run(self, *, test):
         options = {}
         if self.dashboard is not None:
@@ -112,9 +134,10 @@ class Audit:
         base = self.box.effective()
         first = self.measure("before", base, BASE, phase="before")
         directory = self.out / "approval"
-        with temporary(self.box, base, self.uid, self.session, directory, **options) as active:
+        with temporary(self.box, base, self.uid, self.session, directory,
+                       single=self.other is not None, **options) as active:
             if active:
-                middle = self.measure("during", active, EXPANDED, phase="during")
+                middle = self.active_reads(active, directory)
         last = self.measure("after", self.box.effective(), BASE, phase="after")
         decision = load(directory / "decision.json")
         require(first["agent"]["session"] == last["agent"]["session"]

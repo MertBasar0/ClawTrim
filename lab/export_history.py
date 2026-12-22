@@ -1,4 +1,4 @@
-"""Build the offline replay of the recorded dashboard approval, with no live controls."""
+"""Build or verify the offline approval replay and five separate failure controls."""
 import argparse
 from base64 import b64encode
 import csv
@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import re
 
+from . import history_failures
 from .enforcement import require
 from .export_replay import ROOT, data_uri
 
@@ -62,9 +63,16 @@ def between(source, start, end):
 
 
 def build(root=ROOT, *, audit_local=False):
+    return _page(root, public_data(root, audit_local=audit_local),
+                 history_failures.public_data(root, audit_local=audit_local))
+
+
+def _page(root, approval, failures):
     ui = root / "ui"
-    data = public_data(root, audit_local=audit_local)
-    payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+
+    def embed(name, data):
+        payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+        return f'<script type="application/json" id="{name}">{payload}</script>\n'
 
     def read(name):
         return (ui / name).read_text(encoding="utf-8")
@@ -79,9 +87,10 @@ def build(root=ROOT, *, audit_local=False):
         between(js, "function drawClock(", "function request("),
         between(js, "function result(", "function progress("),
         between(js, "function evidence(", "function render("),
+        read("history-failures.js"),
         read("history-player.js"),
     ])
-    css = "\n".join(read(f) for f in ("history.css", "navigation.css", "history-player.css"))
+    css = "\n".join(read(f) for f in ("history.css", "navigation.css", "history-player.css", "history-failures.css"))
     css = re.sub(r"url\(/(fonts/[\w-]+\.woff2)\)",
                  lambda m: "url(" + data_uri(ui / m[1], "font/woff2") + ")", css)
     require("</script" not in script.lower() and "</style" not in css.lower(), "Unsafe inline source")
@@ -96,11 +105,15 @@ def build(root=ROOT, *, audit_local=False):
                         f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n<style>{css}</style>')
     page = page.replace('  <link rel="stylesheet" href="/navigation.css">\n', "")
     page = page.replace('<script type="module" src="/history.js"></script>',
-                        f'<script type="application/json" id="recording">{payload}</script>\n'
-                        f'<script type="module">{script}</script>')
+                        embed("recording", approval) + embed("failureRecording", failures)
+                        + f'<script type="module">{script}</script>')
     page = re.sub(r'"/([\w-]+\.svg)"', lambda m: '"' + data_uri(ui / m[1], "image/svg+xml") + '"', page)
-    page = page.replace('href="/"', 'href="index.html#access"').replace('href="/history"', 'href="history.html"')
+    page = page.replace('href="/"', 'href="index.html#access"')
     page = page.replace('>Konsol<', '>Film<').replace('>Console<', '>Watch film<')
+    page = page.replace(between(page, '<a aria-current="page" href="/history">', '</nav>'),
+                        '<a id="showApproval" href="#check"></a>\n'
+                        '        <a id="showFailures" href="#failures"></a>\n      ')
+    page = page.replace('</body>', read("history-failures.html") + '</body>')
     page = page.replace(between(page, '<div id="controls"', '<div id="requestState"'), "")
     page = page.replace(between(page, '<button id="replay"', '</div>'),
                         '<button id="restart"></button>\n        <button id="replay" class="primary"></button>\n      ')
@@ -113,15 +126,24 @@ def build(root=ROOT, *, audit_local=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check exact bytes without writing")
-    parser.add_argument("--audit-local", action="store_true", help="Also audit the original private run")
+    parser.add_argument("--audit-local", action="store_true", help="Also audit both original private runs")
     args = parser.parse_args()
-    page = build(audit_local=args.audit_local)
+    approval = public_data(ROOT, audit_local=args.audit_local)
+    failures = history_failures.public_data(ROOT, audit_local=args.audit_local)
+    page = _page(ROOT, approval, failures)
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_bytes() != page:
             raise SystemExit("History replay missing or stale. Run python3 -B -m lab.export_history")
     else:
         OUTPUT.write_bytes(page)
     print("Verified" if args.check else "Wrote", OUTPUT.relative_to(ROOT))
+    print("Checked operator replay", approval["events"][0]["run"], "and scripted tests", failures["run"])
+    for case in failures["cases"]:
+        probes = [case[k] for k in ("active", "closed") if k in case]
+        states = " -> ".join(f'v{p["version"]} HTTP {p["read"]["status"]} '
+                             f'({p["after"] - p["before"]} GET)' for p in probes)
+        print(f'PASS {case["id"]:12} {states} | create_folder denied throughout')
+    print("Original local records checked." if args.audit_local else "Offline extracts only.")
 
 
 if __name__ == "__main__":

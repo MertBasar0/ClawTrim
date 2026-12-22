@@ -6,26 +6,55 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 6
+    defaults:
+      run:
+        # Git Bash on Windows runs native python.exe and stops on a failed command.
+        shell: bash
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Check the recorded search, demo and interactive replay
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Check the recorded runs and standalone replays
         run: |
-          /usr/bin/python3 -B -m lab.audit evidence/20261219T001501Z-agent-5ac01e
-          /usr/bin/python3 -B -m lab.audit evidence/20261219T001858Z-demo-5aa9a1
-          /usr/bin/python3 -B -m lab.audit evidence/20261219T043735Z-agent-105f51
-          /usr/bin/python3 -B -m lab.audit evidence/20261219T044501Z-demo-5400f7
-          /usr/bin/python3 -B -m lab.export_replay --check
-          /usr/bin/python3 -B -m lab.export_history --check
+          python -B -m lab.audit evidence/20261219T001501Z-agent-5ac01e
+          python -B -m lab.audit evidence/20261219T001858Z-demo-5aa9a1
+          python -B -m lab.audit evidence/20261219T043735Z-agent-105f51
+          python -B -m lab.audit evidence/20261219T044501Z-demo-5400f7
+          python -B -m lab.export_replay --check
+          python -B -m lab.export_history --check
+          python -B -m lab.export_single --check
+          python -B -m lab.export_policy_review --check
           (cd evidence/20261218T030602Z && sha256sum -c SHA256SUMS)
+      - name: Replay the recorded six-to-three policy change
+        run: |
+          python -B -m lab.policy_review \
+            --baseline evidence/20261219T043735Z-agent-105f51/baseline.yaml \
+            --candidate evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml
       - name: Recompute all 120 V5 outcomes from the public demo
-        run: /usr/bin/python3 -B -m lab.verify_demo
-      - name: Run the offline tests
-        run: /usr/bin/python3 -B -m unittest discover -s tests -v
+        run: python -B -m lab.verify_demo
+      - name: Run portable evidence and policy tests on native Windows
+        if: runner.os == 'Windows'
+        run: |
+          python -B -m unittest -v \
+            tests.test_portability tests.test_access tests.test_audit tests.test_recording \
+            tests.test_enforcement tests.test_optimizer tests.test_policy_review \
+            tests.test_export_replay tests.test_export_history tests.test_export_policy_review \
+            tests.test_history_failures tests.test_single_projection tests.test_export_single \
+            tests.test_scope_gate tests.test_verify_demo
+      - name: Run the full offline suite including Unix sockets and the watchdog
+        if: runner.os == 'Linux'
+        run: python -B -m unittest discover -s tests -v
       - name: Check shell and JavaScript syntax
+        if: runner.os == 'Linux'
         run: |
           for file in lab/isolated lab/*.sh; do bash -n "$file"; done
           for file in lab/*.mjs tests/*.mjs ui/*.js; do node --input-type=module --check < "$file"; done

@@ -20,7 +20,7 @@ From the repository root, use Python 3.12 and its standard library.
 python3 -B -m lab.policy_review
 ```
 
-The defaults compare [policies/grafana.yaml](../policies/grafana.yaml) with the pinned [verified YAML](../evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml). The CLI prints Markdown. To check an exported draft against the managed file and save both reports, give it two new output paths.
+The defaults compare [policies/grafana.yaml](../policies/grafana.yaml) with the pinned [verified YAML](../evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml). The CLI prints UTF-8 Markdown. On Windows, use `python -B -m lab.policy_review`. To save the exact UTF-8 bytes even if your shell changes encodings during redirection, use `--markdown review.md`. To check an exported draft against the managed file and save both reports, give it two new output paths.
 
 ```bash
 python3 -B -m lab.policy_review \

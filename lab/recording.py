@@ -11,7 +11,7 @@ from .enforcement import WRITE, decisions, require
 
 
 def _read(path, name):
-    return json.loads((path / name).read_text())
+    return json.loads((path / name).read_text(encoding="utf-8"))
 
 
 def _bundle(root, name, kind):

@@ -110,15 +110,19 @@ $("replay").onclick = () => {
   playback.last = performance.now();
   render();
 };
-$("lang").onclick = () => { english = !english; language(); render(); };
+$("lang").onclick = () => { english = !english; language(); if (!failureView()) render(); };
 $("full").hidden = !document.fullscreenEnabled;
 $("full").onclick = () => {
   const op = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   op.catch(() => {});
 };
 function navigate() {
-  const i = stages.findIndex(([id]) => location.hash === "#" + id);
-  seek(counts[i] || state.events.length, true);
+  if (failureView()) {
+    playback = null;
+  } else {
+    const i = stages.findIndex(([id]) => location.hash === "#" + id);
+    seek(counts[i] || state.events.length, true);
+  }
   requestAnimationFrame(() => window.scrollTo(0, 0));
 }
 language();

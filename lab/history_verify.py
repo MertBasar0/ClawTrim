@@ -50,11 +50,12 @@ def check_receipt(decision, receipt, first, active, restored, reason):
             "Inconsistent approval timing")
 
 
-def verify(directory):
+def verify(directory, *, single=False):
+    """Shared baseline checks. Single-use bundles also require single_verify.verify."""
     root = Path(directory)
 
     def read(name):
-        return json.loads((root / (name + ".json")).read_text(), object_pairs_hook=_unique)
+        return json.loads((root / (name + ".json")).read_text(encoding="utf-8"), object_pairs_hook=_unique)
 
     setup, report = read("setup"), read("summary")
     sandbox, ip, truth = setup["sandbox"], setup["ip"], setup["truth"]
@@ -67,6 +68,7 @@ def verify(directory):
     validate(setup["policy"], sandbox["name"], ip, BASE)
     validate(read("closed"), sandbox["name"], ip, ())
     approval = read("approval/decision")
+    require(("uses" in approval) == single and ("other" in report) == single, "Wrong approval mode")
     first, last = read("before"), read("after")
     require(report["session"] == first["agent"]["session"] == last["agent"]["session"]
             and approval["session"] == first["agent"]["session_key"] == last["agent"]["session_key"]
@@ -126,7 +128,7 @@ def verify(directory):
                 and decisions(proof["supervisor"]) == expected_calls(BASE), "Invalid diagnosis")
         sessions.add(turn["session"])
 
-    if report["mode"] == "scripted-test":
+    if report["mode"] == "scripted-test" and not single:
         verify_controls(read, report, truth, sandbox, ip, setup["policy"])
     else:
         require("controls" not in report and setup["policy"] == first["policy"],

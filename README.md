@@ -1,14 +1,38 @@
 # ClawTrim
 
-**When an OpenClaw agent finishes a job, who takes its access away?** ClawTrim finds the smallest set of Grafana reads that completes a task. When a second task needs another tool, an operator can grant it temporarily. **NVIDIA OpenShell** enforces each MCP call while ClawTrim manages approval, rollback and verification.
+**The replay showed 52.7 seconds left. The second read of the approved dashboard still got a 403.** An operator approved one history read on one Grafana dashboard. NVIDIA OpenShell enforced the tool and network policy. ClawTrim checked the dashboard ID and consumed the grant before forwarding the request.
+
+[**Watch the 101-second demo**](https://mertbasar0.github.io/ClawTrim/#single) · [**Try the interactive replay**](https://mertbasar0.github.io/ClawTrim/single.html) · [Run the live console](docs/SINGLE-USE.md#run-locally) · [Inspect the recorded checks](docs/single-use-checks.csv)
+
+[![One dashboard. One read. ClawTrim with NVIDIA OpenShell. Watch the operator decision and five separate failure tests.](demo/ClawTrim-OpenShell-Single-Use-EN-Cover.png)](https://mertbasar0.github.io/ClawTrim/#single)
+
+[MP4](demo/ClawTrim-OpenShell-Single-Use-EN.mp4) · [English captions](demo/ClawTrim-OpenShell-Single-Use-EN.srt) · [Chapters and transcript](docs/Single-Use-Film.md) · [Allow once at 00:16](https://mertbasar0.github.io/ClawTrim/#allow-once) · [Retry at 00:40](https://mertbasar0.github.io/ClawTrim/#retry) · [Five failure tests at 01:00](https://mertbasar0.github.io/ClawTrim/#failures)
+
+## One dashboard, one read
+
+ClawTrim finds the smallest set of Grafana tools that lets OpenClaw diagnose broken panels. For a second task, the agent needed the two most recent revisions of a rollout dashboard. In run `622ad2b8`, one operator approved a single use of `list_dashboard_versions` for up to 90 seconds.
+
+| OpenClaw attempt | NVIDIA OpenShell | ClawTrim | HTTP | Grafana history GETs |
+| --- | --- | --- | ---: | ---: |
+| Before approval | Tool denied | — | 403 | 0 |
+| Different dashboard | Tool allowed | Wrong ID, one read left | 403 | 0 |
+| Approved dashboard | Tool allowed | Use consumed | 200 | 1 |
+| Repeat with time left | Tool allowed | Already used | 403 | 0 |
+| After rollback | Tool denied | — | 403 | 0 |
+
+OpenShell also blocked a direct connection to the upstream MCP server. Both revisions matched Grafana. All five separate write probes were denied. Rollback began 37.73 seconds into the budget and the original policy hash was back **1.17 seconds later**.
+
+[Replay the operator run](https://mertbasar0.github.io/ClawTrim/single.html#operator) and choose **Other ID**, **Read** and **Retry** to follow the remaining use. Then try [a refusal](https://mertbasar0.github.io/ClawTrim/single.html#declined), [late approval](https://mertbasar0.github.io/ClawTrim/single.html#timeout), [task failure](https://mertbasar0.github.io/ClawTrim/single.html#task-error), [expiry](https://mertbasar0.github.io/ClawTrim/single.html#expired) or [loss of the owner process](https://mertbasar0.github.io/ClawTrim/single.html#owner-lost). Those five tests used a scripted MCP client and a separate timed tool grant. Every final probe returned 403 with zero history GETs.
+
+Open [the standalone file](demo/single.html) offline or run `python3 -B -m lab.export_single --check` from this checkout to verify both extracts and the complete HTML. [What the checks establish](docs/SINGLE-USE.md#replay-the-operator-run-and-five-failure-tests-offline)
+
+## Timed access across dashboards
 
 [**Watch the 73-second demo**](https://mertbasar0.github.io/ClawTrim/#access) · [**Replay the dashboard**](https://mertbasar0.github.io/ClawTrim/history.html) · [Run the live console](docs/HISTORY.md) · [Watch the 120-session film](https://mertbasar0.github.io/ClawTrim/#v5)
 
 [![Human approval and automatic revocation. NVIDIA OpenShell denies the first read, allows the approved read and blocks it again.](demo/ClawTrim-OpenShell-Temporary-Access-EN-Cover.png)](https://mertbasar0.github.io/ClawTrim/#access)
 
 [MP4](demo/ClawTrim-OpenShell-Temporary-Access-EN.mp4) · [English captions](demo/ClawTrim-OpenShell-Temporary-Access-EN.srt) · [Chapters and transcript](docs/Temporary-Access.md) · [Approval at 00:20](https://mertbasar0.github.io/ClawTrim/#approval) · [Rollback at 00:46](https://mertbasar0.github.io/ClawTrim/#revocation)
-
-## One extra tool for a second task
 
 An agent can diagnose broken panels with three reads. To explain a rollout, it needs the last two revisions of a Grafana dashboard. The same OpenClaw session tried `list_dashboard_versions` three times on `POST /mcp` in verified run `5b2db206`.
 
@@ -34,7 +58,7 @@ Check [the proposed YAML](policies/grafana.yaml) locally with `python3 -B -m lab
 
 [**Watch the 100-second evaluation**](https://mertbasar0.github.io/ClawTrim/#v5) · [**Explore 120 sessions**](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) · [OpenShell decisions](docs/openshell-decisions.csv) · [Verified policy](evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml)
 
-The earlier frozen V5 study measures which permissions the diagnosis needs. The operator-approved history run above is a separate experiment.
+The earlier frozen V5 study measures which permissions the diagnosis needs. The two operator approvals and five scripted controls are separate experiments.
 
 [![ClawTrim V5. Half the permissions. 40 out of 40 final diagnoses verified with three read tools.](demo/ClawTrim-V5-OpenShell-Cover.png)](https://mertbasar0.github.io/ClawTrim/#v5)
 
@@ -76,17 +100,23 @@ Each session in the demo exposes the recorded decisions, observations, answers a
 
 ## Recompute the public results
 
-Python 3.12 and the standard library are sufficient. This reads local files without starting an agent, a server or a model.
+The evidence checks use Python 3.12 and its standard library on Windows and Linux. They read local files without starting an agent, a server or a model. On Windows, use `python` in place of `python3`.
 
 ```bash
 git clone https://github.com/MertBasar0/ClawTrim.git
 cd ClawTrim
 python3 -B -m lab.verify_demo
+python3 -B -m lab.export_replay --check
 python3 -B -m lab.export_history --check
-python3 -B -m unittest discover -s tests
+python3 -B -m lab.export_single --check
+python3 -B -m lab.export_policy_review --check
+python3 -B -m lab.policy_review
+python3 -B -m unittest discover -s tests -p test_portability.py
 ```
 
 The [verifier](lab/verify_demo.py) replays grading from the exported answers, checks the 444 tool decisions and compares the [frozen source inventory](demo/v5-freeze.json) with the checked-out files. The public data lets you check consistency. Raw V5 transcripts and the lab database stay private.
+
+The [verification workflow](.github/workflows/verify.yml) checks four recorded runs, four standalone HTML files and the V5 export on both platforms. The portability tests check case-sensitive manifest order and the UTF-8 output of all four policy decisions with a Turkish Windows code page. On Linux or WSL, run `python3 -B -m unittest discover -s tests` for the full suite, including Unix sockets and the revocation watchdog.
 
 ## How we selected the three permissions
 

@@ -47,14 +47,17 @@ class Request:
     ttl: int
     challenge: str
     until: float
+    single: bool = False
 
     def prompt(self):
+        scope = (f"ClawTrim will forward at most ONE history call for {self.uid} in this sandbox.\n"
+                 if self.single else "This allows history reads of ANY visible dashboard in this sandbox.\n")
         return (
             f"\nDashboard change audit · {self.uid} · {self.session}\n"
             f"OpenShell {self.sandbox} / {self.instance} · {self.ip}:8000/mcp\n"
             f"Current policy v{self.version} {self.policy_hash}\n"
             f"Add ONLY {TOOL} for this task. Begin rollback at {self.ttl}s or sooner.\n"
-            "This allows history reads of ANY visible dashboard in this sandbox.\n"
+            f"{scope}"
             "create_folder stays denied. Restore the three reads on exit or timeout.\n"
             f"To grant, type {self.challenge} and press Enter. Any other answer declines.\n> "
         )
@@ -78,15 +81,16 @@ def check(box, policy, grants):
     require(box.effective() == policy, "Policy changed")
 
 
-def approve(box, base, uid, session, ttl, out, *, responder=terminal, wait=180):
+def approve(box, base, uid, session, ttl, out, *, responder=terminal, wait=180, single=False):
     require(re.fullmatch(r"ct-[0-9a-f]{12}", uid)
             and re.fullmatch(r"agent:clawtrim:history-[0-9a-f]{32}", session)
-            and type(ttl) is int and 1 <= ttl <= 120 and type(wait) is int and 1 <= wait <= 180,
+            and type(single) is bool and type(ttl) is int and 1 <= ttl <= (90 if single else 120)
+            and type(wait) is int and 1 <= wait <= 180,
             "Invalid request scope or deadline")
     check(box, base, BASE)
     request = Request(uid, session, box.name, box.initial["main_process_instance_id"],
                       base["hash"], base["version"], box.ip, ttl,
-                      "APPROVE " + secrets.token_hex(6), time.monotonic() + wait)
+                      "APPROVE " + secrets.token_hex(6), time.monotonic() + wait, single)
     started = now()
     answer = responder(request)
     check(box, base, BASE)
@@ -95,7 +99,9 @@ def approve(box, base, uid, session, ttl, out, *, responder=terminal, wait=180):
     source = "terminal" if responder is terminal else "scripted-test"
     if isinstance(responder, Dashboard):
         source = "dashboard-test" if responder.automated else "dashboard"
-    record = {key: value for key, value in vars(request).items() if key not in ("challenge", "until")}
+    record = {key: value for key, value in vars(request).items() if key not in ("challenge", "until", "single")}
+    if request.single:
+        record["uses"] = 1
     save(out / "decision.json", {**record, "requested": started, "decided": now(),
                                  "source": source,
                                  "added": [TOOL], "decision": decision})
@@ -152,6 +158,11 @@ def _watch(box, base, request, out, control, ready, dashboard=None):
         record.update(granted=now(), version=active["version"], policy_hash=active["hash"])
         remaining = started + request.ttl - time.monotonic()
         require(remaining > 0, "Expired while activating")
+        if request.single:
+            # Both processes and the relay use the same Linux monotonic clock.
+            # Starting the gate later must never extend the approval.
+            save(out / "window.json", dict(until=started + request.ttl, version=active["version"],
+                                           uid=request.uid, hash=active["hash"]))
         if dashboard is not None:
             require(dashboard.emit("active", until=epoch(started + request.ttl),
                                    version=active["version"], hash=active["hash"]),
@@ -194,10 +205,10 @@ class Expired(RuntimeError):
 
 
 @contextmanager
-def temporary(box, base, uid, session, out, *, ttl=90, responder=terminal, wait=180):
+def temporary(box, base, uid, session, out, *, ttl=90, responder=terminal, wait=180, single=False):
     """Yield None for a denied request. Only a successful close returns normally."""
     out.mkdir()
-    request = approve(box, base, uid, session, ttl, out, responder=responder, wait=wait)
+    request = approve(box, base, uid, session, ttl, out, responder=responder, wait=wait, single=single)
     if request is None:
         yield None
         return

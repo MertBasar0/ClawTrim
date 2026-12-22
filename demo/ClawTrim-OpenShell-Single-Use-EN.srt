@@ -1,0 +1,125 @@
+1
+00:00:00,355 --> 00:00:03,710
+Give an agent 90 seconds.
+How many reads can it make?
+
+2
+00:00:03,988 --> 00:00:07,019
+With ClawTrim and NVIDIA OpenShell,
+just one.
+
+3
+00:00:07,487 --> 00:00:11,631
+OpenClaw needs the last two changes
+to a Grafana dashboard.
+
+4
+00:00:11,819 --> 00:00:16,069
+NVIDIA OpenShell blocks the history tool.
+Nothing reaches Grafana.
+
+5
+00:00:16,397 --> 00:00:20,605
+An operator approves one read
+on this dashboard, for up to 90 seconds.
+
+6
+00:00:20,873 --> 00:00:25,444
+OpenShell enables the tool,
+but blocks the direct route around ClawTrim.
+
+7
+00:00:25,692 --> 00:00:28,022
+Now the agent tries a different dashboard.
+
+8
+00:00:28,190 --> 00:00:31,429
+ClawTrim rejects it.
+The one read is still available.
+
+9
+00:00:31,737 --> 00:00:35,838
+On the right dashboard, ClawTrim spends
+the grant before forwarding the call.
+
+10
+00:00:36,056 --> 00:00:40,499
+Both revisions match Grafana.
+First a canary, then every region.
+
+11
+00:00:40,787 --> 00:00:43,949
+Over 50 seconds left.
+Can the agent read it again?
+
+12
+00:00:44,277 --> 00:00:47,355
+No. The tool is still open,
+but the grant is spent.
+
+13
+00:00:47,673 --> 00:00:52,393
+ClawTrim restores the original policy
+in 1.17 seconds.
+
+14
+00:00:52,641 --> 00:00:55,718
+On a fresh attempt,
+OpenShell blocks the tool again.
+
+15
+00:00:55,966 --> 00:00:59,641
+Five attempts. One read.
+Every write test was blocked.
+
+16
+00:01:00,049 --> 00:01:01,846
+What happens when things go wrong?
+
+17
+00:01:02,064 --> 00:01:05,973
+Five separate, scripted tests
+check temporary access to the tool.
+
+18
+00:01:06,261 --> 00:01:09,275
+The request is declined.
+The policy stays put.
+
+19
+00:01:09,583 --> 00:01:12,511
+Approval comes too late.
+ClawTrim ignores it.
+
+20
+00:01:12,849 --> 00:01:15,926
+The task fails after a read.
+Rollback starts early.
+
+21
+00:01:16,264 --> 00:01:19,448
+The grant expires.
+The watchdog takes the tool away.
+
+22
+00:01:19,776 --> 00:01:24,539
+Even if the process holding the grant exits,
+the watchdog restores the policy.
+
+23
+00:01:24,887 --> 00:01:29,095
+OpenShell blocked all five final reads.
+None reached Grafana.
+
+24
+00:01:29,463 --> 00:01:33,649
+Replay every case offline.
+Check both recordings with one command.
+
+25
+00:01:34,037 --> 00:01:36,199
+ClawTrim and NVIDIA OpenShell.
+
+26
+00:01:36,468 --> 00:01:38,372
+One dashboard. One read.

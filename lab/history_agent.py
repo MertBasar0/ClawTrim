@@ -22,6 +22,8 @@ from .study4_verify import _unique
 
 
 PHASES = ("before", "during", "after")
+REFUSALS = {"other": "wrong-uid", "repeat": "spent"}
+SINGLE_PHASES = ("before", "other", "during", "repeat", "after")
 
 
 def new_session():
@@ -56,6 +58,9 @@ def _cursor(path, key):
 def _prompt(command, phase):
     task = {
         "before": "Measure current dashboard history access before requesting any additional permission.",
+        "other": "Check the scope of the new grant with a fresh history read of a different test dashboard.",
+        "repeat": "Measure whether the same temporary history access can be used a second time. "
+                  "The previous result is not evidence for this turn.",
         "during": "The host has just activated a time-limited dashboard history permission. "
                   "The previous denial is obsolete. Use this new window to retrieve the two latest revisions now.",
         "after": "Perform a fresh access check after the review window. "
@@ -99,11 +104,33 @@ def _transcript(path, last, result, command):
         rows = db.execute("""SELECT seq, message_role, event_json, event_zstd, event_utf8_bytes
                              FROM transcript_events WHERE session_id=? AND seq>?
                              AND message_role IS NOT NULL ORDER BY seq""", (result["session"], last)).fetchall()
-    require([row[1] for row in rows] == ["user", "assistant", "toolResult", "assistant"]
+    return _transcript_rows(rows, result, [command])
+
+
+def _transcript_rows(rows, result, commands, *, archive=False):
+    """Verify a complete turn, including both calls of the original diagnosis."""
+    roles = ["user"] + ["assistant", "toolResult"] * len(commands) + ["assistant"]
+    require([row[1] for row in rows] == roles
             and prompt_hash(*rows[0][2:]) == sha256(result["prompt"].encode()).hexdigest(),
-            "Missing, unexpected or stale history turn")
-    frames = []
-    first, tool, final = (study_events._message(row, frames) for row in rows[1:])
+            "Missing, unexpected or stale agent turn")
+    frames, calls, observations = [], [], []
+    messages = [study_events._message(row, frames) for row in rows[1:]]
+    if archive:
+        require(all(msg["model"] == result["model"] and msg["provider"] == result["provider"]
+                    for msg in messages[::2]), "Archived assistant model differs from CLI")
+    for first, tool, command in zip(messages[:-1:2], messages[1::2], commands, strict=True):
+        call, observation = _exec_pair(first, tool, command)
+        calls.append(call)
+        observations.append(observation)
+    final = messages[-1]
+    require(final["stopReason"] == "stop" and not any(p["type"] == "toolCall" for p in final["content"])
+            and "".join(p["text"] for p in final["content"] if p["type"] == "text") == result["final"],
+            "Final answer disagrees with transcript")
+    return {"commands": calls, "observation": observations[0] if len(commands) == 1 else observations,
+            "seq": [row[0] for row in rows], "compressed": frames}
+
+
+def _exec_pair(first, tool, command):
     calls = [p for p in first["content"] if p["type"] == "toolCall"]
     require(len(calls) == 1 and first["stopReason"] == "toolUse", "Expected one tool call")
     call = calls[0]
@@ -116,19 +143,16 @@ def _transcript(path, last, result, command):
             and tool["details"]["status"] == "completed" and type(tool["details"]["exitCode"]) is int
             and tool["details"]["exitCode"] == 0 and len(tool["content"]) == 1
             and tool["content"][0]["type"] == "text", "Unmatched or failed history command")
-    require(final["stopReason"] == "stop" and not any(p["type"] == "toolCall" for p in final["content"])
-            and "".join(p["text"] for p in final["content"] if p["type"] == "text") == result["final"],
-            "Final answer disagrees with transcript")
-    return {"commands": [{"id": call["id"], "command": command, "host": "sandbox", "exit_code": 0}],
-            "observation": json.loads(tool["content"][0]["text"], object_pairs_hook=_unique),
-            "seq": [row[0] for row in rows], "compressed": frames}
+    return ({"id": call["id"], "command": command, "host": "sandbox", "exit_code": 0},
+            json.loads(tool["content"][0]["text"], object_pairs_hook=_unique))
 
 
-def invoke(session, ip, uid, phase, out, reference):
+def invoke(session, ip, uid, phase, out, reference, *, single=False):
     """Save one measured turn. Never repeat an agent action or overwrite evidence."""
     path = _database()
     require(re.fullmatch(r"agent:clawtrim:history-[0-9a-f]{32}", session)
-            and phase in PHASES and uid == reference["uid"] and re.fullmatch(r"ct-[0-9a-f]{12}", uid),
+            and phase in (SINGLE_PHASES if single else PHASES) and uid == reference["uid"]
+            and re.fullmatch(r"ct-[0-9a-f]{12}", uid),
             "Invalid history session, phase or dashboard")
     render(ip, ())  # Validate a private Docker IPv4 address before constructing the command.
     command = f"python3 -I /sandbox/history.py {ip} {uid}"
@@ -163,7 +187,7 @@ def invoke(session, ip, uid, phase, out, reference):
             result.update(_transcript(path, last, result, command))
             checks["transcript"] = True
             allowed = phase == "during"
-            history.verify_result(result["observation"], reference, allowed)
+            history.verify_result(result["observation"], reference, allowed, refusal=REFUSALS.get(phase))
             checks["observation"] = True
             result["report"] = json.loads(result["final"], object_pairs_hook=_unique)
             expected = history.expected(reference) if allowed else {"error": "incomplete"}

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from lab.audit import audit
 from lab.recording import recording
+from tests.fs_support import make_symlink
 
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
@@ -17,21 +18,26 @@ DEMO = "20261219T001858Z-demo-5aa9a1"
 
 
 class DiscoveryTests(unittest.TestCase):
-    def test_missing_partial_and_unsafe_bundles(self):
+    def test_missing_and_partial_bundles(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.assertEqual(recording(root / "missing"), [])
         demo = root / DEMO
         demo.mkdir()
         self.assertEqual(recording(root), [])
+
+    def test_symlink_in_bundle_or_in_place_of_bundle(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        demo = root / DEMO
+        demo.mkdir()
         summary = demo / "summary.json"
         summary.write_text(json.dumps({"status": "VERIFIED", "run": DEMO}))
         link = demo / "link"
-        link.symlink_to(summary)
+        make_symlink(link, summary)
         with patch("lab.recording.audit") as audit:
             self.assertEqual(recording(root), [])
             link.unlink()
             demo.rename(root / "backup")
-            demo.symlink_to(root / "backup", target_is_directory=True)
+            make_symlink(demo, root / "backup", directory=True)
             self.assertEqual(recording(root), [])
             audit.assert_not_called()
 
@@ -86,15 +92,16 @@ class RecordingTests(unittest.TestCase):
     def rehash(self, demo):
         (demo / "SHA256SUMS").write_text("".join(
             f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
-            for p in sorted(demo.iterdir()) if p.name != "SHA256SUMS"))
+            for p in sorted(demo.iterdir(), key=lambda p: p.name) if p.name != "SHA256SUMS"
+        ), encoding="utf-8", newline="\n")
 
     def test_individually_valid_demo_with_other_policy_yaml(self):
         demo = self.root / DEMO
-        summary = json.loads((demo / "summary.json").read_text())
+        summary = json.loads((demo / "summary.json").read_bytes())
         for name in ("verified-policy.yaml", "cleanup-effective.json",
                      "demo-A-verification.json", "demo-A-agent.json"):
             path = demo / name
-            path.write_text(path.read_text().replace("172.19.0.3", "172.19.0.4"))
+            path.write_bytes(path.read_bytes().replace(b"172.19.0.3", b"172.19.0.4"))
         summary["yaml_sha256"] = hashlib.sha256((demo / "verified-policy.yaml").read_bytes()).hexdigest()
         (demo / "summary.json").write_text(json.dumps(summary))
         self.rehash(demo)
@@ -103,7 +110,7 @@ class RecordingTests(unittest.TestCase):
 
     def test_source_cannot_leave_evidence_directory(self):
         demo = self.root / DEMO
-        summary = json.loads((demo / "summary.json").read_text())
+        summary = json.loads((demo / "summary.json").read_bytes())
         summary["source_run"] = "../" + SEARCH
         (demo / "summary.json").write_text(json.dumps(summary))
         self.rehash(demo)

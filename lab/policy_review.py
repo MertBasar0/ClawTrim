@@ -171,4 +171,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Redirected Windows streams can default to a legacy code page. Match --markdown.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     raise SystemExit(main())
