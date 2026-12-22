@@ -208,11 +208,27 @@ class PolicyReviewTests(unittest.TestCase):
     def test_reports_never_overwrite_existing_files(self):
         self.assert_report_rejected(self.root / "candidate.yaml")
 
+    def test_both_output_entries_are_checked_before_either_is_created(self):
+        first = self.root / "report.json"
+        second = self.root / "report.md"
+        second.write_bytes(b"keep")
+        code, out, err = self.run_cli("--json", first, "--markdown", second)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("INVALID", err)
+        self.assertFalse(first.exists())
+        self.assertEqual(second.read_bytes(), b"keep")
+
     def test_reports_never_follow_symlinks(self):
         target = self.root / "new"
         link = self.root / "dangling"
         make_symlink(link, target)
         self.assert_report_rejected(link)
+        first = self.root / "report.json"
+        code, out, err = self.run_cli("--json", first, "--markdown", link)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("INVALID", err)
+        self.assertFalse(first.exists())
+        self.assertTrue(link.is_symlink())
         self.assertFalse(target.exists())
 
 

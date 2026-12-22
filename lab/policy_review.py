@@ -157,7 +157,16 @@ def main(argv=None):
     summary = markdown(report)
     try:
         outputs = [(args.json, json.dumps(report, indent=2) + "\n"), (args.markdown, summary)]
-        # Reserve both paths before writing a verdict. Never replace a pre-existing report.
+        # On Windows an exclusive open can follow a dangling symlink and create
+        # its target. Inspect both directory entries without following links
+        # before reserving either output. Keep exclusive creation as well.
+        for path, _ in outputs:
+            if path is not None:
+                try:
+                    path.lstat()
+                except FileNotFoundError:
+                    continue
+                raise FileExistsError(path)
         with ExitStack() as stack:
             files = [(stack.enter_context(path.open("x", encoding="utf-8", newline="\n")), text)
                      for path, text in outputs if path is not None]
