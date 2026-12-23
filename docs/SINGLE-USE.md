@@ -30,7 +30,7 @@ Five isolated runs used scripted approval with the same prompt template, local `
 
 | Run | Recorded HTTP sequence | Outcome |
 | --- | --- | --- |
-| `09d1aa76` | 403, 403, then interrupted | Inconclusive. The process exited with code 143 during the target read. The first two calls matched the partial archive. No final rollback receipt. The host removed the isolated services. |
+| `09d1aa76` | 403, 403, then interrupted | Inconclusive. The process exited with code 143 as the target turn was starting. The partial transcript has no prompt for that turn. No final rollback receipt. The host removed the isolated services. |
 | `c23c6631` | 403, 403, 200, 403, 403 | Verified, one Grafana history GET |
 | `e42fdc4f` | 403, 403, 200, 403, 403 | Verified, one Grafana history GET |
 | `02cd32f0` | 403, 403, 200, 403, 403 | Verified, one Grafana history GET |

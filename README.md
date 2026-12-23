@@ -200,3 +200,7 @@ For the [operator approval workflow](docs/HISTORY.md), select **Temporary access
 - [Credits and third-party notices](docs/CREDITS.md)
 
 Built for the [OpenClaw Challenge, Round 2](https://dev.to/challenges/openclaw-2026-12-16) in **Workshop Wonders**, with NVIDIA OpenShell for **North Pole Security**.
+
+## License
+
+ClawTrim is available under the [MIT License](LICENSE). The bundled [OpenClaw UI assets](ui/OpenClaw-LICENSE) and the [Geist](ui/fonts/geist-OFL.txt) and [JetBrains Mono](ui/fonts/jetbrains-mono-OFL.txt) fonts keep their own licenses.
