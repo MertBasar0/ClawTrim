@@ -4,7 +4,7 @@
 
 NVIDIA OpenShell checks the MCP **tool name** and restricts the sandboxed client's route. ClawTrim measures which tools a task needs, reviews policy changes in CI and enforces **one dashboard, one use** at the relay. In the [recorded retry](https://mertbasar0.github.io/ClawTrim/#retry), OpenShell still allowed the tool. ClawTrim stopped the spent grant before a second read reached Grafana.
 
-[**Watch the 101-second demo**](https://mertbasar0.github.io/ClawTrim/#single) · [Watch on YouTube](https://www.youtube.com/watch?v=V89pQMqDukU) · [**Try the interactive replay**](https://mertbasar0.github.io/ClawTrim/single.html) · [Verify offline](#recompute-the-public-results) · [OpenClaw skill](skills/clawtrim/SKILL.md)
+[**Compare OpenShell and ClawTrim decisions side by side**](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Watch the 101-second demo](https://mertbasar0.github.io/ClawTrim/#single) · [Watch on YouTube](https://www.youtube.com/watch?v=V89pQMqDukU) · [Verify offline](#recompute-the-public-results) · [OpenClaw skill](skills/clawtrim/SKILL.md)
 
 **Try it offline.** Open [the film gallery](demo/index.html) in a browser or run `python3 -B -m lab.verify_submission` from the project root. The evidence checks need no GPU, API key or running service.
 
@@ -67,7 +67,7 @@ When the gateway also stopped, Docker cleanup succeeded and the relay recorded a
 - **Two unused operator approvals.** [OpenClaw exited early](https://mertbasar0.github.io/ClawTrim/single.html#operator-exit) with 64.13 seconds left in one run. In the other, the [deadline passed while OpenClaw waited](https://mertbasar0.github.io/ClawTrim/single.html#operator-expired). Both restored the original policy. Independent relay and OpenShell checks returned 403 with zero additional history GETs. [Operator timings](docs/SINGLE-USE.md#unused-grants) · [Scripted exit](https://mertbasar0.github.io/ClawTrim/single.html#unused-exit) · [Scripted expiry](https://mertbasar0.github.io/ClawTrim/single.html#unused-expired)
 - **Five scripted tests of the timed grant.** [Refusal](https://mertbasar0.github.io/ClawTrim/single.html#declined) and [late approval](https://mertbasar0.github.io/ClawTrim/single.html#timeout) left the policy unchanged. [Task failure](https://mertbasar0.github.io/ClawTrim/single.html#task-error), [expiry](https://mertbasar0.github.io/ClawTrim/single.html#expired) and [owner loss](https://mertbasar0.github.io/ClawTrim/single.html#owner-lost) triggered rollback. All five final history calls returned 403. None reached Grafana.
 
-Open [single.html](demo/single.html) offline. Choose **Other ID**, **Read** and **Retry**, then **Verify evidence**. Run `python3 -B -m lab.export_single --check` to verify [five extracts across seven runs](docs/SINGLE-USE.md#verify-the-recordings) and the complete page. These recordings are separate from V5.
+Open [single.html](demo/single.html) offline. **Permission decisions** shows all five recorded calls. OpenShell allowed three through the tool policy. ClawTrim blocked the wrong dashboard and the retry. Only one history GET reached Grafana. Choose **Inspect trace** for timestamps and policy hashes or **Verify evidence** for the recording checks. Run `python3 -B -m lab.export_single --check` to verify [five extracts across seven runs](docs/SINGLE-USE.md#verify-the-recordings) and the complete page. These recordings are separate from V5.
 
 ## What can I reuse with another MCP server?
 

@@ -32,6 +32,7 @@ header{border-bottom:1px solid var(--line);background:#0d1117}
 #verify svg{color:var(--mint)}
 .layout{display:grid;grid-template-columns:clamp(206px,17.8vw,260px) minmax(0,1fr);gap:var(--gap)}
 aside{border-right:1px solid var(--line);padding:clamp(29px,4.6vh,56px) calc(var(--gap) * .8) 20px 0}
+#recordings{display:none}
 aside h2,.byline{font:550 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1px}
 aside h2{display:flex;align-items:center;padding-left:12px;margin-bottom:12px;color:#93a1b6}
 aside h2 span{font-size:10px;border-radius:5px;background:#222a35;color:#c0cbd9;padding:1px 6px;margin-left:9px}
@@ -191,6 +192,11 @@ dialog::backdrop{background:#03070bd1}
   .layout{display:block}
   aside{border:0;padding:16px 0 0}
   .key,aside h2{display:none}
+  #recordings{display:flex;width:100%;height:40px;font-size:13px;padding:0 10px;border:1px solid #295049;background:#102521;color:var(--mint)}
+  #viewCount{margin-left:auto;font-size:12px;font-weight:460;color:#b6d2ce}
+  #recordings[aria-expanded=false]+nav{display:none}
+  #recordings[aria-expanded=true]{margin-bottom:7px}
+  #recordings[aria-expanded=true] svg{transform:rotate(180deg)}
   nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
   .group{display:contents}
   .group a,.group a+a{height:39px;margin:0;justify-content:center;background:var(--card);gap:6px}
@@ -219,7 +225,7 @@ dialog::backdrop{background:#03070bd1}
   .buttons{justify-content:center}
   #play{min-width:107px;height:32px}
   #track button{font-size:11px}
-  .uid,#columns:has(th:nth-child(7)) th:nth-child(2){display:none}
+  .uid{display:none}
   tbody th code{display:block;color:var(--dim);font-size:10px;margin-top:2px}
   td,th{white-space:normal;height:47px;font-size:11.5px;padding-inline:2px}
   thead th{height:32px;font-size:11px}
@@ -280,5 +286,58 @@ dialog::backdrop{background:#03070bd1}
   #track button{font-size:8.5px}
   .stats small{font-size:9px}
   .stats strong{font-size:11px}
+}
+#checks.decisions{margin:0 0 clamp(12px,1.9vh,22px)}
+.decisions table{table-layout:fixed}
+.decisions thead th:first-child{width:16%}
+.decisions thead .uid{width:18%}
+.decisions thead .gate{width:22%}
+.decisions thead .grafana{width:16%}
+.decisions thead th:last-child{width:8%}
+.decisions thead th{height:34px}
+.decisions thead span,.decisions td strong{display:inline-flex;align-items:center;justify-content:center;gap:6px;vertical-align:middle;color:inherit;font-weight:600}
+.decisions thead span{font-size:13px;line-height:1.15;white-space:normal;color:var(--white)}
+.decisions thead :is(img,svg){width:17px;height:17px;color:var(--lime)}
+.decisions td.native,.decisions td.gate{background:#90bbff04}
+.decisions td strong{border-radius:6px;padding:3px 8px;background:color-mix(in srgb,currentColor 9%,transparent)}
+.decisions td svg{width:14px;height:14px;stroke-width:2.1}
+.decisions small{font-size:.9em;font-weight:460;border-left:1px solid #ff919456;padding-left:6px}
+.decisions .skipped{color:var(--dim);font-size:12px;font-weight:400}
+.decisions .hits.success{font-weight:700;font-size:15px}
+.decisions .status:not(.pending) span{background:none;padding:0}
+@media(max-width:840px),(min-width:1001px) and (max-width:1120px){
+  .decisions thead span{font-size:12px;gap:4px}
+  .decisions td strong{gap:4px;padding-inline:5px}
+}
+@media(max-width:740px){
+  .decisions thead th:first-child{width:24%}
+  .decisions thead .gate{width:26%}
+  .decisions thead .grafana{width:17%}
+  .decisions thead th:last-child{width:10%}
+}
+@media(max-width:600px){
+  .decisions thead :is(img,svg),.decisions td svg{display:none}
+  .decisions thead span{font-size:11px}
+  .decisions thead th:first-child{width:29%}
+  .decisions thead .gate{width:22%}
+  .decisions thead .grafana{width:16%}
+  .decisions thead th:last-child{width:11%}
+  .decisions td strong{flex-direction:column;gap:1px;padding:3px 5px}
+  .decisions small{font-size:10px;border:0;padding:0}
+  .decisions .skipped{font-size:10.5px}
+  .decisions td,.decisions tbody th{font-size:11.5px}
+  .decisions .status,.decisions .hits{font-size:11px}
+}
+@media(max-width:380px){
+  #recordings{font-size:12px;gap:5px}
+  #viewCount{font-size:11px}
+  .decisions thead th:first-child{width:26%}
+  .decisions thead .gate{width:24%}
+  .decisions thead .grafana{width:17%}
+  .decisions .section-title{padding-block:5px}
+  .decisions tbody th code{display:none}
+  .decisions td,.decisions tbody th{height:38px;font-size:11px}
+  .decisions td strong{padding-inline:3px}
+  .decisions thead span{font-size:10.5px}
 }
 @media(prefers-reduced-motion:reduce){.playing .lit::before{animation:none}.art{transition:none}}

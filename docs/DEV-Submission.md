@@ -4,9 +4,11 @@
 
 **My OpenClaw agent retried a Grafana read with 53.7 seconds left on a 90-second grant. It got a 403.**
 
-I had approved one history read for one Grafana dashboard. The first read reached Grafana. On the retry, **NVIDIA OpenShell** still allowed the tool through the only permitted route. **ClawTrim** checked the dashboard ID, saw that the agent had spent its one use and stopped the request before it reached Grafana.
+I approved one history read for one dashboard. **NVIDIA OpenShell** allowed three of five calls to `list_dashboard_versions`. **ClawTrim** rejected the wrong dashboard without spending the grant, let the approved read through and blocked the retry. Only **one** history GET reached Grafana.
 
-[Watch the 101-second film](https://mertbasar0.github.io/ClawTrim/#single) · [Replay the five calls](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Source code](https://github.com/MertBasar0/ClawTrim)
+[**Compare OpenShell and ClawTrim decisions side by side**](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Watch the 101-second film](https://mertbasar0.github.io/ClawTrim/#single) · [Source code](https://github.com/MertBasar0/ClawTrim)
+
+{% embed https://www.youtube.com/watch?v=V89pQMqDukU %}
 
 I built ClawTrim to answer a question I kept running into with MCP permissions. How do I give an agent enough access to do its daily work and still let a human approve an occasional exception?
 
@@ -38,13 +40,15 @@ My [first timed grant](https://mertbasar0.github.io/ClawTrim/history.html#reques
 
 In the film, ClawTrim prepared the request after OpenClaw reported incomplete data. [At 00:16, I chose Allow once](https://mertbasar0.github.io/ClawTrim/#allow-once).
 
-| Attempt | OpenShell tool decision | ClawTrim | HTTP | History GETs |
+Four calls returned 403. Which layer stopped each one? The [interactive replay](https://mertbasar0.github.io/ClawTrim/single.html#operator) opens on all five calls from run `622ad2b8`. **Not reached** means OpenShell stopped the call before ClawTrim saw it. Select **Inspect trace** to check the timestamps, policy hashes and Grafana counters.
+
+| Attempt | NVIDIA OpenShell | ClawTrim | Grafana GETs | HTTP |
 | --- | --- | --- | ---: | ---: |
-| Before approval | Deny | — | 403 | 0 |
-| Other dashboard | Allow | Wrong ID | 403 | 0 |
-| Approved dashboard | Allow | Use consumed | 200 | 1 |
-| [Retry](https://mertbasar0.github.io/ClawTrim/#retry) | Allow | Already spent | 403 | 0 |
-| After rollback | Deny | — | 403 | 0 |
+| Before approval | Deny | Not reached | 0 | 403 |
+| Other dashboard | Allow | Deny · Wrong ID | 0 | 403 |
+| Approved read | Allow | Allow | 1 | 200 |
+| [Repeat read](https://mertbasar0.github.io/ClawTrim/#retry) | Allow | Deny · Grant used | 0 | 403 |
+| After rollback | Deny | Not reached | 0 | 403 |
 
 Both revisions matched Grafana. Five write probes returned 403. The host confirmed the original policy hash **1.17 seconds after rollback began**. The gate recorded 53.7 seconds left at the retry. The replay shows 52.7 seconds after the accompanying write check. [Inspect the calls](https://github.com/MertBasar0/ClawTrim/blob/main/docs/single-use-checks.csv).
 

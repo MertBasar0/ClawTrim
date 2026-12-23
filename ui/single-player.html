@@ -22,7 +22,10 @@
   <noscript>Enable JavaScript to replay this recording offline.</noscript>
   <div class="frame layout">
     <aside>
-      <nav aria-label="Recordings">
+      <button id="recordings" aria-expanded="false" aria-controls="recordingLinks">
+        <span id="selection"></span><span id="viewCount"></span><i data-icon="down"></i>
+      </button>
+      <nav id="recordingLinks" aria-label="Recordings">
         <div class="group approvals">
           <h2>Operator approvals <span>3</span></h2>
           <a data-case="operator" href="#operator"><i data-icon="key"></i>Single-use access</a>
@@ -61,7 +64,7 @@
       </div>
       <div class="headline"><h1 id="title"></h1><span id="verdict" role="status"></span></div>
       <p id="story" aria-live="polite"></p>
-      <section class="surface" aria-label="Recorded history calls">
+      <section id="replay" class="surface" aria-label="Recorded history calls">
         <div id="comparison" hidden>
           <article id="nativeArm">
             <div class="arm-heading"><i data-icon="shield"></i><div><h2>NVIDIA OpenShell</h2><p></p></div></div>
@@ -139,7 +142,7 @@
           <button id="inspect" aria-haspopup="dialog">Inspect trace <i data-icon="arrow"></i></button>
         </div>
         <table>
-          <caption class="sr">History calls and separate write probes in the sandbox</caption>
+          <caption class="sr">Recorded access checks in the sandbox</caption>
           <thead><tr id="columns"></tr></thead>
           <tbody id="probes"></tbody>
         </table>

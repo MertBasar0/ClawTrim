@@ -12,6 +12,15 @@ const { chromium } = require(require.resolve("playwright-core", {
 }));
 const read = async name => JSON.parse(await readFile(new URL("../docs/" + name, import.meta.url), "utf8"));
 const operator = await read("single-use.json");
+const checks = await readFile(new URL("../docs/single-use-checks.csv", import.meta.url), "utf8");
+const decisions = checks.trim().split(/\r?\n/).filter(line => line.startsWith(operator.run + ",operator,single-use,"))
+  .map(line => {
+    const [,,,stage,,,,tool,gate,http,gets,write] = line.split(",");
+    assert.equal(write, "403");
+    return [stage, {allow:"Allow", deny:"Deny"}[tool],
+      {"":"Not reached", "wrong-uid":"Deny Wrong ID", allow:"Allow", spent:"Deny Grant used"}[gate], gets, http];
+  });
+assert.deepEqual(decisions.map(row => row[0]), ["before", "other", "during", "repeat", "after"]);
 const controls = await read("history-failures.json");
 const comparison = await read("scope-comparison.json");
 const unused = await read("unused-grants.json");
@@ -70,14 +79,46 @@ try {
   assert.deepEqual(JSON.parse(await page.textContent("#operatorUnusedData")), operatorUnused);
   assert.equal(await page.locator("form,button#run,button#approve,button#decline").count(), 0);
   const choice = id => page.locator('a[data-case="' + id + '"]');
+  async function openView(id) {
+    const menu = page.locator("#recordings");
+    if (await menu.isVisible()) {
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+      await menu.click();
+      assert.equal(await menu.getAttribute("aria-expanded"), "true");
+    }
+    await choice(id).click();
+    await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor({state:"attached"});
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.textContent("#selection"), await choice(id).textContent());
+  }
   const current = () => page.locator('button[aria-current=step]').getAttribute("data-step");
   const button = async () => (await page.innerText("#play")).trim();
   const widthCheck = async label => {
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.equal(width, page.viewportSize().width, "Page overflows at " + label);
   };
+  const checkDecisions = async (count = decisions.length) => {
+    const rows = await page.locator("#probes tr").evaluateAll(items => items.map(row => [
+      row.dataset.stage, ...["native", "gate", "hits", "status"].map(key => row.querySelector("." + key).textContent),
+    ]));
+    assert.deepEqual(rows, decisions.map((row, i) => i < count ? row : [row[0], "—", "—", "—", "—"]));
+    assert.ok((await page.innerText("#footnote")).includes("blocked " + count + "/" + count + " separate create_folder"));
+  };
+  const firstScreen = async () => {
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+    const clipped = await page.locator("#columns th, #probes th, #probes td").evaluateAll(cells => {
+      const panel = document.querySelector("#checks").getBoundingClientRect();
+      return cells.filter(cell => {
+        const box = cell.getBoundingClientRect();
+        if (!box.width && cell.classList.contains("uid")) return false;
+        return !box.width || !box.height || box.y < 0 || box.bottom > innerHeight ||
+          box.left < panel.left || box.right > panel.right || cell.scrollWidth > cell.clientWidth + 1;
+      }).map(cell => cell.textContent);
+    });
+    assert.deepEqual(clipped, [], "Decision cells clipped at " + page.viewportSize().width + ": " + clipped);
+  };
   const final = async id => {
-    await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor();
+    await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor({state:"attached"});
     assert.equal(await page.locator("#comparison").isVisible(), false);
     assert.equal(await page.locator("#unused").isVisible(), unspent.has(id));
     assert.equal(await page.locator("#checks").isVisible(), true);
@@ -89,21 +130,31 @@ try {
     assert.match(source, id === "operator" || item?.manual ? /operator/ : /scripted/);
     const run = id === "operator" ? "622ad2b8" : item?.run ?? "8b17a9e4";
     assert.ok(source.includes(run), source);
+    if (id === "operator") {
+      assert.equal(await page.textContent("#checksTitle"), "Permission decisions");
+      assert.deepEqual(await page.locator("#columns th[scope=col]").allTextContents(), [
+        "Attempt", "Dashboard", "NVIDIA OpenShell", "ClawTrim", "Grafana GETs", "HTTP",
+      ]);
+      await checkDecisions();
+      assert.deepEqual(await page.locator("#flow p").allTextContents(), ["5 attempts","2 blocked","2 blocked","1 read"]);
+      assert.deepEqual(await page.locator("#probes td.uid").allTextContents(),
+        operator.events.filter(e => e.type === "read").map(e => e.uid));
+      const body = (await page.innerText("body")).toLowerCase();
+      assert.match(body, /one dashboard/);
+      assert.ok(body.includes("1.17 s"));
+      if (page.viewportSize().width > 380) {
+        for (const value of ["ct-99e558a36aff", "ct-aaadb6c17a25"]) assert.ok(body.includes(value), value);
+      }
+      await widthCheck(id);
+      return;
+    }
     const rows = await page.locator("#probes tr").evaluateAll(items => items.map(row => [
       row.dataset.stage, ...["status", "hits", "write"].map(field =>
         Number(row.querySelector("td." + field).innerText.match(/\d+/)?.[0])),
     ]));
     const expected = cases.get(id).map(p => [p.stage, p.read.status, p.after - p.before, 403]);
     assert.deepEqual(rows, expected, id);
-    if (id === "operator") {
-      assert.deepEqual(rows, [
-        ["before", 403, 0, 403], ["other", 403, 0, 403], ["during", 200, 1, 403],
-        ["repeat", 403, 0, 403], ["after", 403, 0, 403],
-      ]);
-      const body = (await page.innerText("body")).toLowerCase();
-      assert.match(body, /one dashboard/);
-      for (const value of ["ct-99e558a36aff", "ct-aaadb6c17a25", "1.17 s"]) assert.ok(body.includes(value), value);
-    } else if (item) {
+    if (item) {
       const { receipt, gate, uid, other } = item;
       if (item.manual) {
         assert.equal(source, "openclaw · operator approval · " + run);
@@ -144,7 +195,7 @@ try {
     await widthCheck(id);
   };
   async function select(id) {
-    await choice(id).click();
+    await openView(id);
     await final(id);
     assert.equal(new URL(page.url()).hash, "#" + id);
   }
@@ -155,6 +206,12 @@ try {
     const detail = await trace.textContent();
     assert.match(detail, /UTC/);
     for (const probe of cases.get(id)) assert.ok(detail.includes(probe.hash), id + " policy " + probe.version);
+    if (id === "operator") {
+      for (const { write } of operator.probes) {
+        assert.ok(detail.includes("create_folder" + write.at.slice(11,23) + " · deny · HTTP 403"));
+      }
+      for (const receipt of operator.gate) assert.ok(detail.includes(receipt.uid + " · " + receipt.result));
+    }
     if (unspent.has(id)) {
       const { receipt, probes, gate, agent, uid, other, model, manual, execs } = unspent.get(id);
       if (manual) {
@@ -176,7 +233,7 @@ try {
   }
   async function compare(id, runIndex, inspectTrace = false) {
     const run = comparison.runs[runIndex], paired = id === "concurrent";
-    await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor();
+    await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor({state:"attached"});
     assert.equal(await page.locator("#checks").isVisible(), false);
     assert.equal(await page.locator("#flow").isVisible(), false);
     assert.equal(await page.locator("#unused").isVisible(), false);
@@ -232,6 +289,7 @@ try {
     }
   }
   await final("operator");
+  await firstScreen();
   await inspect("operator");
   const titles = new Set();
   for (const id of cases.keys()) {
@@ -272,6 +330,7 @@ try {
     if (step === "request") assert.match(await page.innerText("#story"), /ClawTrim prepared a request/);
     assert.equal(await button(), "Resume");
     assert.equal(await page.locator("#probes .status:not(.pending)").count(), attempts);
+    await checkDecisions(attempts);
     assert.equal(await page.innerText("#stats div:nth-child(3) strong"), String(uses));
     assert.equal(await page.innerText("#grafana p"), reads ? "1 read" : "0 reads");
   }
@@ -368,10 +427,11 @@ try {
   await final("operator");
   await page.clock.resume();
 
-  for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844], [320, 667]]) {
+  for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844], [320, 568]]) {
     await page.setViewportSize({ width, height });
     for (const id of cases.keys()) {
       await select(id);
+      if (id === "operator") await firstScreen();
       if (shots && (unspent.has(id) || ["operator", "expired"].includes(id))) {
         await page.screenshot({ path: join(shots, id + "-" + width + ".png"), fullPage: true });
       }
@@ -379,7 +439,7 @@ try {
     }
     if (width === 320) await inspect("owner-lost");
     for (const id of ["compare","concurrent"]) {
-      await choice(id).click();
+      await openView(id);
       for (const k of [0,1]) {
         await page.locator("#runChoice button").nth(k).click();
         await compare(id,k,width === 320);
@@ -409,7 +469,7 @@ try {
     }, id);
   }
   assert.deepEqual(errors, []);
-  console.log("PASS · isolated HTML, twelve views, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
+  console.log("PASS · isolated HTML, first-screen decisions vs CSV, twelve views, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
 } finally {
   await browser?.close();
   await rm(dir, { recursive: true, force: true });

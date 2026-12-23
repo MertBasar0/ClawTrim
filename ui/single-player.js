@@ -18,7 +18,7 @@ const shapes = {
   play:"M6 4v16l13-8Z", pause:"M8 5v14m8-14v14",
   restart:"M3 11a9 9 0 1 1 2 7M3 5v6h6",
   ok:"M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0M8 12l3 3 5-6",
-  arrow:"M5 12h14m-6-6 6 6-6 6", close:"M6 6l12 12M6 18 18 6",
+  arrow:"M5 12h14m-6-6 6 6-6 6", close:"M6 6l12 12M6 18 18 6", down:"M5 9l7 7 7-7",
 };
 function icon(key) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -67,6 +67,7 @@ function step(key, label, count, verdict, story, time) {
 }
 function operatorCase() {
   const grant = event("armed");
+  const allowed = op.probes.filter(p => p.read.decision === "allow").length;
   const steps = [
     step("request", "Request", 1, "Awaiting approval",
       "OpenShell blocked the first read. ClawTrim prepared a request for one history read on " + setup.uid + ".", request.ts),
@@ -81,7 +82,8 @@ function operatorCase() {
     step("revoke", "Revoke", 4, "Access revoked",
       "The watchdog restored the original OpenShell policy. The agent must try a fresh read to test it.", restored.ts),
     step("check", "Recheck", 5, "Access revoked",
-      "One approved call reached Grafana. OpenShell and ClawTrim blocked the other four.", op.events.at(-1).ts),
+      "NVIDIA OpenShell allowed " + allowed + " of " + op.probes.length +
+      " history calls. ClawTrim blocked the wrong dashboard and a second read.", op.events.at(-1).ts),
   ];
   return {
     id:"operator", run:op.run, title:"One dashboard. One read.", steps,
@@ -124,6 +126,9 @@ const cases = [operatorCase(),
   ...unused.cases.map(item => unusedCase(item, unused)),
   ...controls.cases.map(failureCase)];
 const links = [...document.querySelectorAll("[data-case]")];
+const recordings = $("recordings");
+$("viewCount").textContent = "Browse " + links.length + " views";
+recordings.onclick = () => recordings.ariaExpanded = String(recordings.ariaExpanded !== "true");
 let current, index, timer;
 const singleRead = () => current.id === "operator";
 const scoped = () => singleRead() || current.unused;
@@ -142,7 +147,8 @@ function flow(probes) {
   $("agent").querySelector("h3").textContent = singleRead() ? "OpenClaw" : "MCP client";
   metric("agent", count(sent, "attempt"), sent);
   metric("shell", (sent - passed) + " blocked", sent);
-  metric("gate", (passed - hits) + " blocked", passed);
+  const rejected = singleRead() ? history.slice(0, sent).filter(e => e.layer === "clawtrim").length : 0;
+  metric("gate", rejected + " blocked", passed);
   metric("grafana", count(hits, "read"), hits);
   const wires = document.querySelectorAll(".wire");
   [sent, passed, hits].forEach((n, i) => {
@@ -184,10 +190,35 @@ function stats(s) {
   $("stats").replaceChildren(...tiles);
 }
 
+function probeColumns() {
+  const headers = [node("th", "Attempt"), node("th", scoped() ? "Dashboard" : "Policy")];
+  if (scoped()) headers[1].className = "uid";
+  if (singleRead()) {
+    for (const [id, label] of [["shell","NVIDIA OpenShell"], ["gate","ClawTrim"], ["grafana","Grafana GETs"]]) {
+      const mark = $(id).querySelector(".art").firstElementChild.cloneNode(true);
+      const th = node("th", node("span", mark, label));
+      th.className = id;
+      headers.push(th);
+    }
+    headers.push(node("th", "HTTP"));
+  } else {
+    headers.push(node("th", "OpenShell"));
+    if (scoped()) headers.push(node("th", "ClawTrim"));
+    headers.push(node("th", "HTTP"), node("th", "GETs"), node("th", "Write test"));
+  }
+  for (const th of headers) th.scope = "col";
+  $("columns").replaceChildren(...headers);
+}
+
+// The same HTTP 403 can come from either layer. Use the recorded decisions
+// independently of the response status and the Grafana counter.
+function decision(allow, reason) {
+  const badge = node("strong", icon(allow ? "ok" : "deny"), allow ? "Allow" : "Deny");
+  if (reason) badge.append(" ", node("small", reason));
+  return badge;
+}
+
 function displayProbeRows(s) {
-  const headers = scoped() ? ["Attempt", "Dashboard", "OpenShell", "ClawTrim", "HTTP", "GETs", "Write test"]
-                          : ["Attempt", "Policy", "OpenShell", "HTTP", "GETs", "Write test"];
-  $("columns").replaceChildren(...headers.map(title => node("th", title)));
   const rows = current.probes.map((p, i) => {
     const measured = i < s.count;
     const row = node("tr");
@@ -209,14 +240,25 @@ function displayProbeRows(s) {
       row.append(id);
     } else cell("policy", "v" + p.version);
     const native = p.read.decision === "allow";
-    cell("native", native ? "Allow" : "Deny", native ? "success" : "denied");
-    if (scoped()) {
-      const gate = {"wrong-uid":"Wrong ID", spent:"Spent", allow:"Allow"};
-      cell("gate", gate[read.reason] || "—", native ? p.read.status === 200 ? "success" : "denied" : "pending");
+    if (singleRead()) {
+      cell("native", decision(native), native ? "success" : "denied");
+      if (native) {
+        const allowed = read.reason === "allow";
+        const reason = {"wrong-uid":"Wrong ID", spent:"Grant used"}[read.reason];
+        cell("gate", decision(allowed, reason), allowed ? "success" : "denied");
+      } else cell("gate", "Not reached", "skipped");
+      cell("hits", String(p.after - p.before), p.after > p.before ? "success" : "");
+      cell("status", String(p.read.status), p.read.status === 200 ? "success" : "denied");
+    } else {
+      cell("native", native ? "Allow" : "Deny", native ? "success" : "denied");
+      if (scoped()) {
+        const gate = {"wrong-uid":"Wrong ID", spent:"Spent", allow:"Allow"};
+        cell("gate", gate[read.reason] || "—", native ? p.read.status === 200 ? "success" : "denied" : "pending");
+      }
+      cell("status", String(p.read.status), p.read.status === 200 ? "success" : "denied");
+      cell("hits", String(p.after - p.before), p.after > p.before ? "success" : "");
+      cell("write", String(p.write.status), "denied");
     }
-    cell("status", String(p.read.status), p.read.status === 200 ? "success" : "denied");
-    cell("hits", String(p.after - p.before), p.after > p.before ? "success" : "");
-    cell("write", String(p.write.status), "denied");
     return row;
   });
   $("probes").replaceChildren(...rows);
@@ -224,6 +266,10 @@ function displayProbeRows(s) {
   const outcome = $("outcome");
   const final = s.key === "check";
   if (singleRead()) {
+    const blocked = op.probes.slice(0,s.count).filter(p => p.write.decision === "deny").length;
+    $("footnote").textContent = "Recorded in an isolated Grafana lab. Replay timing is compressed. " +
+      "OpenShell blocked " + blocked + "/" + s.count + " separate " + op.probes[0].write.tool +
+      (s.count === 1 ? " call." : " calls.");
     const diagnosis = op.events.filter(e => e.type === "diagnosis");
     const summary = final ? "Diagnosis unchanged · " + diagnosis.map(e => e.findings).join(" → ") + " findings" :
       "ClawTrim request · " + setup.uid;
@@ -290,14 +336,24 @@ function navigate() {
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
   $("flow").hidden = comparing || !!current.unused;
   $("unused").hidden = !current.unused;
-  $("checksTitle").textContent = current.unused && !current.operator ? "MCP probes" : "Access checks";
+  $("checks").classList.toggle("decisions", singleRead());
+  if (singleRead()) $("replay").before($("checks"));
+  else $("comparisonNotes").after($("checks"));
+  $("checksTitle").textContent = singleRead() ? "Permission decisions" :
+    current.unused && !current.operator ? "MCP probes" : "Access checks";
   for (const name of ["stats","checks"]) $(name).hidden = comparing;
   for (const name of ["runChoice","comparison","comparisonNotes"]) $(name).hidden = !comparing;
   [...$("runChoice").children].forEach((button, i) => button.setAttribute("aria-pressed", i === selectedRun));
   $("footnote").textContent = current.note || normalFootnote;
+  if (recordings.offsetWidth && $("recordingLinks").contains(document.activeElement)) {
+    recordings.focus({preventScroll:true});
+  }
+  recordings.ariaExpanded = "false";
   links.forEach(a => {
-    if (a.dataset.case === current.id) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
+    if (a.dataset.case === current.id) {
+      a.setAttribute("aria-current", "page");
+      $("selection").textContent = a.textContent;
+    } else a.removeAttribute("aria-current");
   });
   const source = comparing ? "Scripted MCP" : current.operator ? "OpenClaw · Operator approval" :
     current.unused ? "OpenClaw · Scripted approval" : singleRead() ? "Operator approval" : "Scripted test";
@@ -305,7 +361,10 @@ function navigate() {
   $("date").textContent = current.date.toLocaleDateString("en-GB", {year:"numeric", month:"short", day:"numeric", timeZone:"UTC"});
   $("title").textContent = current.title;
   $("scope").textContent = scoped() || comparing ? "Dashboard ID and use limit" : "Approval and rollback";
-  if (!comparing) $("tool").textContent = current.probes[0].read.tool;
+  if (!comparing) {
+    $("tool").textContent = current.probes[0].read.tool;
+    probeColumns();
+  }
   $("track").replaceChildren(...current.steps.map(({key,label,time}, i) => {
     const button = node("button", node("span",label));
     button.dataset.step = key;

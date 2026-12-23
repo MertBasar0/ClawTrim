@@ -42,7 +42,9 @@ In a separate browser test (`f61cdb44`), the test operator declined. The origina
 
 Open [demo/single.html](../demo/single.html) in a browser. You can copy this file to another computer and disconnect from the network. It includes seven recorded runs, the player, fonts and artwork. It cannot start a model, issue a grant or contact the lab.
 
-Start with [Operator approval](../demo/single.html#operator) and choose **Replay** or select an individual step. Run `622ad2b8` records a human decision in the local console and real OpenClaw calls. Watch **Reads left** stay at one after the wrong dashboard, then drop to zero on the approved read. **Inspect trace** shows UTC timestamps, policy hashes and the recorded probes. Playback compresses time between observations.
+Open [Operator approval](../demo/single.html#operator). **Permission decisions** shows all five OpenClaw calls from operator-approved run `622ad2b8`. Compare the NVIDIA OpenShell tool decision, ClawTrim's decision and the change in Grafana's history GET counter on each row. **Not reached** means OpenShell stopped the call before it reached ClawTrim. Select **Inspect trace** for UTC timestamps, policy hashes and the separate write probes.
+
+Choose **Replay** or select an individual step. Watch **Reads left** stay at one after the wrong dashboard, then drop to zero on the approved read. Playback compresses time between observations. On smaller screens, use **Browse 12 views** to switch recordings.
 
 Under **Operator approvals**, choose [Agent exit](../demo/single.html#operator-exit) or [Expiry while waiting](../demo/single.html#operator-expired). Select **Wait** to see that the read is still available. Choose **Exit** or **Expiry** to see what triggered rollback. **Recheck** shows the two independent denials, the agent's state at rollback and the original diagnosis before and after the grant. [Compare the two recordings](#unused-grants).
 
