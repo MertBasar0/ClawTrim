@@ -50,6 +50,12 @@ try {
     assert.equal(chapterTimes[0], 0);
     assert.ok(chapterTimes.every((time, i) => time < duration && (!i || time > chapterTimes[i - 1])));
     assert.equal(await page.locator('a[aria-current="page"]:visible').getAttribute("href"), "#" + film);
+    const youtube = page.getByRole("link", { name: "Watch on YouTube", exact: true });
+    assert.equal(await youtube.count(), film === "single" ? 1 : 0, page.url());
+    if (film === "single") {
+      assert.ok(await youtube.isVisible());
+      assert.match(await youtube.getAttribute("href"), /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/);
+    }
     if (at !== null) {
       const current = await page.locator('button[aria-current="true"]:visible').getAttribute("data-at");
       assert.ok(Math.abs(Number(current) - at) < 0.05, "Incorrect chapter on " + page.url());
