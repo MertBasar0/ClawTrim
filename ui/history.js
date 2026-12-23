@@ -98,6 +98,8 @@ function status(c) {
   if (c.recorded) return tr("Doğrulanmış kayıt", "Verified recording");
   if (c.phase === "failed") return tr("Doğrulama başarısız", "Verification failed");
   if (c.invalidScope) return tr("Kapsam uyuşmuyor", "Scope mismatch");
+  if (single && c.phase === "unused") return c.confirmedUnused
+    ? tr("Geri alma doğrulandı", "Revocation verified") : tr("Doğrulanamadı", "Unverified");
   if (c.phase === "verified" && c.ended?.verified) return tr("Doğrulandı", "Verified");
   if (c.denied) return c.decision === "timeout" ? tr("Onay süresi doldu", "Request expired") : tr("Reddedildi", "Declined");
   if (!c.running) return tr("Hazır", "Ready");
@@ -119,6 +121,7 @@ function description(c) {
     "Showing the last known state. Decisions require a connection.");
   if (c.invalidScope) return tr("Talep bu ekrandaki izinle uyuşmuyor. Onay devre dışı.",
     "The request does not match the displayed permission. Approval is disabled.");
+  if (single && c.trigger) return single.description(c, tr);
   if (c.phase === "failed") {
     if (state.error === "startup") return tr("Laboratuvar başlatılamadı. Başka bir koşunun etkin olup olmadığını kontrol edin.",
       "Could not start the lab. Check for another active run.");
@@ -193,6 +196,10 @@ function gate(c) {
 }
 
 function request(c) {
+  const heading = document.querySelector('[data-tr="permission"]');
+  heading.textContent = !c.req || c.invalidScope ? tr(...labels.permission) : c.agentReason
+    ? tr("İzin talebi · OpenClaw yazdı", "Access request · written by OpenClaw")
+    : tr("İzin talebi · ClawTrim hazırladı", "Access request · prepared by ClawTrim");
   $("uid").textContent = c.setup?.uid || "—";
   const show = c.waiting && c.running && c.remaining > 0 && !c.invalidScope;
   const actionable = show && online && state.pending && !pendingPost && !warning;
@@ -205,8 +212,8 @@ function request(c) {
   else if (c.denied) fact("requestState", "no", c.decision === "timeout" ? tr("Yanıt gelmedi", "No response") : tr("Reddedildi", "Declined"), "wait");
   else if (c.decision) {
     const scripted = c.setup.mode.endsWith("test");
-    fact("requestState", "ok", scripted ? tr("Test onayı · 90 sn", "Test approval · 90 s") :
-      tr("Operatör onayı · 90 sn", "Operator approval · 90 s"), "good");
+    const approval = scripted ? tr("Test onayı", "Test approval") : tr("Operatör onayı", "Operator approval");
+    fact("requestState", "ok", approval + " · " + c.req.ttl + tr(" sn", " s"), "good");
   } else if (c.phase === "failed") fact("requestState", "no", tr("Talep kapalı", "Request closed"), "bad");
   else if (c.waiting) fact("requestState", "clock", tr("Karar bekleniyor", "Awaiting decision"), "wait");
   else fact("requestState", "lock", c.before ? tr("İlk okuma engellendi", "Initial read blocked") : tr("Önce erişim sınanacak", "Initial read required"));
@@ -303,7 +310,8 @@ function evidence(c) {
 function render() {
   const c = liveContext();
   expired = c.remaining <= 0;
-  const attention = c.phase === "failed" || !online || c.denied || c.invalidScope;
+  const attention = c.phase === "failed" || !online || c.denied || c.invalidScope ||
+    (c.phase === "unused" && !c.confirmedUnused);
   document.documentElement.style.setProperty("--accent", attention ? "var(--red)" :
     c.waiting || c.revoking && !c.revoked ? "var(--amber)" : c.active && !c.revoked ? "var(--lav)" : "var(--mint)");
   $("connection").dataset.online = online;
@@ -323,6 +331,7 @@ function render() {
   request(c);
   result(c);
   if (single) {
+    $("scenario").disabled = $("run").disabled || !!playback;
     single.render(c, {tr, icon, label, duration, connected:online || !!playback});
     drawClock(c);
   } else {
@@ -334,9 +343,9 @@ function render() {
 
 function liveContext() {
   const c = context();
-  if (single) single.enrich(c, playback?.time ?? (c.recorded ? c.events.at(-1)?.ts : now()));
-  c.invalidScope = c.waiting && (c.req.ttl !== 90 || !Number.isFinite(c.req.until) ||
-    (single ? !single.matches(c) : "uses" in c.req));
+  if (single) single.enrich(c, playback?.time ?? (c.recorded ? c.events.at(-1)?.ts : now()), state.scenario);
+  c.invalidScope = c.waiting && (!Number.isFinite(c.req.until) ||
+    (single ? !single.matches(c) : c.req.ttl !== 90 || "uses" in c.req || "reason" in c.req));
   return c;
 }
 
@@ -358,7 +367,7 @@ async function post(action) {
   } catch {
     if (state === sent) {
       pendingPost = null;
-      warning = action === "run" ? tr("Başlatılamadı. Diğer koşunun bitmesini bekleyin.", "Could not start. Check for another run.")
+      warning = action.startsWith("run") ? tr("Başlatılamadı. Diğer koşunun bitmesini bekleyin.", "Could not start. Check for another run.")
         : tr("İstek artık geçerli olmayabilir. Sayfayı yenileyin.", "The request may be stale. Refresh to check its status.");
       render();
     }
@@ -408,7 +417,13 @@ $("full").onclick = () => {
   task.catch(() => {});
 };
 $("replay").onclick = replay;
-$("run").onclick = () => { playback = null; post("run"); };
+$("run").onclick = () => {
+  const action = single ? single.runAction() : "run";
+  if (action) {
+    playback = null;
+    post(action);
+  }
+};
 $("approve").onclick = () => post("approve");
 $("decline").onclick = () => post("decline");
 language();
@@ -416,6 +431,7 @@ render();
 const stream = new EventSource(api + "events");
 stream.onmessage = (event) => {
   state = JSON.parse(event.data);
+  if (single) $("scenario").value = state.scenario ?? state.events[0]?.scenario ?? "normal";
   anchor = performance.now();
   online = true;
   pendingPost = playback = null;

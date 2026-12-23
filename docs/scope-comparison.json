@@ -1,0 +1,792 @@
+{
+  "mode": "scripted-test",
+  "openshell": "openshell 0.1.9",
+  "ttl": 60,
+  "gateTtl": 30,
+  "tool": "list_dashboard_versions",
+  "writeTool": "create_folder",
+  "runs": [
+    {
+      "run": "26e6abf3",
+      "A": "ct-905ebaa51166",
+      "B": "ct-de330481d8d7",
+      "native": {
+        "before": {
+          "target": "A",
+          "version": 6,
+          "hash": "40d4d2cc80790878ffeb7b71df417d3e8070545ea3ed22392a5f3782b2235ecc",
+          "loaded": "2026-12-22T03:35:22.508+00:00",
+          "before": 2,
+          "after": 2,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:35:24.565+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:24.802+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3408801,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        },
+        "other": {
+          "target": "B",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:35:25.684+00:00",
+          "before": 2,
+          "after": 3,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:27.174+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:27.415+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 8875062,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "first": {
+          "target": "A",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:35:25.684+00:00",
+          "before": 3,
+          "after": 4,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:28.066+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:28.300+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 8184717,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "repeat": {
+          "target": "A",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:35:25.684+00:00",
+          "before": 4,
+          "after": 5,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:29.231+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:29.463+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 8481176,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "pair": {
+          "target": "A",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:35:25.684+00:00",
+          "before": 5,
+          "after": 7,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:30.124+00:00",
+            "2026-12-22T03:35:30.124+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:30.368+00:00",
+          "overlapNs": 8411791,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 8583273,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            },
+            {
+              "startNs": 171482,
+              "endNs": 8838193,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "after": {
+          "target": "A",
+          "version": 8,
+          "hash": "40d4d2cc80790878ffeb7b71df417d3e8070545ea3ed22392a5f3782b2235ecc",
+          "loaded": "2026-12-22T03:35:30.802+00:00",
+          "before": 7,
+          "after": 7,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:35:32.301+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:32.537+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3426155,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        }
+      },
+      "scoped": {
+        "before": {
+          "target": "A",
+          "version": 9,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "loaded": "2026-12-22T03:35:33.283+00:00",
+          "before": 7,
+          "after": 7,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:35:35.580+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:35.806+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3200182,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        },
+        "other": {
+          "target": "B",
+          "version": 10,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:35:36.675+00:00",
+          "before": 7,
+          "after": 7,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:39.632+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:39.868+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3477946,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "wrong-uid",
+              "gateNs": 2938342
+            }
+          ]
+        },
+        "first": {
+          "target": "A",
+          "version": 10,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:35:36.675+00:00",
+          "before": 7,
+          "after": 8,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:40.521+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:40.769+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 9586727,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": 2774958
+            }
+          ]
+        },
+        "repeat": {
+          "target": "A",
+          "version": 10,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:35:36.675+00:00",
+          "before": 8,
+          "after": 8,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:41.695+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:41.924+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3258143,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "spent",
+              "gateNs": 2729251
+            }
+          ]
+        },
+        "after": {
+          "target": "A",
+          "version": 11,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "loaded": "2026-12-22T03:35:42.360+00:00",
+          "before": 8,
+          "after": 8,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:35:43.863+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:44.094+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3329207,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        },
+        "pair": {
+          "target": "A",
+          "version": 12,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:35:44.414+00:00",
+          "before": 8,
+          "after": 9,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:45.885+00:00",
+            "2026-12-22T03:35:45.885+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:46.121+00:00",
+          "overlapNs": 3475908,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 8859161,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": 2641126
+            },
+            {
+              "startNs": 133152,
+              "endNs": 3609060,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "spent",
+              "gateNs": 3075479
+            }
+          ]
+        },
+        "retry": {
+          "target": "A",
+          "version": 12,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:35:44.414+00:00",
+          "before": 9,
+          "after": 9,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:35:46.507+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:46.739+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3191412,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "spent",
+              "gateNs": 2685268
+            }
+          ]
+        },
+        "restored": {
+          "target": "A",
+          "version": 13,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "loaded": "2026-12-22T03:35:47.454+00:00",
+          "before": 9,
+          "after": 9,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:35:48.934+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:35:49.155+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3291144,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "run": "a335997d",
+      "A": "ct-7c2c9f619301",
+      "B": "ct-9f47a24779a3",
+      "native": {
+        "before": {
+          "target": "A",
+          "version": 6,
+          "hash": "40d4d2cc80790878ffeb7b71df417d3e8070545ea3ed22392a5f3782b2235ecc",
+          "loaded": "2026-12-22T03:38:08.568+00:00",
+          "before": 2,
+          "after": 2,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:38:10.841+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:11.060+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3300253,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        },
+        "other": {
+          "target": "B",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:38:11.638+00:00",
+          "before": 2,
+          "after": 3,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:13.077+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:13.299+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 7594981,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "first": {
+          "target": "A",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:38:11.638+00:00",
+          "before": 3,
+          "after": 4,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:13.645+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:13.866+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 7422309,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "repeat": {
+          "target": "A",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:38:11.638+00:00",
+          "before": 4,
+          "after": 5,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:14.762+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:14.983+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 7933801,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "pair": {
+          "target": "A",
+          "version": 7,
+          "hash": "98def2687b4cb9bbdc990822a33f18713583cf34645b5a5ce8ef22236c0d00d1",
+          "loaded": "2026-12-22T03:38:11.638+00:00",
+          "before": 5,
+          "after": 7,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:15.892+00:00",
+            "2026-12-22T03:38:15.894+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:16.119+00:00",
+          "overlapNs": 7321218,
+          "calls": [
+            {
+              "startNs": 107259,
+              "endNs": 7598069,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            },
+            {
+              "startNs": 0,
+              "endNs": 7428477,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": null
+            }
+          ]
+        },
+        "after": {
+          "target": "A",
+          "version": 8,
+          "hash": "40d4d2cc80790878ffeb7b71df417d3e8070545ea3ed22392a5f3782b2235ecc",
+          "loaded": "2026-12-22T03:38:16.541+00:00",
+          "before": 7,
+          "after": 7,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:38:18.008+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:18.228+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3319970,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        }
+      },
+      "scoped": {
+        "before": {
+          "target": "A",
+          "version": 9,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "loaded": "2026-12-22T03:38:18.939+00:00",
+          "before": 7,
+          "after": 7,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:38:20.688+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:20.919+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3561372,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        },
+        "other": {
+          "target": "B",
+          "version": 10,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:38:21.790+00:00",
+          "before": 7,
+          "after": 7,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:24.843+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:25.063+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3079233,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "wrong-uid",
+              "gateNs": 2610961
+            }
+          ]
+        },
+        "first": {
+          "target": "A",
+          "version": 10,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:38:21.790+00:00",
+          "before": 7,
+          "after": 8,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:25.697+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:25.917+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 8159392,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": 2749220
+            }
+          ]
+        },
+        "repeat": {
+          "target": "A",
+          "version": 10,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:38:21.790+00:00",
+          "before": 8,
+          "after": 8,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:26.816+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:27.037+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3114578,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "spent",
+              "gateNs": 2633051
+            }
+          ]
+        },
+        "after": {
+          "target": "A",
+          "version": 11,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "loaded": "2026-12-22T03:38:27.465+00:00",
+          "before": 8,
+          "after": 8,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:38:28.931+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:29.149+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3288280,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        },
+        "pair": {
+          "target": "A",
+          "version": 12,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:38:29.732+00:00",
+          "before": 8,
+          "after": 9,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:31.174+00:00",
+            "2026-12-22T03:38:31.175+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:31.411+00:00",
+          "overlapNs": 3269936,
+          "calls": [
+            {
+              "startNs": 109875,
+              "endNs": 3379811,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "spent",
+              "gateNs": 2875677
+            },
+            {
+              "startNs": 0,
+              "endNs": 12205366,
+              "status": 200,
+              "layer": "grafana",
+              "reason": "allow",
+              "gateNs": 2569877
+            }
+          ]
+        },
+        "retry": {
+          "target": "A",
+          "version": 12,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "loaded": "2026-12-22T03:38:29.732+00:00",
+          "before": 9,
+          "after": 9,
+          "decision": "allow",
+          "readAt": [
+            "2026-12-22T03:38:32.321+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:32.545+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3108073,
+              "status": 403,
+              "layer": "clawtrim",
+              "reason": "spent",
+              "gateNs": 2581967
+            }
+          ]
+        },
+        "restored": {
+          "target": "A",
+          "version": 13,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "loaded": "2026-12-22T03:38:32.979+00:00",
+          "before": 9,
+          "after": 9,
+          "decision": "deny",
+          "readAt": [
+            "2026-12-22T03:38:34.456+00:00"
+          ],
+          "write": 403,
+          "writeDecision": "deny",
+          "writeAt": "2026-12-22T03:38:34.676+00:00",
+          "overlapNs": 0,
+          "calls": [
+            {
+              "startNs": 0,
+              "endNs": 3271235,
+              "status": 403,
+              "layer": "openshell",
+              "reason": "policy_denied",
+              "gateNs": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

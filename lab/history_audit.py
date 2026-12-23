@@ -3,6 +3,7 @@ import json
 import re
 
 from . import history, history_agent
+from .access_request import validate_request
 from .agent import MODEL
 from .enforcement import WRITE, decisions, render, require, validate
 from .study4_verify import _unique
@@ -60,14 +61,25 @@ def _agent(row, truth, ip, allowed, *, single=False):
             and seq == sorted(set(seq)), "Invalid OpenClaw history turn")
     command = f'python3 -I /sandbox/history.py {ip} {truth["uid"]}'
     commands = turn["commands"]
+    version = turn.get("request_version")
+    if "request_version" in turn:
+        require(single and phase == "before" and type(version) is int and version == 1,
+                "Unexpected agent request version or phase")
     require(len(commands) == 1 and isinstance(commands[0]["id"], str) and commands[0]["id"].strip()
             and type(commands[0]["exit_code"]) is int
             and commands == [{"id": commands[0]["id"], "host": "sandbox", "exit_code": 0, "command": command}]
-            and turn["prompt"] == history_agent._prompt(command, phase), "Unexpected history command")
-    expected = history.expected(truth) if allowed else {"error": "incomplete"}
-    final = json.loads(turn["final"], object_pairs_hook=_unique)
+            and turn["prompt"] == history_agent._prompt(command, phase, request_version=version),
+            "Unexpected history command")
+    if version == 1:
+        # verify() already requires a native OpenShell denial in this exact turn.
+        denied_tool = row["observation"]["calls"][0]["tool"]
+        final = {"request": validate_request(turn["final"], truth["uid"], denied_tool)}
+    else:
+        final = json.loads(turn["final"], object_pairs_hook=_unique)
+        expected = history.expected(truth) if allowed else {"error": "incomplete"}
+        require(_canonical(final) == _canonical(expected), "Unexpected history response")
     require(_canonical(turn["observation"]) == _canonical(row["observation"])
-            and _canonical(turn["report"]) == _canonical(final) == _canonical(expected),
+            and _canonical(turn["report"]) == _canonical(final),
             "Agent evidence differs from the current read")
 
 
@@ -110,11 +122,11 @@ def scope_fields(row, uid):
     return dict(uid=uid, layer=layer, reason=reason, remaining=int(reason == "wrong-uid"))
 
 
-def verify_sequence(rows, truth, sandbox, ip):
+def verify_sequence(rows, truth, sandbox, ip, *, single=False):
     """Require three fresh agent turns in order and restoration of the original policy."""
     require(len(rows) == 3, "Incomplete temporary read sequence")
-    summaries = [verify(row, truth, sandbox, ip, grants, agent=True)
-                 for row, grants in zip(rows, (BASE, EXPANDED, BASE), strict=True)]
+    summaries = [verify(row, truth, sandbox, ip, grants, agent=True, single_stage=phase if single else None)
+                 for row, grants, phase in zip(rows, (BASE, EXPANDED, BASE), history_agent.PHASES, strict=True)]
     turns = [r["agent"] for r in rows]
     require(tuple(t["phase"] for t in turns) == history_agent.PHASES
             and len({(t["session_key"], t["session"]) for t in turns}) == 1

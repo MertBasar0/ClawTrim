@@ -20,8 +20,8 @@ def late(request):
     return request.challenge
 
 
-def wait_receipt(path):
-    deadline = time.monotonic() + 30
+def wait_receipt(path, timeout=30):
+    deadline = time.monotonic() + timeout
     while not path.is_file():
         require(time.monotonic() < deadline, "Missing revocation after owner loss")
         time.sleep(.05)

@@ -35,6 +35,14 @@
       </div>
       <div class="actions">
         <button id="replay" disabled></button>
+        <label class="scenario">
+          <span data-tr="scenario"></span>
+          <select id="scenario" disabled>
+            <option value="normal" data-tr="normal"></option>
+            <option value="exit" data-tr="exit"></option>
+            <option value="expiry" data-tr="expiry"></option>
+          </select>
+        </label>
         <button id="run" class="primary" disabled></button>
       </div>
     </section>
@@ -43,6 +51,10 @@
         <section class="side left">
           <div class="product"><img src="/openclaw.svg" width="30" alt="">OpenClaw<span class="role" data-tr="agent"></span></div>
           <h2 data-tr="permission"></h2>
+          <div id="requestNote" hidden>
+            <p id="requestReason" lang="en"></p>
+            <small id="reasonNotice" data-tr="reasonNotice"></small>
+          </div>
           <div class="code"><i data-icon="key"></i>list_dashboard_versions</div>
           <div class="target"><span data-tr="target"></span><code id="uid"></code></div>
           <p class="scope" data-tr="scope"></p>
@@ -75,7 +87,7 @@
 
         <section class="side right">
           <div class="product"><img src="/grafana.svg" width="29" alt="">Grafana<span class="role" data-tr="task"></span></div>
-          <h2 data-tr="revisions"></h2>
+          <h2 id="resultTitle" data-tr="revisions"></h2>
           <div id="versions"></div>
           <div id="result" class="fact" role="status"></div>
         </section>

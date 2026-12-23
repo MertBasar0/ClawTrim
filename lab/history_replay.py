@@ -7,6 +7,7 @@ import re
 import stat
 
 from . import history_verify
+from .access_request import validate_reason
 from .enforcement import require
 from .history import TOOL
 from .history_audit import _time, scope_fields
@@ -38,8 +39,10 @@ def _inventory(path):
 
 def _verified(path, *, approved_only):
     files = _inventory(path)
-    if approved_only and _read(path, "summary").get("decision") != "approved":
-        return []
+    if approved_only:
+        summary = _read(path, "summary")
+        if summary.get("decision") != "approved" or "unused" in summary:
+            return []
     single = bool(SINGLE_RUN.fullmatch(path.name))
     if single:
         from .single_verify import verify
@@ -96,12 +99,17 @@ def _events(path, report, *, single=False):
     emit("setup", started.timestamp(), run=path.name, mode=report["mode"], uid=report["uid"],
          session=approval["session"], sandbox=approval["sandbox"],
          hash=approval["policy_hash"], version=approval["version"],
-         **({"other": report["other"]} if single else {}))
+         **({"other": report["other"]} if single else {}),
+         **({"scenario": report["scenario"]} if "scenario" in report else {}))
     diagnosis("before", report["diagnosis"][0])
     measurement("before")
     requested = _epoch(approval["requested"])
-    emit("request", requested, until=requested + 180, ttl=approval["ttl"],
-         **({"uid": report["uid"], "uses": 1} if single else {}))
+    scope = {"uid": report["uid"], "uses": 1} if single else {}
+    if "reason" in approval or "request_call" in approval:
+        require(single and report.get("scenario", "normal") == "normal" and "request_call" in approval,
+                "Unexpected agent request")
+        scope["reason"] = validate_reason(approval.get("reason"))
+    emit("request", requested, until=requested + 180, ttl=approval["ttl"], **scope)
     emit("decision", _epoch(approval["decided"]), decision=report["decision"])
     if report["decision"] == "approved":
         receipt = report["revocation"]
@@ -113,17 +121,26 @@ def _events(path, report, *, single=False):
             armed = start + gate["started"] - receipt["monotonic"]["started"]
             emit("armed", max(armed, events[-1]["ts"]), until=start + receipt["ttl"])
             measurement("other")
-            used = start + (gate["events"][1]["at"] - receipt["monotonic"]["started"])
-            emit("consumed", used, uid=report["uid"], remaining=0)
-        measurement("during")
-        if single:
-            measurement("repeat")
+            if "unused" in report:
+                ready = _read(path, "idle-agent")["ready"]
+                emit("waiting", start + (ready - receipt["monotonic"]["started"]))
+            else:
+                used = start + (gate["events"][1]["at"] - receipt["monotonic"]["started"])
+                emit("consumed", used, uid=report["uid"], remaining=0)
+        if "unused" not in report:
+            measurement("during")
+            if single:
+                measurement("repeat")
         revoke = (_epoch(receipt["revoking"]) if "revoking" in receipt
                   else start + receipt["revoke_at_ms"] / 1000)
         emit("revoking", revoke, reason=receipt["reason"])
+        detail = {k: report["unused"][k] for k in ("uid", "spent", "revokeAtMs", "closedMs")} if "unused" in report else {}
         emit("revoked", _epoch(receipt["revoked"]), reason=receipt["reason"],
              rollbackMs=receipt["rollback_ms"], version=receipt["restored_version"],
-             hash=receipt["restored_hash"])
+             hash=receipt["restored_hash"], **detail)
+        if "unused" in report:
+            checked = _read(path, "approval/host")["checked"]
+            emit("unused", start + (checked - receipt["monotonic"]["started"]), **report["unused"])
     measurement("after")
     diagnosis("after", report["diagnosis"][1])
     # The zero-grant cleanup receipt contains no wall time. Keep the last measured timestamp.

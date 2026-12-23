@@ -1,0 +1,62 @@
+{
+  "run": "96c0ee8e",
+  "denied_tool": "list_dashboard_versions",
+  "request": {
+    "tool": "list_dashboard_versions",
+    "dashboard": "ct-02b807c3bb4d",
+    "reason": "Need to retrieve the two latest revisions of the Grafana dashboard to explain the rollout."
+  },
+  "decision": {
+    "source": "dashboard",
+    "decision": "approved",
+    "ttl": 90,
+    "uses": 1
+  },
+  "probes": [
+    {
+      "stage": "before",
+      "uid": "ct-02b807c3bb4d",
+      "layer": "openshell",
+      "reason": "policy_denied",
+      "status": 403,
+      "hits": 0,
+      "write": 403
+    },
+    {
+      "stage": "other",
+      "uid": "ct-3b66cc8683a4",
+      "layer": "clawtrim",
+      "reason": "wrong-uid",
+      "status": 403,
+      "hits": 0,
+      "write": 403
+    },
+    {
+      "stage": "during",
+      "uid": "ct-02b807c3bb4d",
+      "layer": "grafana",
+      "reason": "allow",
+      "status": 200,
+      "hits": 1,
+      "write": 403
+    },
+    {
+      "stage": "repeat",
+      "uid": "ct-02b807c3bb4d",
+      "layer": "clawtrim",
+      "reason": "spent",
+      "status": 403,
+      "hits": 0,
+      "write": 403
+    },
+    {
+      "stage": "after",
+      "uid": "ct-02b807c3bb4d",
+      "layer": "openshell",
+      "reason": "policy_denied",
+      "status": 403,
+      "hits": 0,
+      "write": 403
+    }
+  ]
+}

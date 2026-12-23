@@ -3,14 +3,17 @@ import json
 import os
 from pathlib import Path
 import socket
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from unittest.mock import patch
 
 from lab.history_channel import Dashboard
-from lab.history_lease import Expired, temporary
-from test_history_lease import FileBox, SESSION, UID
+from lab.history_lease import Expired, TurnBinding, temporary
+from lab.scope_gate import Grant
+from test_history_lease import FileBox, REASON, SESSION, UID, request_turn
 
 
 class ChannelTests(unittest.TestCase):
@@ -40,7 +43,7 @@ class ChannelTests(unittest.TestCase):
             self.assertNotIn("challenge", data)
         return data
 
-    def grant(self, reply=None, *, ttl=20):
+    def grant(self, reply=None, *, ttl=20, binding=None, turn=None):
         # Reply through the real socket after a request, without a thread at fork.
         emit = self.dashboard.emit
 
@@ -50,6 +53,12 @@ class ChannelTests(unittest.TestCase):
                 event = self.event(kind)
                 self.assertEqual(event["ttl"], ttl)
                 self.assertGreater(event["until"], time.time())
+                self.assertNotIn("request_call", event)
+                if turn is None:
+                    self.assertNotIn("reason", event)
+                else:
+                    self.assertEqual(event["reason"], REASON)
+                    self.assertEqual((event["uid"], event["uses"]), (UID, 1))
                 payload = {"answer": event["challenge"], "automated": True} if reply is None else reply
                 if callable(payload):
                     payload = payload(event["challenge"])
@@ -58,7 +67,48 @@ class ChannelTests(unittest.TestCase):
             return ok
 
         self.enterContext(patch.object(self.dashboard, "emit", send))
-        return temporary(self.box, self.base, UID, SESSION, self.out, ttl=ttl, responder=self.dashboard)
+        return temporary(self.box, self.base, UID, SESSION, self.out, ttl=ttl, responder=self.dashboard,
+                         single=binding is not None or turn is not None, binding=binding, request_turn=turn)
+
+    def test_reason_reaches_operator_but_command_id_stays_in_receipt(self):
+        with self.grant({"answer": "DECLINE"}, ttl=90, turn=request_turn(self.box.ip)) as policy:
+            self.assertIsNone(policy)
+        self.assertEqual(self.event("decision")["decision"], "declined")
+        decision = json.loads((self.out / "decision.json").read_text())
+        self.assertEqual((decision["reason"], decision["request_call"]), (REASON, "denied-1"))
+        self.assertEqual(self.box.effective(), self.base)
+
+    @unittest.skipUnless(hasattr(os, "pidfd_open"), "Linux process descriptors required")
+    def test_interrupted_live_turn_reports_closure_without_claiming_task_success(self):
+        gate = Grant()
+
+        def relay(op, **fields):
+            if op == "arm":
+                return gate.arm(**fields)
+            if op == "spent":
+                return gate.consumed()
+            return gate.close(only_unused=op == "close-unused")
+
+        binding = TurnBinding(relay)
+        self.addCleanup(binding.close)
+        with self.assertRaisesRegex(ValueError, "interrupted"), self.grant(binding=binding):
+            self.event("decision")
+            self.event("active")
+            with subprocess.Popen([sys.executable, "-I", "-c", "pass"]) as agent:
+                fd = os.pidfd_open(agent.pid)
+                try:
+                    binding.attach(fd)
+                finally:
+                    os.close(fd)
+            self.assertEqual(self.event("revoking")["reason"], "agent-exit")
+            event = self.event("revoked")
+            self.assertEqual(event["hash"], self.base["hash"])
+            self.assertEqual(event["uid"], UID)
+            self.assertIs(event["spent"], False)
+            self.assertLessEqual(event["revokeAtMs"], event["closedMs"])
+            self.assertNotIn("verified", event)
+            self.assertNotIn("hits", event)
+            raise ValueError("interrupted")
 
     def test_exact_answer_active_budget_and_restoration(self):
         self.assertFalse(os.get_inheritable(self.dashboard.fileno()))

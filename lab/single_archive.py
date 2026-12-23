@@ -45,6 +45,8 @@ def verify_archive(root, report):
     first, last = report["diagnosis"]
     sessions = [first["session"], report["session"], last["session"]]
     phases = history_agent.SINGLE_PHASES if report["decision"] == "approved" else ("before", "after")
+    if "unused" in report:
+        phases = ("before", "other", "idle", "after")
     key = _read(root, "approval/decision")["session"]
     checked = 0
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:

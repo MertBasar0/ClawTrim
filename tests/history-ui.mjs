@@ -175,7 +175,10 @@ try {
   await unavailable();
   await send("running", request, { pending: key, now: start + 202 });
   await unavailable();
+  await send("running", request.with(3, { ...request[3], reason: "Unexpected agent text on the timed request." }), { pending: key });
+  await unavailable();
   await send("running", request, { pending: key });
+  assert.equal(await page.innerText('[data-tr="permission"]'), "İzin talebi · ClawTrim hazırladı");
   assert.equal(await $("connection").getAttribute("data-online"), "true");
   assert.ok(await $("approve").isEnabled());
   const panel = await $("panel").innerText();
@@ -187,6 +190,7 @@ try {
   await $("lang").click();
   assert.equal(await page.getAttribute("html", "lang"), "en");
   assert.notEqual(await $("approve").innerText(), tr);
+  assert.equal(await page.innerText('[data-tr="permission"]'), "Access request · prepared by ClawTrim");
   await sizeChecks();
   await page.evaluate(() => window.stream.emit("error"));
   assert.equal(await $("connection").getAttribute("data-online"), "false");

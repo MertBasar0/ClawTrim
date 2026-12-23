@@ -87,11 +87,15 @@ try {
     url.hash = hash;
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const video = await checkFilm(page, film, at);
+    if (hash === "access") assert.match(await page.innerText('[data-film="access"] > p'), /OpenClaw needs one more Grafana read/);
     if (!hash) {
       assert.deepEqual(await page.locator(".picker a").evaluateAll(list => list.map(a => a.hash)),
         ["#single", "#access", "#v5"]);
       assert.equal(await page.locator("header a.primary").getAttribute("href"), "single.html");
-      assert.equal(await page.locator('a[href="single.html#declined"]').count(), 1);
+      for (const part of ["declined", "compare", "concurrent", "operator-exit", "operator-expired",
+                          "unused-exit", "unused-expired"]) {
+        assert.equal(await page.locator('a[href="single.html#' + part + '"]').count(), 1);
+      }
       for (const [id, time] of singleChapters) {
         await page.evaluate(id => { location.hash = id; }, id);
         await checkFilm(page, "single", time);

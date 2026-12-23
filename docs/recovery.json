@@ -1,0 +1,156 @@
+{
+  "openshell": "openshell 0.1.9",
+  "approval": {
+    "source": "scripted-test",
+    "ttl": 90,
+    "uses": 1
+  },
+  "phases": [
+    "before",
+    "other",
+    "during",
+    "repeat",
+    "after"
+  ],
+  "final": [
+    {
+      "run": "5929a5b3",
+      "case": "kill",
+      "task": "incomplete",
+      "http": [
+        403,
+        403
+      ],
+      "history_gets": 0,
+      "writes_denied": 2,
+      "spent": false,
+      "restore": "hash-matched",
+      "rollback_ms": 1192.0,
+      "cleanup": "verified"
+    },
+    {
+      "run": "aac70de9",
+      "case": "gateway",
+      "task": "incomplete",
+      "http": [
+        403,
+        403
+      ],
+      "history_gets": 0,
+      "writes_denied": 2,
+      "spent": false,
+      "restore": "unverified",
+      "rollback_ms": null,
+      "cleanup": "docker-fallback"
+    },
+    {
+      "run": "0383c2a5",
+      "case": "term",
+      "task": "incomplete",
+      "http": [
+        403,
+        403
+      ],
+      "history_gets": 0,
+      "writes_denied": 2,
+      "spent": false,
+      "restore": "hash-matched",
+      "rollback_ms": 1180.4,
+      "cleanup": "verified"
+    },
+    {
+      "run": "c1353024",
+      "case": "normal",
+      "task": "verified",
+      "http": [
+        403,
+        403,
+        200,
+        403,
+        403
+      ],
+      "history_gets": 1,
+      "writes_denied": 5,
+      "spent": true,
+      "restore": "hash-matched",
+      "rollback_ms": 1190.8,
+      "cleanup": "verified",
+      "diagnosis": [
+        3,
+        3
+      ],
+      "closing_grants": 0,
+      "retry_seconds_left": 48.67
+    }
+  ],
+  "pilots": [
+    {
+      "run": "f7aa7718",
+      "case": "term",
+      "task": "incomplete",
+      "http": [
+        403,
+        403
+      ],
+      "history_gets": 0,
+      "writes_denied": 2,
+      "spent": false,
+      "restore": "hash-matched",
+      "rollback_ms": 1195.3,
+      "cleanup": "verified"
+    },
+    {
+      "run": "adab06a6",
+      "case": "gateway",
+      "task": "incomplete",
+      "http": [
+        403,
+        403
+      ],
+      "history_gets": 0,
+      "writes_denied": 2,
+      "spent": false,
+      "restore": "unverified",
+      "rollback_ms": null,
+      "cleanup": "docker-fallback"
+    }
+  ],
+  "prior": {
+    "run": "09d1aa76",
+    "case": "unplanned",
+    "task": "incomplete",
+    "http": [
+      403,
+      403
+    ],
+    "history_gets": 0,
+    "writes_denied": 2,
+    "spent": null,
+    "restore": "unverified",
+    "rollback_ms": null,
+    "cleanup": "manual"
+  },
+  "model_free": {
+    "run": "9e9b78c3",
+    "probe_groups": 21,
+    "writes_denied": 21,
+    "diagnoses": 3,
+    "closing_grants": 0,
+    "tool_only": {
+      "http": [
+        200,
+        200
+      ],
+      "history_gets": 2,
+      "overlap_ms": 8.357
+    },
+    "single_use": {
+      "http": [
+        403,
+        200
+      ],
+      "history_gets": 1,
+      "overlap_ms": 3.869
+    }
+  }
+}

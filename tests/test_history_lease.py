@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from lab import history_lease as lease
 from lab.export_replay import ROOT, SEARCH
@@ -14,6 +14,18 @@ from lab.export_replay import ROOT, SEARCH
 
 UID = "ct-123456789abc"
 SESSION = "agent:clawtrim:history-" + "a" * 32
+REASON = "I need both revisions to explain the rollout."
+
+
+def request_turn(ip):
+    access = ROOT / "evidence" / SEARCH / "minimum-access.json"
+    error = json.loads(access.read_text())["reads"][1]["error"]
+    return dict(phase="before", request_version=1, session_key=SESSION, passed=True,
+                commands=[dict(id="denied-1", command=f"python3 -I /sandbox/history.py {ip} {UID}",
+                               host="sandbox", exit_code=0)],
+                observation=dict(http_status=403, blocked=error,
+                                 calls=[dict(tool=lease.TOOL, decision="deny", detail=error["detail"])]),
+                final=json.dumps({"request": {"tool": lease.TOOL, "dashboard": UID, "reason": REASON}}))
 
 
 class FileBox:
@@ -80,6 +92,55 @@ class LeaseTests(unittest.TestCase):
         self.assertEqual(decision["session"], SESSION)
         self.assertNotIn("challenge", decision)
         self.assertNotIn("APPROVE", json.dumps(decision))
+        self.assertFalse({"reason", "request_call"}.intersection(decision))
+
+    def test_scoped_request_links_reason_to_one_command_without_changing_grant(self):
+        def approve(req):
+            self.assertIn("written by OpenClaw", req.prompt())
+            self.assertIn("Agent's reason. Not verified.", req.prompt())
+            self.assertIn(REASON, req.prompt())
+            self.assertIn("at most ONE history call for " + UID, req.prompt())
+            return req.challenge
+
+        with lease.temporary(self.box, self.base, UID, SESSION, self.out, single=True,
+                             responder=approve, request_turn=request_turn(self.box.ip)) as active:
+            self.assertEqual(active["policy"], self.box.policies[lease.EXPANDED]["policy"])
+        decision = self.read("decision")
+        self.assertEqual(decision["reason"], REASON)
+        self.assertEqual(decision["request_call"], "denied-1")
+        self.assertEqual((decision["added"], decision["uid"], decision["ttl"], decision["uses"]),
+                         ([lease.TOOL], UID, 90, 1))
+        self.assertNotIn("challenge", decision)
+        self.restored("completed")
+
+    def test_invalid_agent_requests_never_reach_the_operator_or_watchdog(self):
+        turn = request_turn(self.box.ip)
+        payload = json.loads(turn["final"])["request"]
+        malformed = [dict(tool="other"), dict(dashboard="ct-aaaaaaaaaaaa"), dict(uses=1), dict(ttl=90)]
+        malformed.extend(dict(reason=s) for s in ("a" * 19, "a" * 241, REASON + "\n", REASON + "\x1b",
+                                                  " " + REASON, REASON + " ", REASON + "ü"))
+        invalid = [turn | {"final": json.dumps({"request": payload | change})} for change in malformed]
+        invalid.extend([
+            turn | {"final": turn["final"].replace('"tool":', '"tool": "other", "tool":')},
+            turn | {"request_version": True}, turn | {"passed": False}, turn | {"phase": "after"},
+            turn | {"session_key": SESSION + "b"},
+            turn | {"commands": [turn["commands"][0] | {"id": ""}]},
+            turn | {"commands": [turn["commands"][0] | {"command": "other"}]},
+            turn | {"observation": turn["observation"] | {"http_status": 200}},
+        ])
+        responder = Mock(side_effect=AssertionError)
+        for i, bad in enumerate(invalid):
+            directory = self.root / f"invalid-{i}"
+            with (self.subTest(case=i), self.assertRaises((ValueError, RuntimeError)),
+                  lease.temporary(self.box, self.base, UID, SESSION, directory, single=True,
+                                  responder=responder, request_turn=bad)):
+                self.fail("Invalid request reached the task")
+            self.assertFalse((directory / "decision.json").exists())
+            self.assertEqual(self.box.effective(), self.base)
+        with self.assertRaises(RuntimeError):
+            lease.approve(self.box, self.base, UID, SESSION, 90, self.root,
+                          responder=responder, request_turn=turn)
+        responder.assert_not_called()
 
     def test_replayed_missing_and_partial_answers_leave_policy_untouched(self):
         with patch.object(lease.secrets, "token_hex", return_value="a" * 12):
@@ -126,6 +187,7 @@ class LeaseTests(unittest.TestCase):
               patch.object(lease.select, "select", answer_after_prompt)):
             self.assertEqual(lease.terminal(request), request.challenge)
         self.assertIn("ANY visible dashboard", request.prompt())
+        self.assertIn("prepared by ClawTrim", request.prompt())
         self.assertIn(lease.TOOL, request.prompt())
         self.assertIn("create_folder", request.prompt())
 

@@ -129,10 +129,13 @@ def relay(upstream):
     # No HTTP management interface or host port. Commands travel only through
     # the container's stdin. EOF closes the grant and exits the process.
     args = ["docker", "run", "--rm", "--pull", "never", "--network", NET, "--name", NET + "-gate",
+            "--label", "clawtrim.scope=" + os.environ["SINGLE_ID"],
             "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "-i", "-v", f"{HERE.resolve()}/scope_gate.py:/gate.py:ro", "clawtrim-probe:v1",
             "python3", "-IBu", "/gate.py", upstream]
-    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+    # The lease watchdog retains the pipe when the worker group is interrupted.
+    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                          start_new_session=True) as proc:
         def message(op=None, **fields):
             if op:
                 print(json.dumps(dict(op=op, **fields)), file=proc.stdin, flush=True)

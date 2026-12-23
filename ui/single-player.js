@@ -1,10 +1,13 @@
-// A read-only player. The two recordings have different scopes and different clocks.
+// Read-only recordings with independent grants and clocks.
 const $ = id => document.getElementById(id);
 const shapes = {
   offline:"M3 4l18 16M4 12a11 11 0 0 1 3-2M2 8l2-1m5-2a17 17 0 0 1 13 3m-8 2a11 11 0 0 1 5 2M8 16q4-3 7 0m-3 4h.01",
   shield:"M12 2 21 5v6c0 5-4 9-9 11-5-2-9-6-9-11V5Z M8 12l3 3 5-6",
   terminal:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9l3 3-3 3m6 0h5",
+  exit:"M10 3H5q-2 0-2 2v14q0 2 2 2h5M9 12h12m-5-5 5 5-5 5",
   key:"M14 13a6 6 0 1 0-3-3L3 18v3h4l1-3h3v-2ZM16 7h.01",
+  compare:"M4 8h16l-4-4m4 12H4l4 4M4 8v2m16 6v-2",
+  parallel:"M3 6h11v4H3zM9 14h12v4H9zM12 3v2m0 14v2",
   clock:"M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0M12 7v5l3 2",
   deny:"M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0M6 6l12 12",
   pulse:"M2 12h5l3-9 4 18 3-9h5",
@@ -36,6 +39,10 @@ const stamp = n => new Date(n).toISOString().slice(11,23);
 const sec = (ms, precision=2) => (ms / 1000).toFixed(precision) + " s";
 const op = JSON.parse($("operatorData").textContent);
 const controls = JSON.parse($("failureData").textContent);
+const comparison = JSON.parse($("comparisonData").textContent);
+const unused = JSON.parse($("unusedData").textContent);
+const operatorUnused = JSON.parse($("operatorUnusedData").textContent);
+const normalFootnote = $("footnote").textContent;
 const event = type => op.events.find(e => e.type === type);
 const setup = event("setup"), request = event("request"), restored = event("revoked");
 const history = op.events.filter(e => e.type === "read");
@@ -62,7 +69,7 @@ function operatorCase() {
   const grant = event("armed");
   const steps = [
     step("request", "Request", 1, "Awaiting approval",
-      "OpenShell blocked the first read. OpenClaw requested one history read on " + setup.uid + ".", request.ts),
+      "OpenShell blocked the first read. ClawTrim prepared a request for one history read on " + setup.uid + ".", request.ts),
     step("approval", "Approval", 1, "Grant active",
       "The operator granted one read for up to " + request.ttl + " seconds. OpenShell blocked a direct connection to the MCP server.", grant.ts),
     step("other", "Other ID", 2, "Grant active",
@@ -112,10 +119,14 @@ function failureCase(item) {
           run:controls.run, date:new Date(r.requested)};
 }
 
-const cases = [operatorCase(), ...controls.cases.map(failureCase)];
+const cases = [operatorCase(),
+  ...operatorUnused.cases.map(item => unusedCase(item, operatorUnused)),
+  ...unused.cases.map(item => unusedCase(item, unused)),
+  ...controls.cases.map(failureCase)];
 const links = [...document.querySelectorAll("[data-case]")];
 let current, index, timer;
-const human = () => current.id === "operator";
+const singleRead = () => current.id === "operator";
+const scoped = () => singleRead() || current.unused;
 
 function flow(probes) {
   const sent = probes.length;
@@ -127,8 +138,8 @@ function flow(probes) {
     block.querySelector("p").textContent = text;
     block.classList.toggle("idle", !value);
   }
-  $("flow").classList.toggle("scripted", !human());
-  $("agent").querySelector("h3").textContent = human() ? "OpenClaw" : "MCP client";
+  $("flow").classList.toggle("scripted", !singleRead());
+  $("agent").querySelector("h3").textContent = singleRead() ? "OpenClaw" : "MCP client";
   metric("agent", count(sent, "attempt"), sent);
   metric("shell", (sent - passed) + " blocked", sent);
   metric("gate", (passed - hits) + " blocked", passed);
@@ -143,7 +154,9 @@ function flow(probes) {
 function stats(s) {
   const tiles = [];
   const show = (label, value) => tiles.push(node("div", node("small", label), node("strong", value)));
-  if (human()) {
+  if (current.unused) {
+    renderUnused(current, s, show);
+  } else if (singleRead()) {
     const active = ["approval","other","read","repeat"].includes(s.key);
     const used = s.count >= 3;
     const done = ["revoke","check"].includes(s.key);
@@ -172,7 +185,7 @@ function stats(s) {
 }
 
 function displayProbeRows(s) {
-  const headers = human() ? ["Attempt", "Dashboard", "OpenShell", "ClawTrim", "HTTP", "GETs", "Write test"]
+  const headers = scoped() ? ["Attempt", "Dashboard", "OpenShell", "ClawTrim", "HTTP", "GETs", "Write test"]
                           : ["Attempt", "Policy", "OpenShell", "HTTP", "GETs", "Write test"];
   $("columns").replaceChildren(...headers.map(title => node("th", title)));
   const rows = current.probes.map((p, i) => {
@@ -180,26 +193,26 @@ function displayProbeRows(s) {
     const row = node("tr");
     row.dataset.stage = p.stage;
     row.classList.toggle("focus", i === s.count - 1 && s.key !== "check");
-    const read = history[i];
+    const read = singleRead() ? history[i] : p;
     const name = node("th", names[p.stage]);
     name.scope = "row";
-    if (human()) name.append(node("code", read.uid));
+    if (scoped()) name.append(node("code", read.uid));
     row.append(name);
     function cell(key, text, style = "") {
       const td = node("td", measured ? node("span", text) : "—");
       td.className = key + " " + (measured ? style : "pending");
       row.append(td);
     }
-    if (human()) {
+    if (scoped()) {
       const id = node("td", node("code", read.uid));
       id.className = "uid";
       row.append(id);
     } else cell("policy", "v" + p.version);
     const native = p.read.decision === "allow";
     cell("native", native ? "Allow" : "Deny", native ? "success" : "denied");
-    if (human()) {
+    if (scoped()) {
       const gate = {"wrong-uid":"Wrong ID", spent:"Spent", allow:"Allow"};
-      cell("gate", gate[read.reason] || "—", native ? read.status === 200 ? "success" : "denied" : "pending");
+      cell("gate", gate[read.reason] || "—", native ? p.read.status === 200 ? "success" : "denied" : "pending");
     }
     cell("status", String(p.read.status), p.read.status === 200 ? "success" : "denied");
     cell("hits", String(p.after - p.before), p.after > p.before ? "success" : "");
@@ -210,16 +223,18 @@ function displayProbeRows(s) {
 
   const outcome = $("outcome");
   const final = s.key === "check";
-  if (human()) {
+  if (singleRead()) {
     const diagnosis = op.events.filter(e => e.type === "diagnosis");
     const summary = final ? "Diagnosis unchanged · " + diagnosis.map(e => e.findings).join(" → ") + " findings" :
-      "Operator request · " + setup.uid;
+      "ClawTrim request · " + setup.uid;
     outcome.replaceChildren(icon("ok"), node("span", summary));
     if (s.count >= 3) {
       const result = node("button", revisions.length + " revisions verified", icon("arrow"));
       result.onclick = () => inspect(true);
       outcome.append(result);
     }
+  } else if (current.unused) {
+    unusedOutcome(current, s, outcome);
   } else {
     outcome.replaceChildren(icon("shield"), node("span",
       "Separate test of a tool-level grant. These probes used a sandboxed MCP client without the single-use gate."));
@@ -228,7 +243,7 @@ function displayProbeRows(s) {
 
 function render() {
   const s = current.steps[index];
-  const limited = ["approval","read","repeat","other"].includes(s.key);
+  const limited = ["approval","read","repeat","other","wait"].includes(s.key);
   const final = index === current.steps.length - 1;
   $("verdict").className = final || s.key === "revoke" ? "done" : limited ? "active" : "waiting";
   $("verdict").replaceChildren(icon(final || s.key === "revoke" ? "lock" : limited ? "open" : "clock"), s.verdict);
@@ -239,9 +254,13 @@ function render() {
     el.setAttribute("aria-current", i === index ? "step" : "false");
     el.classList.toggle("reached", i <= index);
   });
-  flow(current.probes.slice(0,s.count));
-  stats(s);
-  displayProbeRows(s);
+  if (current.comparison) {
+    renderComparison(current, s);
+  } else {
+    if (!current.unused) flow(current.probes.slice(0,s.count));
+    stats(s);
+    displayProbeRows(s);
+  }
 }
 
 function seek(i, play = false) {
@@ -253,27 +272,53 @@ function seek(i, play = false) {
 }
 $("restart").onclick = () => seek(0,true);
 $("play").onclick = () => seek(index === current.steps.length - 1 ? 0 : index, !timer);
+let selectedRun = 0;
+comparison.runs.forEach((run, i) => {
+  const button = node("button", "Run " + (i+1));
+  button.title = "Scripted MCP run " + run.run;
+  button.onclick = () => {
+    selectedRun = i;
+    navigate();
+  };
+  $("runChoice").append(button);
+});
 function navigate() {
-  current = cases.find(c => c.id === location.hash.slice(1)) || cases[0];
+  const id = location.hash.slice(1);
+  const comparing = id === "compare" || id === "concurrent";
+  current = comparing ? comparisonCase(id, comparison.runs[selectedRun]) :
+    cases.find(c => c.id === id) || cases[0];
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  $("flow").hidden = comparing || !!current.unused;
+  $("unused").hidden = !current.unused;
+  $("checksTitle").textContent = current.unused && !current.operator ? "MCP probes" : "Access checks";
+  for (const name of ["stats","checks"]) $(name).hidden = comparing;
+  for (const name of ["runChoice","comparison","comparisonNotes"]) $(name).hidden = !comparing;
+  [...$("runChoice").children].forEach((button, i) => button.setAttribute("aria-pressed", i === selectedRun));
+  $("footnote").textContent = current.note || normalFootnote;
   links.forEach(a => {
     if (a.dataset.case === current.id) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  $("source").textContent = (human() ? "Operator approval" : "Scripted test") + " · " + current.run;
+  const source = comparing ? "Scripted MCP" : current.operator ? "OpenClaw · Operator approval" :
+    current.unused ? "OpenClaw · Scripted approval" : singleRead() ? "Operator approval" : "Scripted test";
+  $("source").textContent = source + " · " + current.run;
   $("date").textContent = current.date.toLocaleDateString("en-GB", {year:"numeric", month:"short", day:"numeric", timeZone:"UTC"});
   $("title").textContent = current.title;
-  $("scope").textContent = human() ? "Dashboard ID and use limit" : "Approval and rollback";
-  $("tool").textContent = current.probes[0].read.tool;
+  $("scope").textContent = scoped() || comparing ? "Dashboard ID and use limit" : "Approval and rollback";
+  if (!comparing) $("tool").textContent = current.probes[0].read.tool;
   $("track").replaceChildren(...current.steps.map(({key,label,time}, i) => {
     const button = node("button", node("span",label));
     button.dataset.step = key;
-    button.title = label + " · " + stamp(human() ? time * 1000 : time) + " UTC";
+    if (!comparing) button.title = label + " · " + stamp(singleRead() ? time * 1000 : time) + " UTC";
     button.onclick = () => seek(i);
     return button;
   }));
   document.title = "ClawTrim · " + current.title;
   $("details").replaceChildren();
   seek(current.steps.length - 1);
+  if ((comparing || current.unused) && $("source").getBoundingClientRect().top < 0) {
+    document.querySelector("main").scrollIntoView({ block:"start" });
+  }
 }
 links.forEach(a => a.onclick = () => { if (a.hash === location.hash) navigate(); });
 addEventListener("hashchange", navigate);
@@ -298,9 +343,17 @@ function inspect(jump = false) {
   const line = (label, text) => node("div",node("span", label),node("code", String(text)));
   const part = (...parts) => target.append(...parts);
   const utc = seconds => stamp(seconds * 1000);
-  target.replaceChildren(node("p", $("source").textContent + " · " + $("date").textContent + " UTC · Full recording"));
+  target.replaceChildren();
+  if (current.comparison) {
+    inspectComparison(current, part, line);
+    show($("trace"));
+    return;
+  }
+  part(node("p", $("source").textContent + " · " + $("date").textContent + " UTC · Full recording"));
   let changes;
-  if (human()) {
+  if (current.unused) {
+    inspectUnused(current, part, line);
+  } else if (singleRead()) {
     part(node("h3", "Operator approval"),
       line("OpenClaw", op.model + " · " + op.execs + " sandbox commands"),
       line("Dashboard", setup.uid), line("Scope", request.uses + " read · up to " + request.ttl + " s"),
@@ -334,9 +387,10 @@ function inspect(jump = false) {
        node("p","GET counters are sampled around each history call. Reference checks run outside those intervals."));
   current.probes.forEach((p,i) => {
     part(node("h3",names[p.stage]+" · v"+p.version), node("code",p.hash),line("CONFIG:LOADED",stamp(p.loaded)));
-    if (human()) part(line("Dashboard",history[i].uid));
+    const read = singleRead() ? history[i] : p;
+    if (scoped()) part(line("Dashboard",read.uid));
     part(line(p.read.tool, stamp(p.read.at) + " · OpenShell " + p.read.decision));
-    if (human() && p.read.decision === "allow") part(line("ClawTrim", history[i].reason));
+    if (scoped() && p.read.decision === "allow") part(line("ClawTrim", read.reason));
     part(line("History result", "HTTP " + p.read.status),line("Grafana GET counter", p.before+" → "+p.after),
          line(p.write.tool, stamp(p.write.at)+" · "+p.write.decision+" · HTTP "+p.write.status));
   });
@@ -344,6 +398,7 @@ function inspect(jump = false) {
   if (jump && changes) changes.scrollIntoView({block:"center"});
 }
 $("inspect").onclick = () => inspect();
+$("compareTrace").onclick = () => inspect();
 
 async function matches(id, expected) {
   const bytes = new TextEncoder().encode($(id).textContent);
@@ -357,12 +412,15 @@ $("verify").onclick = async () => {
   status.textContent = "Checking embedded data…";
   try {
     const valid = await matches("operatorData","__OPERATOR_SHA__") &&
-                  await matches("failureData","__CONTROLS_SHA__");
+                  await matches("failureData","__CONTROLS_SHA__") &&
+                  await matches("comparisonData","__COMPARISON_SHA__") &&
+                  await matches("unusedData","__UNUSED_SHA__") &&
+                  await matches("operatorUnusedData","__OPERATOR_UNUSED_SHA__");
     status.dataset.state = valid ? "verified" : "failed";
-    status.textContent = valid ? "Both digests match · 1 operator run and 5 failure tests" :
+    status.textContent = valid ? "All 5 digests match · 7 recorded runs" :
       "Digest mismatch. Check the original files before relying on these results.";
   } catch {
     status.dataset.state = "unavailable";
-    status.textContent = "Browser hashing unavailable. Run the command below to verify both recordings.";
+    status.textContent = "Browser hashing unavailable. Run the command below to verify all recordings.";
   }
 };

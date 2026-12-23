@@ -29,6 +29,9 @@ class HistorySandbox(Sandbox):
 
 
 class Audit:
+    # Only the normal single-use exercise delegates the first request to the model.
+    agent_request = False
+
     def __init__(self, box, out, dashboard=None):
         self.box, self.out, self.dashboard = box, out, dashboard
         catalog = Catalog()
@@ -60,26 +63,30 @@ class Audit:
                                 uid=self.uid, session=self.session, hash=base["hash"],
                                 version=base["version"], **fields)
 
-    def unchanged(self):
+    def unchanged(self, *, history_snapshot=True):
         self.box.check_client()
         require(self.box.run("sha256sum", "/sandbox/history.py").split()[0] == self.sha,
                 "History client changed")
-        require(history.snapshot(self.box, self.uid) == self.truth
+        require((not history_snapshot or history.snapshot(self.box, self.uid) == self.truth)
                 and fixture.snapshot(self.box.graf, self.task) == self.state,
                 "Grafana fixture changed")
 
     def invoke(self, phase, name, truth):
+        version = 1 if self.agent_request and phase == "before" else None
         return history_agent.invoke(self.session, self.box.ip, truth["uid"], phase,
-                                    self.out / f"{name}-agent.json", truth, single=self.other is not None)
+                                    self.out / f"{name}-agent.json", truth, single=self.other is not None,
+                                    request_version=version)
 
     def measure(self, name, policy, grants, *, phase=None):
         box = self.box
         check(box, policy, grants)
-        self.unchanged()
+        # The single-use flow brackets the entire sequence with REST snapshots
+        # in diagnosis(). Keep the history counter continuous between probes.
+        single = self.other is not None
+        self.unchanged(history_snapshot=not single)
         row = {"sandbox": box.initial, "policy": policy}
         old = set(box.logs())
         row["before"] = access.counters(box.graf)
-        single = self.other is not None
         truth = self.other if single and phase == "other" else self.truth
         if single:
             row["started"] = time.monotonic()
@@ -94,7 +101,7 @@ class Audit:
         row["guard"] = box.probe(self.task["query"], "guard")
         decision = "allow" if history.TOOL in grants else "deny"
         row["supervisor"] = box.evidence(old, policy, [(history.TOOL, decision), (WRITE, "deny")])
-        self.unchanged()
+        self.unchanged(history_snapshot=not single)
         save(self.out / f"{name}.json", row)
         summary = history_audit.verify(row, truth, box.initial, box.ip, grants, agent=bool(phase),
                                        single_stage=phase if single else None)
@@ -122,6 +129,11 @@ class Audit:
     def active_reads(self, active, directory):
         return self.measure("during", active, EXPANDED, phase="during")
 
+    def grant(self, base, directory, options):
+        with temporary(self.box, base, self.uid, self.session, directory,
+                       single=self.other is not None, **options) as active:
+            return self.active_reads(active, directory) if active else None
+
     def run(self, *, test):
         options = {}
         if self.dashboard is not None:
@@ -133,11 +145,11 @@ class Audit:
         prior = self.diagnosis("before")
         base = self.box.effective()
         first = self.measure("before", base, BASE, phase="before")
+        if self.agent_request:
+            require(first["agent"].get("request_version") == 1, "Missing agent request")
+            options["request_turn"] = first["agent"]
         directory = self.out / "approval"
-        with temporary(self.box, base, self.uid, self.session, directory,
-                       single=self.other is not None, **options) as active:
-            if active:
-                middle = self.active_reads(active, directory)
+        middle = self.grant(base, directory, options)
         last = self.measure("after", self.box.effective(), BASE, phase="after")
         decision = load(directory / "decision.json")
         require(first["agent"]["session"] == last["agent"]["session"]
@@ -145,14 +157,16 @@ class Audit:
                 "Wrong OpenClaw session or baseline")
         report = {"mode": decision["source"], "decision": decision["decision"],
                   "session": first["agent"]["session"], "uid": self.uid}
-        if active:
+        if middle:
             trace = history_audit.verify_sequence([first, middle, last], self.truth,
-                                                  self.box.initial, self.box.ip)
+                                                  self.box.initial, self.box.ip, single=self.other is not None)
             receipt = load(directory / "revocation.json")
             require(receipt["reason"] == "completed"
-                    and receipt["version"] == active["version"]
-                    and receipt["policy_hash"] == active["hash"], "Mismatched receipt")
+                    and receipt["version"] == middle["policy"]["version"]
+                    and receipt["policy_hash"] == middle["policy"]["hash"], "Mismatched receipt")
             report.update(sequence=trace, result=middle["agent"]["report"], revocation=receipt)
+        elif self.other is not None and decision["decision"] == "approved":
+            report.update(unused=self.unused, revocation=load(directory / "revocation.json"))
         else:
             require(first["policy"] == last["policy"], "Unapproved change")
         post = self.diagnosis("after")

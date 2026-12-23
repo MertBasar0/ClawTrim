@@ -2,163 +2,154 @@
 
 ## What it does
 
-**The clock showed 52.7 seconds left. My OpenClaw agent tried to read the same dashboard again and got a 403.** NVIDIA OpenShell allowed the history tool at that moment. So what stopped the request?
+**My OpenClaw agent retried a Grafana read with 53.7 seconds left on a 90-second grant. It got a 403.**
 
-[**Watch the 101-second demo**](https://mertbasar0.github.io/ClawTrim/#single) · [**Try the interactive replay**](https://mertbasar0.github.io/ClawTrim/single.html) · [Source code](https://github.com/MertBasar0/ClawTrim)
+I had approved one history read for one Grafana dashboard. The first read reached Grafana. On the retry, **NVIDIA OpenShell** still allowed the tool through the only permitted route. **ClawTrim** checked the dashboard ID, saw that the agent had spent its one use and stopped the request before it reached Grafana.
 
-[![One dashboard. One read. ClawTrim with NVIDIA OpenShell. Watch the operator approval and five separate failure tests.](https://mertbasar0.github.io/ClawTrim/ClawTrim-OpenShell-Single-Use-EN-Cover.png)](https://mertbasar0.github.io/ClawTrim/#single)
+[Watch the 101-second film](https://mertbasar0.github.io/ClawTrim/#single) · [Replay the five calls](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Source code](https://github.com/MertBasar0/ClawTrim)
 
-I built **ClawTrim** to find the smallest set of Grafana reads an on-call agent needs. I compared the policies and negative controls across 120 OpenClaw sessions. Then I gave the agent a second job. It had to tell me what changed on one rollout dashboard. I wanted to approve exactly one look at its history.
+I built ClawTrim to answer a question I kept running into with MCP permissions. How do I give an agent enough access to do its daily work and still let a human approve an occasional exception?
 
-### One dashboard. One read.
+My test case was an on-call agent. It needed to find panels with missing data sources every day. To explain one rollout, it also needed the last two revisions of a dashboard. I wanted history access to end as soon as the agent used it.
 
-[At 00:16, I chose **Allow once**](https://mertbasar0.github.io/ClawTrim/#allow-once). The 90-second limit set a deadline. The dashboard ID and the single use set two more limits.
-
-**NVIDIA OpenShell** enforced the MCP tool policy and blocked a direct connection to the upstream server. The permitted route went through ClawTrim. Its relay checked the dashboard ID and consumed the grant before forwarding the call.
-
-| Attempt in the same session | OpenShell tool decision | ClawTrim | HTTP | Grafana GETs |
-| --- | --- | --- | ---: | ---: |
-| Before approval | Deny | — | 403 | 0 |
-| Different dashboard | Allow | Wrong ID | 403 | 0 |
-| Approved dashboard | Allow | One use consumed | 200 | 1 |
-| [Retry with time left](https://mertbasar0.github.io/ClawTrim/#retry) | Allow | Already spent | 403 | 0 |
-| After rollback | Deny | — | 403 | 0 |
-
-In the [interactive replay](https://mertbasar0.github.io/ClawTrim/single.html#operator), select **Other ID**, **Read** and **Retry**. Watch **Reads left** stay at one after the wrong dashboard and fall to zero on the right one. Both reported revisions matched Grafana. All five separate write tests were blocked. Rollback started 37.73 seconds into the budget and the original policy hash was back **1.17 seconds later**.
-
-The guarantee is at most one forwarded history call in this isolated sandbox. Another process sharing the sandbox could spend that use. [Inspect the measured calls](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/single-use-checks.csv) or [run the console locally](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/SINGLE-USE.md).
-
-### What if the task fails?
-
-[Watch the five failure tests](https://mertbasar0.github.io/ClawTrim/#failures) or open any case directly. I used a separate scripted MCP client to exercise the timed tool grant. A [refusal](https://mertbasar0.github.io/ClawTrim/single.html#declined) and a [late approval](https://mertbasar0.github.io/ClawTrim/single.html#timeout) left the policy unchanged. A [task error](https://mertbasar0.github.io/ClawTrim/single.html#task-error), [expiry](https://mertbasar0.github.io/ClawTrim/single.html#expired) and [loss of the owner process](https://mertbasar0.github.io/ClawTrim/single.html#owner-lost) each triggered rollback. **OpenShell blocked all five final reads. Zero reached Grafana.**
-
-The [new film](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/Single-Use-Film.md) compresses the recorded timings and illustrates the operator click. These runs are separate from the 120-session study.
-
-### Earlier demo · A timed grant across dashboards
-
-[**Watch the 73-second demo**](https://mertbasar0.github.io/ClawTrim/#access) · [Replay the dashboard](https://mertbasar0.github.io/ClawTrim/history.html)
-
-[![ClawTrim and NVIDIA OpenShell. Human approval, automatic revocation and a fresh denial after the task ends.](https://mertbasar0.github.io/ClawTrim/ClawTrim-OpenShell-Temporary-Access-EN-Cover.png)](https://mertbasar0.github.io/ClawTrim/#access)
-
-In the earlier experiment I granted the history tool across all dashboards visible to the sandbox. That gave me a baseline for the narrower grant above.
-
-[Start at the permission request](https://mertbasar0.github.io/ClawTrim/history.html#request). Select **Approval**, **Read**, **Revoke** and **Check** to follow the recorded operator decision. For a real approval or refusal, [run the live console locally](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/HISTORY.md).
-
-| OpenShell policy | History call | Grafana history GETs | Write probe |
-| --- | --- | ---: | --- |
-| v22 · Before approval | 403 | 0 | 403 |
-| v23 · Operator approved | 200 | 1 | 403 |
-| v24 · Access revoked | 403 | 0 | 403 |
-
-The operator approved a 90-second window. The agent found the canary rollout and the promotion to all regions. ClawTrim verified both revisions against Grafana and started rollback **16.71 seconds** into the window. **1.16 seconds later**, the active policy matched the original SHA-256 hash.
-
-The agent still had the answer in its context, so I made it call the tool again. OpenShell blocked that fresh read. A separate `create_folder` probe stayed blocked throughout, and the original diagnosis still found the same three issues. [Compare the OpenShell decisions and hashes](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/temporary-access.csv).
-
-The film replays this operator-approved run with edited timing and an illustrated pointer. I kept it separate from the [**100-second film about 120 OpenClaw sessions**](https://mertbasar0.github.io/ClawTrim/#v5) and the [interactive session explorer](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html).
-
-### Would you approve this change?
-
-[**Try the interactive policy lab**](https://mertbasar0.github.io/ClawTrim/policy-review.html#29). Both policies grant three reads. Trial 29 trades `list_datasources` for `list_dashboard_versions`. OpenShell denied the inventory call. Select **Optimize permissions**. The count stays at three, but all three findings return. Now select **One extra**. The task still passes. Would you grant that fourth read?
-
-I tested all three proposals in [one real pull request](https://github.com/MertBasar0/ClawTrim/pull/1). GitHub Actions checked each proposed YAML against the base revision using the recorded NVIDIA OpenShell decisions.
-
-| Proposed change | Grafana task | GitHub Actions |
-| --- | --- | --- |
-| Swap one read | Failed | [BLOCK](https://github.com/MertBasar0/ClawTrim/actions/runs/50740827216) |
-| Restore inventory and keep the extra read | Passed | [REVIEW](https://github.com/MertBasar0/ClawTrim/actions/runs/50740907283) |
-| Remove the extra read | Passed | [APPROVE](https://github.com/MertBasar0/ClawTrim/actions/runs/50741032077) |
-
-The first two checks failed as intended. Only the verified minimum passed both checks. The [policy reviewer](https://github.com/MertBasar0/ClawTrim/blob/c40e5c48325b9a4fe09f24441843e3379402fefd/docs/Policy-Review.md) works offline with the 64 recorded tool sets. It starts no model and applies no policy.
+![OpenClaw runs a sandboxed MCP client. NVIDIA OpenShell controls its route and tool calls. ClawTrim consumes one approved use, and a host verifier checks Grafana directly.](https://mertbasar0.github.io/ClawTrim/ClawTrim-Architecture.png)
 
 ## How it works
 
-OpenClaw runs the agent loop with a local model. It uses sandboxed `exec` to run a prescribed Python client. The client searches dashboards, reads panel queries and lists data sources. OpenClaw compares the references against the inventory. A separate host check builds the answer key from the Grafana REST API.
+### Find the smallest working policy
 
-I used a repeatable workload to test each permission subset against a live MCP server. NVIDIA OpenShell enforced the selected tool names. [Eight subsets passed, 56 were denied](https://github.com/MertBasar0/ClawTrim/blob/e48ae4df881de443e5f0911ab7299658af3037d8/evidence/20261219T043735Z-agent-105f51/summary.json). All 22 sets with fewer than three tools failed.
+In my lab, listing data sources and creating a folder both used `POST /mcp` and JSON-RPC `tools/call`. OpenShell read the tool name inside each request. That let me change one permission at a time without changing the client or restarting the sandbox.
 
-I also tested the three discarded reads directly. Each worked with full access, returned 403 after trimming, worked after restoration and returned 403 when trimmed again. The corresponding Grafana request counters rose only on the allowed attempts. [Replay the comparison](https://mertbasar0.github.io/ClawTrim/replay.html) and choose **Compare access**.
+I tested [all 64 subsets of six read tools](https://github.com/MertBasar0/ClawTrim/blob/main/evidence/20261219T043735Z-agent-105f51/summary.json) against synthetic dashboards in Grafana 13.4.0 with mcp-grafana 2.7.0. A host process independently checked the answers through Grafana’s REST API.
+
+Eight policies passed. All 22 sets with fewer than three tools failed. OpenClaw needed to find dashboards, read panel queries and list data sources. Removing any one of those three broke the task. Restoring it fixed the task.
+
+I [tried each discarded tool four times](https://mertbasar0.github.io/ClawTrim/replay.html), alternating full and trimmed access. Each sequence was **200 → 403 → 200 → 403**. Grafana’s counters rose only on the two allowed attempts.
+
+### Catch a regression before merge
+
+[Try policy 29](https://mertbasar0.github.io/ClawTrim/policy-review.html#29). Swap `list_datasources` for `list_dashboard_versions`. The agent still has three tools, but it can no longer check which data sources exist. Select **Optimize permissions**, then **One extra**.
+
+In [one GitHub pull request](https://github.com/MertBasar0/ClawTrim/pull/1), the swap produced **BLOCK**. Restoring inventory while keeping history produced **REVIEW**. Removing the extra read produced **APPROVE**. The base revision’s [reviewer](https://github.com/MertBasar0/ClawTrim/blob/main/docs/Policy-Review.md) uses recorded OpenShell trials. It never applies the proposal.
+
+### Spend one approved read
+
+My [first timed grant](https://mertbasar0.github.io/ClawTrim/history.html#request) allowed history reads on every dashboard the sandbox could see. For the single-use experiment, OpenShell constrained the MCP client to a relay and blocked the direct route to the upstream server. Under a lock, the relay checked the deadline and dashboard ID and consumed the use before forwarding.
+
+In the film, ClawTrim prepared the request after OpenClaw reported incomplete data. [At 00:16, I chose Allow once](https://mertbasar0.github.io/ClawTrim/#allow-once).
+
+| Attempt | OpenShell tool decision | ClawTrim | HTTP | History GETs |
+| --- | --- | --- | ---: | ---: |
+| Before approval | Deny | — | 403 | 0 |
+| Other dashboard | Allow | Wrong ID | 403 | 0 |
+| Approved dashboard | Allow | Use consumed | 200 | 1 |
+| [Retry](https://mertbasar0.github.io/ClawTrim/#retry) | Allow | Already spent | 403 | 0 |
+| After rollback | Deny | — | 403 | 0 |
+
+Both revisions matched Grafana. Five write probes returned 403. The host confirmed the original policy hash **1.17 seconds after rollback began**. The gate recorded 53.7 seconds left at the retry. The replay shows 52.7 seconds after the accompanying write check. [Inspect the calls](https://github.com/MertBasar0/ClawTrim/blob/main/docs/single-use-checks.csv).
+
+The guarantee is **at most one forwarded call**. A process sharing the sandbox could spend the grant, and a failed upstream request can consume it.
+
+### Let the agent ask
+
+In [a later operator run](https://github.com/MertBasar0/ClawTrim/blob/main/docs/agent-request.json), OpenClaw wrote the request itself. I prescribed the shell command. My prompt asked for the tool name without giving it away. OpenClaw took `list_dashboard_versions` from the denial, identified the dashboard and wrote this reason.
+
+> Need to retrieve the two latest revisions of the Grafana dashboard to explain the rollout.
+
+![The operator sees the agent’s unverified reason and the host’s limits before deciding.](https://mertbasar0.github.io/ClawTrim/ClawTrim-Agent-Request.png)
+
+ClawTrim checked the tool and dashboard against the denied call. The host set the limits. I approved one read in the console. The reason remained unverified.
+
+In [five separate fixed-seed trials](https://github.com/MertBasar0/ClawTrim/blob/main/docs/SINGLE-USE.md#fixed-prompt-trials) with scripted approval, all five requests passed validation. Four tasks completed. One was interrupted and remains inconclusive.
+
+### What happens if the launcher disappears?
+
+That interruption exposed a cleanup problem. I moved cleanup into a separate Linux session and tested the same failure point with the grant still unused.
+
+I ran [four new tests with scripted approval](https://github.com/MertBasar0/ClawTrim/blob/main/docs/RECOVERY.md). After SIGTERM and SIGKILL, the watchdog confirmed the original OpenShell policy hash **1.18 and 1.19 seconds** after rollback began. When I also stopped the gateway, the relay recorded an unused grant and Docker removed the temporary resources. **Policy restoration was unverified** because the gateway could no longer confirm it. The uninterrupted control completed both diagnoses and forwarded one read.
+
+[Race two requests](https://mertbasar0.github.io/ClawTrim/single.html#concurrent) or inspect the operator-approved cases where [the agent exited](https://mertbasar0.github.io/ClawTrim/single.html#operator-exit) or [the deadline passed](https://mertbasar0.github.io/ClawTrim/single.html#operator-expired) before use.
 
 ## Demo
 
-[Play the single-use demo](https://mertbasar0.github.io/ClawTrim/#single) · [Inspect the retry](https://mertbasar0.github.io/ClawTrim/#retry) · [Verify the recordings](https://mertbasar0.github.io/ClawTrim/#verify)
+| Film | What to inspect |
+| --- | --- |
+| [One dashboard, one read · 101 s](https://mertbasar0.github.io/ClawTrim/#single) | [The retry at 00:40](https://mertbasar0.github.io/ClawTrim/#retry) and [five timed-grant failure tests](https://mertbasar0.github.io/ClawTrim/#failures) |
+| [Timed access · 73 s](https://mertbasar0.github.io/ClawTrim/#access) | [Policy restoration](https://mertbasar0.github.io/ClawTrim/history.html#revoke) |
+| [120 OpenClaw sessions · 100 s](https://mertbasar0.github.io/ClawTrim/#v5) | [OpenShell decisions at 00:54](https://mertbasar0.github.io/ClawTrim/#openshell) or [individual sessions](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) |
 
-### The earlier timed grant
+The films compress waits and illustrate operator clicks. [Run the console locally](https://github.com/MertBasar0/ClawTrim/blob/main/docs/SINGLE-USE.md#run-locally) to make a real decision.
 
-[Watch human approval at 00:20](https://mertbasar0.github.io/ClawTrim/#approval) · [See automatic rollback at 00:46](https://mertbasar0.github.io/ClawTrim/#revocation) · [Read the transcript](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/Temporary-Access.md)
+### Did the agent still get the diagnosis right?
 
-### The 120-session evaluation
+I evaluated the standing permissions separately in **120 OpenClaw sessions** across 20 scenarios, two seeds and three groups of 40.
 
-[![ClawTrim V5 with NVIDIA OpenShell. Half the permissions and 40 of 40 final diagnoses verified.](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-OpenShell-Cover.png)](https://mertbasar0.github.io/ClawTrim/#v5)
-
-[Play the 120-session film](https://mertbasar0.github.io/ClawTrim/#v5) · [Jump to the OpenShell decisions at 00:54](https://mertbasar0.github.io/ClawTrim/#openshell) · [Download the MP4](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-OpenShell-EN.mp4)
-
-The film replays recorded sessions on synthetic dashboards in an isolated lab. I used 20 scenarios, two model seeds and three groups of 40 sessions. The earlier search and folder-write test are separate.
-
-| Read tools | Exact first answers | After filtering | Final V5 |
-| --- | --- | --- | --- |
+| Reads | Exact first answers | After filtering | Final V5 |
+| --- | ---: | ---: | ---: |
 | 6 full | 24/40 | 37/40 | 37/40 |
 | 3 trimmed | 26/40 | 38/40 | **40/40** |
 
-The two diagnostic groups received identical observations for each scenario and seed. The filter removed unsupported claims. When a valid answer still missed something, OpenClaw could review the same evidence once with tools disabled.
+Both groups saw identical observations for each scenario and seed. A deterministic filter removed unsupported findings. When a valid answer still missed something, OpenClaw could review the same observations once with tools disabled.
 
-The full policy had two failures and one inconclusive result. H07 missed a panel, G10 returned malformed JSON and G08 had no recorded review response. All three count in the denominator. Two seeds cannot tell us whether fewer permissions improve model accuracy.
+The full group includes two failures and one inconclusive result. H07 missed a panel, G10 returned malformed JSON and G08 had no recorded review response. Two seeds cannot establish that fewer permissions improve model accuracy. The third group tested denials.
 
 ## Track
 
-**Workshop Wonders.** A platform engineer can inspect the smallest passing policy, reproduce the failure when a required permission disappears and see exactly which calls reached Grafana.
+**Workshop Wonders.** A platform engineer can measure which tools a task needs, review changes in CI and approve a bounded exception. The [optimizer](https://github.com/MertBasar0/ClawTrim/blob/main/lab/optimizer.py) accepts tool names and an evaluation function. Another MCP service needs its own client, policy, resource checks and independent scoring.
 
 ## North Pole Security: NVIDIA OpenShell Award
 
 **I'm entering the North Pole Security Award for Best Implementation of NVIDIA OpenShell.**
 
-For the single-use run, OpenShell enforced both the tool list and the network route to the relay. In the 120-session study, I also checked whether the agent could still diagnose a dashboard after losing a required read.
+OpenShell’s `l7-mcp` engine matched the tool name. The policy required Landlock and restricted network access to the Python client path `/usr/local/bin/python3.12`. These are the tool rules from the [verified policy](https://github.com/MertBasar0/ClawTrim/blob/main/evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml), with discovery and initialization omitted.
 
-**40 of the 120 sessions** were negative controls. I removed one required read at a time. Here is the H03 control with seed 7. The OpenShell supervisor matched the MCP tool name at layer 7.
+```yaml
+rules:
+  - allow: {method: tools/call, tool: get_dashboard_panel_queries}
+  - allow: {method: tools/call, tool: list_datasources}
+  - allow: {method: tools/call, tool: search_dashboards}
+deny_rules:
+  - {method: tools/call, tool: create_folder}
+```
 
-| UTC | Tool on POST /mcp | Result |
+A host control confirmed Grafana could create folders. In [one sandbox session](https://github.com/MertBasar0/ClawTrim/blob/main/evidence/20261219T044501Z-demo-5400f7/demo-A-verification.json), OpenClaw found all three broken panels while OpenShell blocked `create_folder`.
+
+In the **40 negative controls**, I removed one required read per session. Here is H03 with seed 7. All three requests used the same endpoint.
+
+| Supervisor time, UTC | Tool | Result |
 | --- | --- | --- |
 | 07:27:34.012 | `search_dashboards` | Allowed |
 | 07:27:34.024 | `get_dashboard_panel_queries` | Denied, HTTP 403 |
 | 07:27:34.033 | `list_datasources` | Allowed |
 
-With all three reads, the panel query had succeeded. Without it, OpenClaw returned `{"error":"incomplete"}`. In all 40 controls the host confirmed the expected denial, client HTTP 403, the other observation, unchanged monitored Grafana state and an incomplete report. **All 40 tasks failed as intended.** OpenShell still allowed 84 other calls in those sessions.
-
-[Inspect all 444 tool decisions](https://github.com/MertBasar0/ClawTrim/blob/e48ae4df881de443e5f0911ab7299658af3037d8/docs/openshell-decisions.csv) across the 120 sessions. The timestamps come from the supervisor. The HTTP errors come from the client.
-
-I tested an actual write separately. A host control verified the server could create a folder. Inside the sandbox, OpenClaw found all three broken panels and OpenShell denied `create_folder` in that same session. [Inspect the write test](https://github.com/MertBasar0/ClawTrim/blob/e48ae4df881de443e5f0911ab7299658af3037d8/evidence/20261219T044501Z-demo-5400f7/demo-A-verification.json) and [the enforced YAML](https://github.com/MertBasar0/ClawTrim/blob/e48ae4df881de443e5f0911ab7299658af3037d8/evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml).
+Nine milliseconds after the denial, OpenShell allowed another tool. All 40 controls produced the expected 403, an incomplete report and unchanged monitored Grafana state. [Inspect all 444 decisions](https://github.com/MertBasar0/ClawTrim/blob/main/docs/openshell-decisions.csv) across the 120 sessions.
 
 ### OpenShell feedback
 
-Live reload let me change one grant at a time while keeping the sandbox running. Correlating events took more work. In H03 the gateway showed active version 947 while the denial logged `policy_version=19`. I matched the policy hash against the supervisor's `CONFIG:LOADED` event. Including that hash on each tool decision would make audits easier.
+Live reload let me test one change at a time. Correlating decisions took more work. In H03 the gateway showed version 947 while the denial logged `policy_version=19`. I matched the active policy hash to the supervisor’s `CONFIG:LOADED` event. Including that hash on each decision would simplify audits.
 
 ## Setup
 
-Open the [single-use replay](https://mertbasar0.github.io/ClawTrim/single.html) and choose **Verify evidence** to compare both embedded digests. The first Python command below checks the two extracts and rebuilds the whole page in memory.
-
-For the 120-session study, open the [session explorer](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) and select **H03** in the **Trimmed** row for seed **7**. Switch to **Control** and expand **First answer**. No login, Docker installation or model download is needed for the replay.
-
-To recompute the scores and cross-check the tool decisions with Python 3.12, run the following in a new checkout.
+Open the [interactive replay](https://mertbasar0.github.io/ClawTrim/single.html#operator) and select **Verify evidence**. For the full offline check, use Python 3.12 and its standard library. On Windows use `python` in place of `python3`.
 
 ```bash
 git clone https://github.com/MertBasar0/ClawTrim.git
 cd ClawTrim
-git switch --detach 82e209e60688b3cc81a7d62a82c86eeb94d8109a
-python3 -B -m lab.export_single --check
-python3 -B -m lab.verify_demo
-python3 -B -m lab.export_history --check
-python3 -B -m lab.policy_review
+git switch --detach origin/main
+git rev-parse HEAD
+python3 -B -m lab.verify_submission
 ```
 
-This checks the published export. The raw session database stays private. See the [evaluation notes](https://github.com/MertBasar0/ClawTrim/blob/e48ae4df881de443e5f0911ab7299658af3037d8/docs/V5.md) and [Linux lab guide](https://github.com/MertBasar0/ClawTrim/blob/e48ae4df881de443e5f0911ab7299658af3037d8/docs/LAB.md#run-the-agent-and-optimizer).
+The command checks the files, rebuilds the replays in memory and recomputes the V5 scores. It checks the exported recovery summary for consistency. The private logs stay on the lab host. The [OpenClaw skill](https://github.com/MertBasar0/ClawTrim/blob/main/skills/clawtrim/SKILL.md) explains the individual checks. The frozen sessions ran without it.
 
 ## Agent Session
 
-Two dashboards had a panel called **Track 10**. In H03, OpenClaw first blamed Rail east. Its panel used `ct-north`, which existed. The filter discarded that claim and kept three supported findings.
+Two H03 dashboards had a panel named **Track 10**. OpenClaw first blamed Rail east. Its panel used `ct-north`, which existed. The filter discarded that claim and kept three supported findings.
 
-On its one tool-free review, OpenClaw found `ct-north-1` on **Rail west**. All four findings now matched the independent Grafana snapshot. The review received the original observations without the expected answer or finding count. This was one of the two recoveries that took the trimmed group from 38 to 40 exact diagnoses.
+On its one tool-free review, OpenClaw found `ct-north-1` on **Rail west**. All four findings now matched the independent snapshot. The agent saw neither the answer key nor the expected count. This was one of two recoveries that took the trimmed group from 38 to 40 exact diagnoses.
 
 ### Credits and disclosure
 
-I built ClawTrim for this challenge. The lab uses [OpenClaw and its OpenShell backend](https://docs.openclaw.ai/gateway/openshell), [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell), [Grafana](https://grafana.com/) and [Grafana MCP](https://github.com/grafana/mcp-grafana). The agent responses came from OpenAI's `gpt-oss:20b` running locally through Ollama. No paid service is required.
+I built ClawTrim for this challenge with [OpenClaw](https://docs.openclaw.ai/gateway/openshell), [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell), [Grafana](https://grafana.com/) and [Grafana MCP](https://github.com/grafana/mcp-grafana). OpenAI’s `gpt-oss:20b` ran locally through Ollama. No paid service is required.
 
-I directed the project. OpenAI Codex drafted this article and helped with implementation, testing and the demo. The films use synthetic Kokoro narration and original music. [Full credits, versions and asset notices](https://github.com/MertBasar0/ClawTrim/blob/82e209e60688b3cc81a7d62a82c86eeb94d8109a/docs/CREDITS.md).
+I directed the project. OpenAI Codex drafted this article and helped with implementation, testing and the demo. The films use synthetic Kokoro narration and original music. [Full credits, versions and asset notices](https://github.com/MertBasar0/ClawTrim/blob/main/docs/CREDITS.md).

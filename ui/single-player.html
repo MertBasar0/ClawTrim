@@ -23,9 +23,21 @@
   <div class="frame layout">
     <aside>
       <nav aria-label="Recordings">
-        <div class="group">
-          <h2>Operator run</h2>
+        <div class="group approvals">
+          <h2>Operator approvals <span>3</span></h2>
           <a data-case="operator" href="#operator"><i data-icon="key"></i>Single-use access</a>
+          <a data-case="operator-exit" href="#operator-exit"><i data-icon="exit"></i>Agent exit</a>
+          <a data-case="operator-expired" href="#operator-expired"><i data-icon="hourglass"></i>Expiry while waiting</a>
+        </div>
+        <div class="group comparisons">
+          <h2>Scripted comparisons</h2>
+          <a data-case="compare" href="#compare"><i data-icon="compare"></i>Compare access</a>
+          <a data-case="concurrent" href="#concurrent"><i data-icon="parallel"></i>Concurrent reads</a>
+        </div>
+        <div class="group">
+          <h2>Scripted grants <span>2</span></h2>
+          <a data-case="unused-exit" href="#unused-exit"><i data-icon="exit"></i>Exit test · 45&nbsp;s</a>
+          <a data-case="unused-expired" href="#unused-expired"><i data-icon="clock"></i>Expiry test · 12&nbsp;s</a>
         </div>
         <div class="group">
           <h2>Failure tests <span>5</span></h2>
@@ -43,10 +55,42 @@
       </section>
     </aside>
     <main>
-      <div class="byline"><span id="source"></span><span id="date"></span></div>
+      <div class="byline">
+        <span id="source"></span><span id="date"></span>
+        <div id="runChoice" role="group" aria-label="Recorded experiment" hidden></div>
+      </div>
       <div class="headline"><h1 id="title"></h1><span id="verdict" role="status"></span></div>
-      <p id="story"></p>
+      <p id="story" aria-live="polite"></p>
       <section class="surface" aria-label="Recorded history calls">
+        <div id="comparison" hidden>
+          <article id="nativeArm">
+            <div class="arm-heading"><i data-icon="shield"></i><div><h2>NVIDIA OpenShell</h2><p></p></div></div>
+            <div class="calls"></div>
+            <div class="counter"><img src="/grafana.svg" alt="" width="21" height="21"><span>Grafana</span><code></code><strong></strong></div>
+          </article>
+          <article id="scopedArm">
+            <div class="arm-heading"><img src="/brand.svg" width="25" height="25" alt=""><div><h2>OpenShell + ClawTrim</h2><p></p></div></div>
+            <div class="calls"></div>
+            <div class="counter"><img src="/grafana.svg" alt="" width="21" height="21"><span>Grafana</span><code></code><strong></strong></div>
+          </article>
+        </div>
+        <div id="unused" hidden>
+          <article class="ticket">
+            <h2><img src="/brand.svg" alt="" width="20" height="20">ClawTrim</h2>
+            <div>Reads used <strong id="usedCount"></strong></div>
+            <p id="grantState"></p>
+          </article>
+          <article id="grantClock">
+            <div class="clock-head"><h2>Grant clock</h2><strong id="clockStatus"></strong></div>
+            <div id="clockBar"></div>
+            <div class="clock-scale"><span>0 s</span><span id="limit"></span></div>
+            <div class="clock-key">
+              <span>Armed <code id="armTime"></code></span>
+              <span>Rollback began <code id="revokeTime"></code></span>
+              <span>Gate closed <code id="closeTime"></code></span>
+            </div>
+          </article>
+        </div>
         <div id="flow">
           <article id="agent">
             <div class="art"><img src="/openclaw.svg" alt=""><i data-icon="terminal"></i></div>
@@ -77,9 +121,20 @@
         </div>
         <div class="stats" id="stats"></div>
       </section>
+      <section id="comparisonNotes" class="surface" hidden>
+        <div class="section-title">
+          <h2 id="comparisonHeading"></h2>
+          <button id="compareTrace" aria-haspopup="dialog">Inspect trace <i data-icon="arrow"></i></button>
+        </div>
+        <p id="comparisonSummary" aria-live="polite"></p>
+        <div class="comparison-actions">
+          <span><i data-icon="shield"></i><span id="guardrails"></span></span>
+          <a id="switchView"></a>
+        </div>
+      </section>
       <section id="checks" class="surface">
         <div class="section-title">
-          <h2>Access checks</h2>
+          <h2 id="checksTitle">Access checks</h2>
           <code id="tool"></code>
           <button id="inspect" aria-haspopup="dialog">Inspect trace <i data-icon="arrow"></i></button>
         </div>
@@ -90,7 +145,7 @@
         </table>
         <div id="outcome"></div>
       </section>
-      <footer>Recorded in an isolated Grafana lab. Replay timing is compressed. Each write test used a separate <code>create_folder</code> call.</footer>
+      <footer id="footnote">Recorded in an isolated Grafana lab. Replay timing is compressed. Each write test used a separate <code>create_folder</code> call.</footer>
     </main>
   </div>
   <dialog id="trace" aria-labelledby="traceTitle">
@@ -101,11 +156,11 @@
     <div class="dialog-head"><h2 id="verifyTitle">Verify evidence</h2><button aria-label="Close verification"><i data-icon="close"></i></button></div>
     <div class="dialog-content">
       <p id="integrity" role="status"></p>
-      <p>The browser compares both embedded recordings with their saved SHA-256 digests. This check covers the data inside this copy.</p>
+      <p>The browser compares five embedded files with their saved SHA-256 digests. Three runs record operator approvals. Four scripted runs cover access comparisons, unused grants and five failure tests.</p>
       <h3>Check the entire file</h3>
       <p>From the ClawTrim project directory, use Python 3.12. On Windows, replace <code>python3</code> with <code>python</code>.</p>
       <code class="command">python3 -B -m lab.export_single --check</code>
-      <p>The verifier checks the operator run and five scripted tests, then rebuilds this page in memory and compares every byte. It needs no network, model or private logs.</p>
+      <p>The verifier checks all seven runs, including the approval source, exit and expiry times, policy changes and Grafana counters. It rebuilds this page in memory and compares every byte. It needs no network, model or private logs.</p>
       <h3>On the recording host</h3>
       <p>Add <code>--audit-local</code> to compare the original lab records and archived OpenClaw commands. These checks establish consistency. They cannot authenticate the operator or the host.</p>
     </div>

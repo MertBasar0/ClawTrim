@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from .enforcement import CANDIDATES
 from .recording import recording
-from .history_monitor import HistoryMonitor
+from .history_monitor import HistoryMonitor, SINGLE_RUNS
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ui"
@@ -55,8 +55,8 @@ class Monitor:
 
     def access_action(self, name, token=None, *, single=False):
         with self.changed:
-            if name == "run" and (self.phase in ACTIVE or self.access.phase == "running"
-                                  or self.single.phase == "running"):
+            if name in SINGLE_RUNS and (self.phase in ACTIVE or self.access.phase == "running"
+                                        or self.single.phase == "running"):
                 return False
             return (self.single if single else self.access).action(name, token)
 
@@ -221,6 +221,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/api/history/run", "/api/history/restore",
                          "/api/history/approve", "/api/history/decline",
                          "/api/single/run", "/api/single/restore",
+                         "/api/single/run-exit", "/api/single/run-expiry",
                          "/api/single/approve", "/api/single/decline"):
             tokens = self.headers.get_all("X-ClawTrim-Request", [])
             token = tokens[0] if len(tokens) == 1 else None

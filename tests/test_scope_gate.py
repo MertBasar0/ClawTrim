@@ -80,6 +80,29 @@ class GrantTests(unittest.TestCase):
         self.assertCountEqual(results, ["allow"] + ["spent"] * (barrier.parties - 1))
         self.assertEqual(self.grant.take({"uid": A}), "spent")
 
+    def test_exit_racing_admission_cannot_report_unused_and_allow(self):
+        # In either lock order the receipt and the observed result must agree.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for _ in range(20):
+                barrier = Barrier(2, timeout=3)
+                self.grant.arm(A, 30)
+
+                def take():
+                    barrier.wait()
+                    return self.grant.take({"uid": A})
+
+                read = pool.submit(take)
+                barrier.wait()
+                outcome = self.grant.close(only_unused=True)
+                if outcome["spent"]:
+                    self.assertEqual(read.result(), "allow")
+                    self.assertEqual(self.grant.take({"uid": A}), "spent")
+                    self.assertTrue(self.grant.close()["spent"])
+                else:
+                    self.assertEqual(read.result(), "closed")
+                    self.assertEqual(outcome["events"], [])
+                    self.assertIsNone(self.grant.close())
+
     def test_only_one_unambiguous_history_call_can_consume_the_ticket(self):
         self.grant.arm(A, 30)
         call = dict(jsonrpc="2.0", method="tools/call", params=dict(name=HISTORY, arguments={"uid": A}), id=1)

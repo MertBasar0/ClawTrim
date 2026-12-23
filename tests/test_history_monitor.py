@@ -125,6 +125,14 @@ class HistoryMonitorTests(unittest.TestCase):
             self.access.receive(request)
         self.assertIsNone(self.access.pending)
 
+    def test_timed_flow_rejects_agent_reason(self):
+        setup, diagnosis, read, request = request_events()
+        for event in (setup, diagnosis, read):
+            self.access.receive(event)
+        with self.assertRaises(RuntimeError):
+            self.access.receive(request | {"reason": "I need both revisions to explain the rollout."})
+        self.assertIsNone(self.access.pending)
+
     def test_live_result_must_match_independent_audit_and_clean_exit(self):
         events = request_events() + [
             dict(type="decision", decision="approved"), dict(type="active"),

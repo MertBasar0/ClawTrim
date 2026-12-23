@@ -1,10 +1,10 @@
-"""Build or verify the offline replay of one operator decision and five failure tests."""
+"""Build or verify the operator, failure, paired access and unused grant replays offline."""
 import argparse
 from base64 import b64encode
 from hashlib import sha256
 import re
 
-from . import history_failures, single_projection
+from . import history_failures, operator_unused, scope_projection, single_projection, unused_projection
 from .enforcement import require
 from .export_replay import ROOT, data_uri
 
@@ -14,20 +14,26 @@ OUTPUT = ROOT / "demo/single.html"
 def recordings(root, *, audit_local=False):
     operator = single_projection.public_data(root, audit_local=audit_local)
     failures = history_failures.public_data(root, audit_local=audit_local)
-    require(operator["run"] != failures["run"] and operator["mode"] == "dashboard"
-            and failures["mode"] == "scripted-test", "Wrong recording sources")
-    return operator, failures
+    comparison = scope_projection.public_data(root, audit_local=audit_local)
+    unused = unused_projection.public_data(root, audit_local=audit_local)
+    approved = operator_unused.public_data(root, audit_local=audit_local)
+    runs = [operator["run"], failures["run"], unused["run"], *(r["run"] for r in comparison["runs"]),
+            *(case["run"] for case in approved["cases"])]
+    require(len(set(runs)) == len(runs) == 7 and operator["mode"] == approved["mode"] == "dashboard"
+            and comparison["mode"] == unused["mode"] == failures["mode"] == "scripted-test",
+            "Wrong recording sources")
+    return operator, failures, comparison, unused, approved
 
 
 def build(root=ROOT, *, audit_local=False):
     return _page(root, *recordings(root, audit_local=audit_local))
 
 
-def _page(root, operator, failures):
+def _page(root, operator, failures, comparison, unused, approved):
     ui = root / "ui"
 
-    def source(suffix):
-        return (ui / ("single-player." + suffix)).read_text(encoding="utf-8")
+    def source(suffix, name="single-player"):
+        return (ui / (name + "." + suffix)).read_text(encoding="utf-8")
 
     def embed(name, data):
         # Keep the exact reviewed bytes for the browser's independent digest check.
@@ -38,13 +44,23 @@ def _page(root, operator, failures):
     def digest(text):
         return b64encode(sha256(text.encode("utf-8")).digest()).decode("ascii")
 
-    op, controls = single_projection.encode(operator), history_failures.encode(failures)
-    require(sha256(op).hexdigest() == single_projection.PUBLIC_SHA256 and
-            sha256(controls).hexdigest() == history_failures.PUBLIC_SHA256, "Re-encoded recording differs")
-    script = source("js").replace("__OPERATOR_SHA__", single_projection.PUBLIC_SHA256)
-    script = script.replace("__CONTROLS_SHA__", history_failures.PUBLIC_SHA256)
+    script = "\n".join((source("js", "single-compare"), source("js", "single-unused"), source("js")))
+    embedded = []
+    for name, marker, projection, recording in (
+        ("operatorData", "__OPERATOR_SHA__", single_projection, operator),
+        ("failureData", "__CONTROLS_SHA__", history_failures, failures),
+        ("comparisonData", "__COMPARISON_SHA__", scope_projection, comparison),
+        ("unusedData", "__UNUSED_SHA__", unused_projection, unused),
+        ("operatorUnusedData", "__OPERATOR_UNUSED_SHA__", operator_unused, approved),
+    ):
+        raw = projection.encode(recording)
+        require(sha256(raw).hexdigest() == projection.PUBLIC_SHA256, "Re-encoded recording differs")
+        require(script.count(marker) == 1, "Missing or duplicate browser digest")
+        script = script.replace(marker, projection.PUBLIC_SHA256)
+        embedded.append(embed(name, raw))
     css = re.sub(r"url\(/(fonts/[\w-]+\.woff2)\)",
-                 lambda m: "url(" + data_uri(ui / m[1], "font/woff2") + ")", source("css"))
+                 lambda m: "url(" + data_uri(ui / m[1], "font/woff2") + ")",
+                 "\n".join((source("css"), source("css", "single-compare"), source("css", "single-unused"))))
     require("</script" not in script.lower() and "</style" not in css.lower(), "Unsafe inline source")
     require(not re.search(r"fetch\(|EventSource|/api/|XMLHttpRequest|WebSocket|sendBeacon|import\s*\(", script),
             "Unexpected transport in offline replay")
@@ -54,7 +70,7 @@ def _page(root, operator, failures):
                   source("html"))
     replacements = {
         "<!-- styles -->": f'<meta http-equiv="Content-Security-Policy" content="{policy}">\n<style>{css}</style>',
-        "<!-- recording -->": embed("operatorData", op) + "\n" + embed("failureData", controls),
+        "<!-- recording -->": "\n".join(embedded),
         "<!-- player -->": f'<script type="module">{script}</script>',
     }
     for marker, content in replacements.items():
@@ -68,11 +84,11 @@ def _page(root, operator, failures):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check both extracts and the exact HTML without writing")
+    parser.add_argument("--check", action="store_true", help="Check all extracts and the exact HTML without writing")
     parser.add_argument("--audit-local", action="store_true", help="Also audit private evidence and SQLite on the lab host")
     args = parser.parse_args(argv)
-    operator, failures = recordings(ROOT, audit_local=args.audit_local)
-    page = _page(ROOT, operator, failures)
+    operator, failures, comparison, unused, approved = recordings(ROOT, audit_local=args.audit_local)
+    page = _page(ROOT, operator, failures, comparison, unused, approved)
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_bytes() != page:
             raise SystemExit("Single-use replay missing or stale. Run python3 -B -m lab.export_single")
@@ -87,16 +103,45 @@ def main(argv=None):
     receipt = next(e for e in operator["events"] if e["type"] == "revoked")
     print(f'Rollback at {operator["revokeAtMs"]} ms, restored in {receipt["rollbackMs"]} ms. '
           f'Direct upstream denied. Cleanup grants {operator["cleanup"]["grants"]}.')
+    for case in approved["cases"]:
+        print("Operator approval", case["run"], "|", case["request"]["ttl"], "s |", approved["model"])
+        _print_unused(case)
+        print("Diagnosis before/after", *case["diagnosis"], "| cleanup grants", case["cleanup"]["grants"])
     print("Scripted tool-level controls", failures["run"], "| separate sandbox probes")
     for case in failures["cases"]:
         probes = [case[k] for k in ("active", "closed") if k in case]
         results = " -> ".join(f'HTTP {p["read"]["status"]} (GET {p["after"] - p["before"]})' for p in probes)
         print(f'PASS {case["id"]:12} {results} | writes denied')
+    print("Scripted MCP comparisons | separate from operator approval and failure tests")
+    for run in comparison["runs"]:
+        for name in ("native", "scoped"):
+            arm = run[name]
+            serial = [arm[k] for k in ("other", "first", "repeat")]
+            statuses = "/".join(str(p["calls"][0]["status"]) for p in serial)
+            pair = arm["pair"]
+            clients = "/".join(str(c["status"]) for c in pair["calls"])
+            print(f'PASS {run["run"]} {name:6} | B/A/A {statuses} GET {sum(p["after"]-p["before"] for p in serial)}'
+                  f' | concurrent {clients} GET {pair["after"]-pair["before"]}'
+                  f' | overlap {pair["overlapNs"]/1e6:.6f} ms')
+    print("OpenClaw with scripted approval", unused["run"], "| two idle sessions |", unused["model"])
+    for case in unused["cases"]:
+        _print_unused(case)
+    print("5 extracts verified across 7 recorded runs.")
     if args.audit_local:
-        print(f'Private runs and {operator["execs"]} archived OpenClaw commands checked.')
+        commands = operator["execs"] + unused["execs"] + sum(c["execs"] for c in approved["cases"])
+        print(f'Private runs and {commands} archived OpenClaw commands checked.')
     else:
         print("Offline extracts only. No private logs, services or model required.")
     print("SHA-256", sha256(page).hexdigest())
+
+
+def _print_unused(case):
+    receipt, gate = case["receipt"], case["gate"]
+    delta = case["probes"][-1]["after"] - case["probes"][0]["before"]
+    print(f'PASS {case["id"]:16} {receipt["reason"]} at {receipt["revoke_at_ms"]} ms'
+          f' | closed at {gate["closedMs"]} ms | restored in {receipt["rollback_ms"]} ms'
+          f' | used {int(gate["spent"])}/{case["request"]["uses"]} | GET {delta}'
+          f' | gate {case["host"]["status"]} | OpenShell {case["probes"][-1]["read"]["status"]}')
 
 
 if __name__ == "__main__":

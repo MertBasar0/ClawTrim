@@ -1,5 +1,6 @@
 """Bridge one local history exercise to the browser. Only the host sees the challenge."""
 import json
+import math
 import re
 import secrets
 import socket
@@ -7,11 +8,15 @@ import subprocess
 import threading
 import time
 
+from .access_request import validate_reason
 from .enforcement import require
 from .history_replay import RUN, SINGLE_RUN, recording
+from .study4_verify import _unique
 
 LAUNCH = ("bash", "lab/isolated", "bash", "lab/history.sh", "--dashboard")
 SINGLE_LAUNCH = ("bash", "lab/isolated", "bash", "lab/scope.sh", "--dashboard")
+SINGLE_RUNS = {"run": "normal", "run-exit": "exit", "run-expiry": "expiry"}
+UNUSED_REASONS = {"exit": "agent-exit", "expiry": "expired"}
 
 
 def comparable(events):
@@ -27,6 +32,7 @@ class HistoryMonitor:
         self.automated = automated  # Set by the local browser test harness only.
         self.version = 0
         self.single = single
+        self.scenario = "normal"
         self.saved = self.replay()
         self.events = self.saved
         self.phase = "recorded" if self.saved else "idle"
@@ -45,8 +51,12 @@ class HistoryMonitor:
 
     def snapshot(self):
         pending = self.pending if self.deadline and time.monotonic() < self.deadline else None
+        # The current audited exercise can play in the browser. Keep the last
+        # successful history read as the separate restore target.
+        playable = bool(self.saved) or self.phase == "unused"
         return json.dumps(dict(phase=self.phase, started=self.started, events=self.events,
-                               now=time.time(), pending=pending, saved=bool(self.saved),
+                               now=time.time(), pending=pending, saved=playable,
+                               **({"scenario": self.scenario} if self.single else {}),
                                error=self.error), separators=(",", ":"), allow_nan=False)
 
     def clear(self):
@@ -74,7 +84,9 @@ class HistoryMonitor:
             return False
         if name == "restore" and self.saved:
             self.events, self.phase, self.started = self.saved, "recorded", None
-        elif name == "run":
+            self.scenario = "normal"
+        elif name == "run" or (self.single and name in SINGLE_RUNS):
+            self.scenario = SINGLE_RUNS[name]
             self.events, self.phase, self.started = [], "running", time.time()
             self.worker = threading.Thread(target=self.run, name="clawtrim-history")
             self.worker.start()
@@ -88,12 +100,14 @@ class HistoryMonitor:
         with self.changed:
             kind = event["type"]
             require((kind in {"setup", "diagnosis", "read", "request", "decision", "active",
-                              "revoking", "revoked", "closed"} or (self.single and kind in ("armed", "consumed")))
+                              "revoking", "revoked", "closed"} or (self.single and kind in ("armed", "consumed"))
+                     or (self.scenario in UNUSED_REASONS and kind in ("waiting", "unused")))
                     and len(self.events) < (16 if self.single else 12),
                     "Unexpected dashboard event")
             if kind == "setup":
                 pattern = SINGLE_RUN if self.single else RUN
                 require(not self.events and pattern.fullmatch(event["run"])
+                        and event.get("scenario", "normal") == self.scenario
                         and event["mode"] == "dashboard", "Wrong history run")
                 if self.single:
                     require(all(re.fullmatch("ct-[0-9a-f]{12}", event[k]) for k in ("uid", "other"))
@@ -106,25 +120,61 @@ class HistoryMonitor:
                 require([e["type"] for e in self.events] == ["setup", "diagnosis", "read"]
                         and self.events[-1]["stage"] == "before" and self.events[-1]["status"] == 403
                         and self.events[-1]["hits"] == 0 and self.events[-1]["write"] == 403
-                        and event["ttl"] == 90, "Approval without a verified initial denial")
+                        and type(event["ttl"]) is int and event["ttl"] == (45 if self.scenario == "expiry" else 90),
+                        "Approval without a verified initial denial or wrong grant duration")
                 if self.single:
                     require(type(event["uses"]) is int and event["uses"] == 1
                             and self.events[0]["uid"] == event["uid"] == self.events[-1]["uid"]
                             and self.events[-1]["layer"] == "openshell", "Wrong dashboard or use count")
                 else:
                     require("uses" not in event, "Wrong approval channel")
+                if self.single and self.scenario == "normal":
+                    require(set(event) <= {"type", "ts", "challenge", "until", "ttl", "uses", "uid", "reason"},
+                            "Unexpected request fields on the approval channel")
+                    validate_reason(event.get("reason"))
+                else:
+                    require("reason" not in event, "Unexpected agent request")
                 challenge = event.pop("challenge")
                 require(re.fullmatch(r"APPROVE [0-9a-f]{12}", challenge), "Invalid challenge")
                 self.deadline = time.monotonic() + min(180, event["until"] - time.time())
                 self.challenge, self.pending = challenge, secrets.token_hex(16)
             elif kind == "decision":
+                require(event["decision"] in ("approved", "declined", "timeout"), "Invalid approval result")
                 if self.automated and event["decision"] == "timeout" and self.pending:
                     # A silent timeout has no browser reply carrying the automated flag.
                     self.events[0]["mode"] = "dashboard"
                 self.clear()
+            elif kind == "unused":
+                reason = UNUSED_REASONS[self.scenario]
+                trigger, closed = event["revokeAtMs"], event["closedMs"]
+                require([e["type"] for e in self.events[-3:]] == ["waiting", "revoking", "revoked"]
+                        and event["reason"] == self.events[-1]["reason"] == self.events[-2]["reason"] == reason
+                        and event["uid"] == self.events[0]["uid"] and event["spent"] is False
+                        and type(event["status"]) is type(event["remaining"]) is type(event["hits"]) is int
+                        and event["layer"] == "clawtrim" and event["status"] == 403
+                        and event["remaining"] == event["hits"] == 0
+                        and all(type(ms) in (int, float) and math.isfinite(ms) for ms in (trigger, closed))
+                        and 0 < trigger <= closed, "Invalid unused grant evidence")
             require("challenge" not in event, "Unexpected approval material")
             self.events.append(event)
             self.update()
+
+    def outcome(self, audited):
+        decision = next(e["decision"] for e in audited if e["type"] == "decision")
+        unused = any(e["type"] == "unused" for e in audited)
+        if decision != "approved":
+            require(not unused, "Unused grant without approval")
+            return decision
+        if self.scenario == "normal":
+            return "verified"
+        # A verified revocation is distinct from a verified history read.
+        reads = [e for e in audited if e["type"] == "read"]
+        require(unused and not any(e["type"] == "consumed" for e in audited)
+                and [e["stage"] for e in reads] == ["before", "other", "after"]
+                and all(e["status"] == e["write"] == 403 and e["hits"] == 0 for e in reads)
+                and reads[-1]["layer"] == "openshell" and reads[-1]["uid"] == audited[0]["uid"]
+                and reads[-1]["hash"] == reads[0]["hash"], "Missing verified unused-grant checks")
+        return "unused"
 
     def run(self):
         outcome = "failed"
@@ -138,6 +188,8 @@ class HistoryMonitor:
                         return
                     self.channel = host
                 launch = SINGLE_LAUNCH if self.single else LAUNCH
+                if self.scenario in UNUSED_REASONS:
+                    launch = (*SINGLE_LAUNCH[:-1], "--dashboard-" + self.scenario)
                 with subprocess.Popen((*launch, str(fd)), cwd=self.root, pass_fds=(fd,),
                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL, start_new_session=True) as proc:
@@ -146,18 +198,18 @@ class HistoryMonitor:
                         with host.makefile("rb") as stream:
                             while line := stream.readline(8192):
                                 require(line.endswith(b"\n"), "Incomplete dashboard event")
-                                self.receive(json.loads(line))
+                                self.receive(json.loads(line, object_pairs_hook=_unique))
                                 problem = "task"
                     finally:
                         host.close()
                     code = proc.wait()
-            require(code == 0 and self.events and self.events[-1]["type"] == "closed",
+            require(code == 0 and self.events and self.events[-1]["type"] == "closed"
+                    and self.events[-1].get("verified") is True,
                     "Incomplete history run")
             problem = "verification"
             audited = self.replay(run=self.events[0]["run"])
             require(comparable(audited) == comparable(self.events), "Live and audited events disagree")
-            decision = next(e["decision"] for e in audited if e["type"] == "decision")
-            outcome = "verified" if decision == "approved" else decision
+            outcome = self.outcome(audited)
         except Exception as exc:
             print("History job failed", problem, type(exc).__name__, flush=True)
         finally:

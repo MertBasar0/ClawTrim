@@ -1,8 +1,28 @@
 /* The single-use view shares the receipt, controls and clock with /history. */
+.actions {flex:none}
+.scenario {position:relative}
+.scenario span {position:absolute;left:12px;top:3px;pointer-events:none;font:520 10px Geist,Arial,sans-serif;color:var(--dim)}
+#scenario {cursor:pointer;border:1px solid #313a47;background:#11161d;color:var(--text);color-scheme:dark;
+  height:42px;min-width:145px;padding:11px 7px 0;border-radius:9px;font:570 13px Geist,Arial,sans-serif}
+#scenario:enabled:hover {border-color:#66758a}
+#scenario:disabled {cursor:default;color:#c6d2df;opacity:1}
+#info.exercise {display:block}
+#versions:has([data-proof]) {gap:3px}
+[data-proof] {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#b8c4d4}
+[data-proof] b {font:550 13px var(--mono);color:var(--text)}
+[data-proof=usage] {margin-bottom:4px;border-bottom:1px solid var(--line);padding-bottom:6px}
+[data-proof=usage] b {font-size:18px;color:var(--accent)}
 .quota {display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#c1ccdb}
 #remaining {font:600 13px var(--mono);border-radius:5px;padding:0 6px;background:#25303c;color:var(--text)}
 #remaining[data-available=true] {color:var(--mint);background:#15372e}
 #uid {color:var(--mint)}
+.left h2 {font-size:clamp(14px,1.22vw,18px)}
+#requestNote {border-left:3px solid var(--lav);border-radius:0 7px 7px 0;background:#211f31;
+  padding:9px 12px;margin-bottom:12px;min-width:0}
+#requestReason {font-size:14px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+#reasonNotice {display:block;margin-top:4px;color:#cbbfff;font-size:12px;font-weight:520}
+.left:has(#requestNote:not([hidden])) h2 {margin-block:12px 8px}
+.left:has(#requestNote:not([hidden])) .scope {font-size:12px;margin-block:8px 11px}
 .gateFoot {gap:2px}
 .gauge {width:clamp(156px,21vh,221px)}
 .triptych {min-height:clamp(290px,39vh,392px)}
@@ -29,6 +49,12 @@ tr[data-stage=other][data-state=measured] .board {color:var(--amber)}
 #attempts .http {min-width:66px}
 .write .http.block {color:#e9acaf;background:none}
 @media(min-width:751px) and (max-height:829px) {
+  #requestNote {padding:6px 9px;margin-bottom:7px}
+  #requestReason {font-size:13px}
+  #reasonNotice {font-size:11px;margin-top:2px}
+  .left:has(#requestNote:not([hidden])) h2 {margin-block:7px}
+  .left:has(#requestNote:not([hidden])) .target {margin-top:6px}
+  .left:has(#requestNote:not([hidden])) .code {padding-block:6px}
   .triptych {min-height:284px}
   .side,.gate {padding-block:14px}
   .gauge {width:clamp(137px,21vh,170px)}
@@ -41,6 +67,11 @@ tr[data-stage=other][data-state=measured] .board {color:var(--amber)}
   .scope {margin-bottom:8px}
 }
 @media(min-width:751px) and (max-height:700px) {
+  .left:has(#requestNote:not([hidden])) {padding-block:7px}
+  .left:has(#requestNote:not([hidden])) h2 {margin-block:5px}
+  .left:has(#requestNote:not([hidden])) .scope {margin-block:5px 7px}
+  .left #controls button {height:36px}
+  footer {min-height:23px}
   .triptych {min-height:245px}
   .gate,.side {padding-block:11px}
   .gauge {width:130px}
@@ -54,6 +85,9 @@ tr[data-stage=other][data-state=measured] .board {color:var(--amber)}
   #evidence {margin-top:9px}
 }
 @media(max-width:1150px) {
+  .actions {gap:7px}
+  .actions button {padding-inline:11px}
+  #scenario {min-width:126px}
   tbody th:before {display:none}
   td.board {font-size:11px}
   .gateFoot {gap:2px}
@@ -61,6 +95,8 @@ tr[data-stage=other][data-state=measured] .board {color:var(--amber)}
   .long {display:none}
 }
 @media(max-width:970px) {
+  [data-proof],[data-proof] b {font-size:11px}
+  [data-proof=usage] b {font-size:16px}
   .claw-nav {margin-left:10px;gap:1px}
   .claw-nav a {font-size:12px;padding-inline:7px}
   .tools {gap:6px}
@@ -72,6 +108,16 @@ tr[data-stage=other][data-state=measured] .board {color:var(--amber)}
   .gauge {max-width:165px}
 }
 @media(max-width:750px) {
+  #requestNote, .left:has(#requestNote:not([hidden])) :is(h2,.scope) {margin:0}
+  #requestReason {font-size:13px}
+  #reasonNotice {font-size:11px}
+  .actions {display:grid;grid-template-columns:1fr auto 1fr}
+  .actions button {padding-inline:5px}
+  #scenario {min-width:0;height:36px;font-size:12px;padding:10px 3px 0}
+  .scenario span {top:2px;left:7px;font-size:9px}
+  #versions:has([data-proof]) {grid-template-columns:1fr 1fr;gap:4px 16px}
+  [data-proof] {gap:5px}
+  [data-proof=usage] {grid-column:1/-1;margin:0;padding-bottom:3px}
   th,td {height:32px}
   .gauge {width:105px}
   .gate,.side {padding:9px 12px}
@@ -91,7 +137,12 @@ tr[data-stage=other][data-state=measured] .board {color:var(--amber)}
   th,td,td.layer,td.hits,td.remaining,thead th,thead th:first-child {font-size:11px}
   td.layer {letter-spacing:-.2px}
 }
+@media(max-width:470px) {
+  #versions:has([data-proof]) {grid-template-columns:1fr;gap:1px}
+}
 @media(max-width:411px) {
+  #scenario {font-size:11px}
+  .actions button {font-size:11px}
   th,td,td.layer,td.hits,td.remaining,thead th,thead th:first-child {font-size:10.5px}
   .gate {gap:2px 4px}
   .bar #full {display:none}

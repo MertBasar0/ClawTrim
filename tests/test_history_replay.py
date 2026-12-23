@@ -79,6 +79,7 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(events[0]["run"], RUN)
         self.assertEqual(events[0]["mode"], "scripted-test")
         self.assertEqual(events[3]["until"], 1797840184)
+        self.assertNotIn("reason", events[3])
         self.assertEqual(events[5]["ts"], 1797840007)
         self.assertEqual(events[5]["until"], 1797840096)
         self.assertAlmostEqual(events[7]["ts"], 1797840009.2)
@@ -91,6 +92,23 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual([r["stage"] for r in reads if "versions" in r], ["during"])
         self.assertTrue(events[-1]["verified"])
         self.assertNotIn("secret", json.dumps(events))
+
+    def test_single_request_replay_keeps_exact_text_and_omits_the_call_id(self):
+        name = RUN.replace("-history-", "-single-")
+        path = bundle(self.root, name, "declined", "dashboard")
+        report = self.verify(path) | {"other": "ct-aaaaaaaaaaaa"}
+        approval = json.loads((path / "approval/decision.json").read_text())
+        reason = 'Compare the latest "rollout" changes.  Show both revisions.'
+        with patch("lab.single_verify.verify", return_value=report):
+            legacy = recording(self.root, name, single=True)
+            self.assertNotIn("reason", legacy[3])
+            save(path, "approval/decision", dict(approval, reason=reason, request_call="secret"))
+            events = recording(self.root, name, single=True)
+            self.assertEqual(events[3], dict(legacy[3], reason=reason))
+            self.assertNotIn("secret", json.dumps(events))
+            save(path, "approval/decision", dict(approval, reason=reason + "\n", request_call="secret"))
+            with self.assertRaises(ValueError):
+                recording(self.root, name, single=True)
 
     def test_unapproved_runs_require_an_explicit_name_and_never_show_a_grant(self):
         bundle(self.root, NEXT, "timeout", "terminal")

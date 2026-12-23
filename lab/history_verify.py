@@ -68,7 +68,9 @@ def verify(directory, *, single=False):
     validate(setup["policy"], sandbox["name"], ip, BASE)
     validate(read("closed"), sandbox["name"], ip, ())
     approval = read("approval/decision")
-    require(("uses" in approval) == single and ("other" in report) == single, "Wrong approval mode")
+    require(("uses" in approval) == single and ("other" in report) == single
+            and (single or not {"reason", "request_call"}.intersection(approval))
+            and (single or not {"unused", "scenario"}.intersection(report)), "Wrong approval mode")
     first, last = read("before"), read("after")
     require(report["session"] == first["agent"]["session"] == last["agent"]["session"]
             and approval["session"] == first["agent"]["session_key"] == last["agent"]["session_key"]
@@ -77,16 +79,30 @@ def verify(directory, *, single=False):
             and approval["uid"] == truth["uid"] == report["uid"]
             and approval["version"] == first["policy"]["version"]
             and approval["policy_hash"] == first["policy"]["hash"]
-            and approval["added"] == [history.TOOL] and approval["ttl"] == 90
+            and approval["added"] == [history.TOOL]
+            and approval["ttl"] == (45 if single and report.get("scenario") == "expiry" else 90)
             and approval["source"] == report["mode"] in ("terminal", "dashboard", "dashboard-test", "scripted-test")
             and approval["decision"] == report["decision"] in ("approved", "declined", "timeout")
             and first["policy"]["hash"] == setup["policy"]["hash"]
             and read("closed")["version"] > last["policy"]["version"],
             "Invalid session or approval scope")
-    if approval["decision"] == "approved":
+    if single and "unused" in report:
+        # Full agent, timer, gate and host-probe reconciliation in single_verify.
+        rows = [first, last]
+        receipt = read("approval/revocation")
+        middle = read("other")
+        require(approval["decision"] == "approved" and receipt == report["revocation"]
+                and "sequence" not in report and "result" not in report
+                and first["policy"]["policy"] == last["policy"]["policy"]
+                and middle["policy"]["policy"] == {**first["policy"]["policy"],
+                    "network_policies": middle["policy"]["policy"]["network_policies"]},
+                "Unexpected history result or policy changes after unused grant")
+        check_receipt(approval, receipt, first["policy"], middle["policy"], last["policy"],
+                      {"exit": "agent-exit", "expiry": "expired"}[report["scenario"]])
+    elif approval["decision"] == "approved":
         middle = read("during")
         rows = [first, middle, last]
-        result = history_audit.verify_sequence(rows, truth, sandbox, ip)
+        result = history_audit.verify_sequence(rows, truth, sandbox, ip, single=single)
         receipt = read("approval/revocation")
         check_receipt(approval, receipt, first["policy"], middle["policy"], last["policy"], "completed")
         require(report["sequence"] == result and report["result"] == history.expected(truth)
@@ -94,7 +110,7 @@ def verify(directory, *, single=False):
     else:
         rows = [first, last]
         for row, phase in zip(rows, ("before", "after")):
-            history_audit.verify(row, truth, sandbox, ip, BASE, agent=True)
+            history_audit.verify(row, truth, sandbox, ip, BASE, agent=True, single_stage=phase if single else None)
             require(row["agent"]["phase"] == phase, "Wrong denied phase")
         require(first["policy"] == last["policy"]
                 and first["agent"]["seq"][-1] < last["agent"]["seq"][0]

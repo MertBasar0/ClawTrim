@@ -13,12 +13,33 @@ const { chromium } = require(require.resolve("playwright-core", {
 const read = async name => JSON.parse(await readFile(new URL("../docs/" + name, import.meta.url), "utf8"));
 const operator = await read("single-use.json");
 const controls = await read("history-failures.json");
+const comparison = await read("scope-comparison.json");
+const unused = await read("unused-grants.json");
+const operatorUnused = await read("operator-unused.json");
+assert.equal(operatorUnused.mode, "dashboard");
+assert.deepEqual(operatorUnused.cases.map(c => [c.id, c.run, c.request.ttl, c.receipt.reason]), [
+  ["operator-exit", "d0d72b64", 90, "agent-exit"],
+  ["operator-expired", "3ae0d207", 45, "expired"],
+]);
+const unspent = new Map();
+for (const data of [operatorUnused, unused]) {
+  for (const item of data.cases) {
+    // The scripted controls share a sandbox, while each operator run has its own.
+    const manual = data === operatorUnused;
+    const { run, uid, other } = manual ? item : data;
+    unspent.set(item.id, { ...item, manual, run, uid, other, model: data.model });
+  }
+}
 const cases = new Map([["operator", operator.probes]]);
+for (const [id, item] of unspent) cases.set(id, item.probes);
 for (const { id, active, closed } of controls.cases) {
   cases.set(id, active ? [{ ...active, stage: "active" }, { ...closed, stage: "closed" }] :
     [{ ...closed, stage: "closed" }]);
 }
-assert.deepEqual([...cases.keys()], ["operator", "declined", "timeout", "task-error", "expired", "owner-lost"]);
+assert.deepEqual([...cases.keys()], [
+  "operator", "operator-exit", "operator-expired", "unused-exit", "unused-expired",
+  "declined", "timeout", "task-error", "expired", "owner-lost",
+]);
 const shots = process.env.CLAWTRIM_UI_SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const dir = await mkdtemp(join(tmpdir(), "ClawTrim offline "));
@@ -44,7 +65,9 @@ try {
   const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', "content");
   assert.match(csp, /connect-src 'none'/);
   assert.match(csp, /script-src 'sha256-/);
-  assert.equal(await page.locator("a[data-case]").count(), 6);
+  assert.equal(await page.locator("a[data-case]").count(), 12);
+  assert.deepEqual(JSON.parse(await page.textContent("#unusedData")), unused);
+  assert.deepEqual(JSON.parse(await page.textContent("#operatorUnusedData")), operatorUnused);
   assert.equal(await page.locator("form,button#run,button#approve,button#decline").count(), 0);
   const choice = id => page.locator('a[data-case="' + id + '"]');
   const current = () => page.locator('button[aria-current=step]').getAttribute("data-step");
@@ -55,12 +78,17 @@ try {
   };
   const final = async id => {
     await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor();
+    assert.equal(await page.locator("#comparison").isVisible(), false);
+    assert.equal(await page.locator("#unused").isVisible(), unspent.has(id));
+    assert.equal(await page.locator("#checks").isVisible(), true);
     assert.equal(await page.locator("a[data-case][aria-current=page]").count(), 1);
     assert.equal(await current(), "check");
     assert.equal(await button(), "Replay");
-    const source = (await page.innerText("#source")).toLowerCase();
-    assert.match(source, id === "operator" ? /operator/ : /scripted/);
-    assert.ok(source.includes(id === "operator" ? "622ad2b8" : "8b17a9e4"), source);
+    const source = (await page.textContent("#source")).toLowerCase();
+    const item = unspent.get(id);
+    assert.match(source, id === "operator" || item?.manual ? /operator/ : /scripted/);
+    const run = id === "operator" ? "622ad2b8" : item?.run ?? "8b17a9e4";
+    assert.ok(source.includes(run), source);
     const rows = await page.locator("#probes tr").evaluateAll(items => items.map(row => [
       row.dataset.stage, ...["status", "hits", "write"].map(field =>
         Number(row.querySelector("td." + field).innerText.match(/\d+/)?.[0])),
@@ -75,6 +103,39 @@ try {
       const body = (await page.innerText("body")).toLowerCase();
       assert.match(body, /one dashboard/);
       for (const value of ["ct-99e558a36aff", "ct-aaadb6c17a25", "1.17 s"]) assert.ok(body.includes(value), value);
+    } else if (item) {
+      const { receipt, gate, uid, other } = item;
+      if (item.manual) {
+        assert.equal(source, "openclaw · operator approval · " + run);
+        assert.equal(await page.textContent("#checksTitle"), "Access checks");
+        assert.equal(await page.textContent("#closeTime"), (gate.closedMs / 1000).toFixed(4) + " s");
+        assert.doesNotMatch(await page.textContent("#footnote"), /scripted/i);
+      } else {
+        assert.match(source, /openclaw.*scripted approval/);
+      }
+      assert.equal(await page.textContent("#limit"), item.request.ttl + " s limit");
+      assert.equal(await page.locator("#flow").isVisible(), false);
+      assert.equal(await page.textContent("#usedCount"), "0 / 1");
+      assert.equal(await page.textContent("#grantState"), "No access left");
+      assert.match(await page.textContent("#outcome"), /Gate closed · HTTP 403/);
+      if (item.manual) {
+        assert.equal(await page.textContent("#stats small:first-child"), "At rollback");
+        assert.match(await page.textContent("#outcome"), /Findings 3 → 3/);
+      }
+      assert.deepEqual(await page.locator("#stats strong").allTextContents(), [
+        item.manual && receipt.reason === "expired" ? "Waiting" : "Exited",
+        "v" + receipt.restored_version, (receipt.rollback_ms / 1000).toFixed(4) + " s", "0 GETs",
+      ]);
+      assert.equal(await page.textContent("#armTime"), (gate.armedMs / 1000).toFixed(4) + " s");
+      assert.equal(await page.textContent("#revokeTime"), (receipt.revoke_at_ms / 1000).toFixed(4) + " s");
+      const elapsed = Number(await page.getAttribute("#grantClock rect.elapsed", "width"));
+      assert.ok(Math.abs(elapsed - Math.min(1000, 1000 * receipt.revoke_at_ms / gate.deadlineMs)) < 1e-6);
+      assert.equal(elapsed < 1000, receipt.reason === "agent-exit");
+      assert.deepEqual(rows, [["before", 403, 0, 403], ["other", 403, 0, 403], ["after", 403, 0, 403]]);
+      assert.deepEqual(await page.locator("#probes td.uid").allTextContents(), [uid, other, uid]);
+      assert.deepEqual(await page.locator("#probes .native").allTextContents(), ["Deny", "Allow", "Deny"]);
+      assert.deepEqual(await page.locator("#probes .gate").allTextContents(), ["—", "Wrong ID", "—"]);
+      assert.ok(await page.locator("#track").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     } else {
       assert.doesNotMatch(await page.innerText("body"), /ct-99e558a36aff|ct-aaadb6c17a25/i);
       assert.deepEqual(rows.at(-1), ["closed", 403, 0, 403]);
@@ -94,9 +155,81 @@ try {
     const detail = await trace.textContent();
     assert.match(detail, /UTC/);
     for (const probe of cases.get(id)) assert.ok(detail.includes(probe.hash), id + " policy " + probe.version);
+    if (unspent.has(id)) {
+      const { receipt, probes, gate, agent, uid, other, model, manual, execs } = unspent.get(id);
+      if (manual) {
+        assert.equal(execs, 8);
+        assert.ok(detail.includes(execs + " sandbox commands"));
+        assert.match(detail, /diagnos/i);
+        assert.ok(detail.includes("+" + agent.readyMs + " ms"));
+      }
+      for (const value of [uid, other, model, receipt.reason, "wrong-uid",
+        "ClawTrim · closed · HTTP 403", "+" + gate.closedMs + " ms", "+" + agent.exitMs + " ms",
+        probes[0].before + " → " + probes.at(-1).after]) {
+        assert.ok(detail.includes(value), id + " missing " + value);
+      }
+      assert.ok(await trace.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
     await widthCheck(id + " trace");
     await page.keyboard.press("Escape");
     await trace.waitFor({ state: "hidden" });
+  }
+  async function compare(id, runIndex, inspectTrace = false) {
+    const run = comparison.runs[runIndex], paired = id === "concurrent";
+    await page.locator('a[data-case="' + id + '"][aria-current=page]').waitFor();
+    assert.equal(await page.locator("#checks").isVisible(), false);
+    assert.equal(await page.locator("#flow").isVisible(), false);
+    assert.equal(await page.locator("#unused").isVisible(), false);
+    assert.equal(await page.locator("#comparison").isVisible(), true);
+    assert.equal(await page.locator("#runChoice [aria-pressed=true]").textContent(), "Run " + (runIndex+1));
+    assert.equal(await page.textContent("#source"), "Scripted MCP · " + run.run);
+    assert.equal(await current(), paired ? "results" : "repeat");
+    assert.equal(await button(), "Replay");
+    const limit = Math.ceil(Math.max(...[run.native,run.scoped].flatMap(a => a.pair.calls.map(c => c.endNs))) / 2e6)*2e6;
+    for (const [name,arm] of [["native",run.native],["scoped",run.scoped]]) {
+      const panel = page.locator("#" + name + "Arm");
+      const probes = paired ? [arm.pair] : [arm.other,arm.first,arm.repeat];
+      const first = probes[0].before, last = probes.at(-1).after;
+      assert.deepEqual(await panel.locator(".http").allTextContents(),
+        probes.flatMap(p => p.calls.map(c => "HTTP " + c.status)));
+      assert.equal(await panel.locator(".counter code").textContent(), first+" → "+last);
+      assert.equal(await panel.locator(".counter strong").textContent(), name === "scoped" ? "1 GET" : paired ? "2 GETs" : "3 GETs");
+      if (paired) {
+        const calls = arm.pair.calls;
+        const start = Math.max(...calls.map(c => c.startNs)), end = Math.min(...calls.map(c => c.endNs));
+        assert.ok(end > start);
+        assert.equal(await panel.locator(".axis strong").textContent(), ((end-start)/1e6).toFixed(3)+" ms overlap");
+        const bars = await panel.locator(".timeline rect:not(.gridmark)").evaluateAll(nodes =>
+          nodes.map(n => [n.getAttribute("class"), Number(n.getAttribute("x")), Number(n.getAttribute("width"))]));
+        assert.deepEqual(bars, [["common", start*1000/limit, (end-start)*1000/limit],
+          ...calls.map(c => [c.status === 200 ? "forwarded" : "refused", c.startNs*1000/limit, (c.endNs-c.startNs)*1000/limit])]);
+        const clear = await panel.evaluate(el => {
+          const bars = el.querySelectorAll("rect.forwarded,rect.refused");
+          return [...el.querySelectorAll(".clients b")].every((b,i) =>
+            bars[i].getBoundingClientRect().bottom <= b.getBoundingClientRect().top);
+        });
+        assert.ok(clear, "Chart labels overlap measured bars at " + page.viewportSize().width);
+      } else {
+        assert.deepEqual(await panel.locator(".call code").allTextContents(), ["B","A","A"]);
+        if (name === "scoped") assert.deepEqual(await panel.locator(".call small").allTextContents(),
+          ["Wrong ID","Forwarded","Use spent"]);
+      }
+    }
+    assert.ok(await page.locator("#track").evaluate(el => el.scrollWidth <= el.clientWidth+1));
+    await widthCheck(id);
+    if (inspectTrace) {
+      await page.click("#compareTrace");
+      const trace = page.locator("dialog#trace[open]");
+      const detail = await trace.textContent();
+      for (const value of [run.A,run.B,run.run,"UTC","create_folder","list_dashboard_versions"]) assert.ok(detail.includes(value));
+      for (const arm of [run.native,run.scoped]) {
+        for (const probe of Object.values(arm)) assert.ok(detail.includes(probe.hash));
+        if (paired) assert.ok(detail.includes((arm.pair.overlapNs/1e6).toFixed(6)+" ms"));
+      }
+      assert.ok(await trace.evaluate(d => d.scrollWidth <= d.clientWidth + 1));
+      await page.keyboard.press("Escape");
+      await trace.waitFor({state:"hidden"});
+    }
   }
   await final("operator");
   await inspect("operator");
@@ -108,7 +241,7 @@ try {
     }
     titles.add(await page.innerText("#title"));
   }
-  assert.equal(titles.size, 6);
+  assert.equal(titles.size, cases.size);
   await page.goBack();
   await final("expired");
   await page.goForward();
@@ -136,6 +269,7 @@ try {
   ]) {
     await page.click('button[data-step="' + step + '"]');
     assert.equal(await current(), step);
+    if (step === "request") assert.match(await page.innerText("#story"), /ClawTrim prepared a request/);
     assert.equal(await button(), "Resume");
     assert.equal(await page.locator("#probes .status:not(.pending)").count(), attempts);
     assert.equal(await page.innerText("#stats div:nth-child(3) strong"), String(uses));
@@ -154,26 +288,117 @@ try {
   assert.equal(await button(), "Pause");
   await page.clock.runFor(31000);
   await final("expired");
+  for (const [id, item] of unspent) {
+    await page.goto(url + "#" + id);
+    await page.reload();
+    await final(id);
+    const exits = item.receipt.reason === "agent-exit";
+    const stages = [["approval", 1], ["other", 2]];
+    if (item.manual) stages.push(["wait", 2]);
+    stages.push(["trigger", 2], ["revoke", 2]);
+    assert.deepEqual(await page.locator("#track button").evaluateAll(nodes => nodes.map(n => n.dataset.step)),
+      ["request", ...stages.map(([key]) => key), "check"]);
+    await page.click("#play");
+    assert.equal(await current(), "request");
+    assert.equal(await page.textContent("#grantState"), "No access yet");
+    assert.equal(await page.locator("#stats strong").first().textContent(), "—");
+    if (item.manual) assert.equal(await page.textContent("#closeTime"), "—");
+    for (const [step, probes] of stages) {
+      await page.click('button[data-step="' + step + '"]');
+      assert.equal(await current(), step);
+      assert.equal(await button(), "Resume");
+      assert.equal(await page.locator("#probes .status:not(.pending)").count(), probes);
+      assert.equal(await page.textContent("#usedCount"), "0 / " + item.request.uses);
+      const active = step !== "trigger" && step !== "revoke";
+      assert.equal(await page.textContent("#grantState"), active ? "1 read available" :
+        step === "trigger" ? "Revoking" : "No access left");
+      const running = item.manual && (step === "approval" || step === "other");
+      const agentState = running ? "Running" : !active && exits ? "Exited" : "Waiting";
+      assert.equal(await page.locator("#stats strong").first().textContent(), agentState);
+      if (item.manual) {
+        assert.equal(await page.textContent("#closeTime"), active ? "—" : (item.gate.closedMs / 1000).toFixed(4) + " s");
+        assert.doesNotMatch(await page.textContent("#story"), /scripted/i);
+        assert.doesNotMatch(await page.textContent("#outcome"), /Gate closed · HTTP 403/);
+        if (step === "wait") {
+          const elapsed = Number(await page.getAttribute("#grantClock rect.elapsed", "width"));
+          assert.ok(Math.abs(elapsed - 1000 * item.agent.readyMs / item.gate.deadlineMs) < 1e-6);
+        }
+      }
+    }
+    await page.click("#restart");
+    await page.clock.runFor(31000);
+    await final(id);
+    await page.click("#switchUnused");
+    await final((item.manual ? "operator-" : "unused-") + (exits ? "expired" : "exit"));
+  }
+  await choice("compare").press("Enter");
+  await compare("compare",0,true);
+  await page.click("#play");
+  assert.equal(await current(), "other");
+  assert.equal(await page.textContent("#scopedArm .counter strong"),"0 GETs");
+  await page.clock.runFor(2800);
+  assert.equal(await current(),"first");
+  assert.equal(await page.textContent("#nativeArm .counter strong"),"2 GETs");
+  await page.click("#switchView");
+  await page.clock.fastForward(30000);
+  await compare("concurrent",0,true);
+  await page.click("#play");
+  assert.equal(await current(),"sent");
+  assert.equal(await page.locator(".timeline .common").count(),0);
+  await page.clock.runFor(2800);
+  assert.equal(await current(),"overlap");
+  assert.equal(await page.locator(".timeline .common").count(),2);
+  await page.click("#play");
+  await page.clock.fastForward(12000);
+  assert.equal(await current(),"overlap");
+  await page.click("#play");
+  await page.clock.runFor(3000);
+  await compare("concurrent",0);
+  await page.click("#runChoice button:last-child");
+  await compare("concurrent",1,true);
+  await page.click("#switchView");
+  await compare("compare",1);
+  await page.goBack();
+  await compare("concurrent",1);
+  await page.reload();
+  await compare("concurrent",0);
+  await page.click("#play");
+  await select("operator");
+  await page.clock.fastForward(30000);
+  await final("operator");
   await page.clock.resume();
 
   for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844], [320, 667]]) {
     await page.setViewportSize({ width, height });
     for (const id of cases.keys()) {
       await select(id);
-      if (shots && ["operator", "expired"].includes(id)) {
+      if (shots && (unspent.has(id) || ["operator", "expired"].includes(id))) {
         await page.screenshot({ path: join(shots, id + "-" + width + ".png"), fullPage: true });
       }
+      if (width === 320 && unspent.has(id)) await inspect(id);
     }
     if (width === 320) await inspect("owner-lost");
+    for (const id of ["compare","concurrent"]) {
+      await choice(id).click();
+      for (const k of [0,1]) {
+        await page.locator("#runChoice button").nth(k).click();
+        await compare(id,k,width === 320);
+        if (shots) {
+          await page.evaluate(() => window.scrollTo(0,0));
+          await page.screenshot({ path: join(shots,id+"-run"+(k+1)+"-"+width+".png"), fullPage:true });
+        }
+      }
+    }
     await page.click("#verify");
     await page.locator("dialog#verification[open] #integrity[data-state=verified]").waitFor();
+    assert.match(await page.innerText("#integrity"), /All 5 digests match.*7 recorded runs/);
     assert.ok((await page.innerText("#verification")).includes("python3 -B -m lab.export_single --check"));
     await widthCheck("verification");
     await page.keyboard.press("Escape");
     await page.locator("dialog#verification").waitFor({ state: "hidden" });
   }
   // Alter only the detached page in memory. Each recording must be checked independently.
-  for (const id of ["operatorData", "failureData"]) {
+  for (const id of ["operatorData", "failureData", "comparisonData", "unusedData", "operatorUnusedData"]) {
     await page.evaluate(id => { document.getElementById(id).textContent += " "; }, id);
     await page.click("#verify");
     await page.locator("dialog#verification[open] #integrity[data-state=failed]").waitFor();
@@ -184,7 +409,7 @@ try {
     }, id);
   }
   assert.deepEqual(errors, []);
-  console.log("PASS · isolated HTML, six recorded cases, playback, selection, probe evidence, integrity and mobile");
+  console.log("PASS · isolated HTML, twelve views, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
 } finally {
   await browser?.close();
   await rm(dir, { recursive: true, force: true });

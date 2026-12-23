@@ -32,6 +32,7 @@ jobs:
           python -B -m lab.export_replay --check
           python -B -m lab.export_history --check
           python -B -m lab.export_single --check
+          python -B -m lab.agent_request --check
           python -B -m lab.export_policy_review --check
           (cd evidence/20261218T030602Z && sha256sum -c SHA256SUMS)
       - name: Replay the recorded six-to-three policy change
@@ -49,7 +50,9 @@ jobs:
             tests.test_enforcement tests.test_optimizer tests.test_policy_review \
             tests.test_export_replay tests.test_export_history tests.test_export_policy_review \
             tests.test_history_failures tests.test_single_projection tests.test_export_single \
-            tests.test_scope_gate tests.test_verify_demo
+            tests.test_scope_gate tests.test_scope_projection tests.test_unused_projection \
+            tests.test_operator_unused tests.test_verify_demo tests.test_clawtrim_skill \
+            tests.test_access_request tests.test_agent_request tests.test_verify_submission
       - name: Run the full offline suite including Unix sockets and the watchdog
         if: runner.os == 'Linux'
         run: python -B -m unittest discover -s tests -v

@@ -12,7 +12,8 @@ from lab import dashboard, history, history_agent, history_audit, history_lease
 from lab.history_client import read_history
 from lab.history_replay import recording
 from lab.scope_gate import Grant
-from lab.single_verify import check_ticket
+from lab.single_verify import check_request, check_ticket, check_unused
+from lab.unused_run import task_for
 from test_history_lease import FileBox, SESSION, UID
 import test_history_audit
 
@@ -75,6 +76,39 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual([p.name for p in out.iterdir()], ["decision.json"])
             self.assertEqual(json.loads((out / "decision.json").read_text())["decision"], name)
 
+    @patch("lab.single_verify._events")
+    def test_request_reason_and_call_are_bound_even_after_a_decline(self, replay):
+        reason = "Compare the latest rollout revisions."
+        request = dict(tool=history.TOOL, dashboard=UID, reason=reason)
+        legacy = dict(commands=[{"id": "before-call"}], report={"error": "incomplete"})
+        turn = dict(legacy, request_version=1, report={"request": request})
+        report = dict(decision="declined", uid=UID)
+        base = dict(uid=UID, added=[history.TOOL], ttl=90, uses=1)
+        decision = dict(base, reason=reason, request_call="before-call")
+        event = dict(type="request", uid=UID, reason=reason, ttl=90, uses=1)
+        check_request(None, report, legacy, base)
+        replay.assert_not_called()
+        replay.return_value = [event]
+        check_request(None, report, turn, decision)
+        for changed in (dict(reason="Different recorded explanation."), dict(request_call="other-call"),
+                        dict(uid=OTHER), dict(added=["create_folder"])):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                check_request(None, report, turn, decision | changed)
+        for missing in (base, dict(base, reason=reason), dict(base, request_call="before-call")):
+            with self.subTest(missing=missing), self.assertRaises(RuntimeError):
+                check_request(None, report, turn, missing)
+        for unexpected in (decision, dict(base, reason=None), dict(base, request_call=None)):
+            with self.subTest(unexpected=unexpected), self.assertRaises(RuntimeError):
+                check_request(None, report, legacy, unexpected)
+        for scenario in ("exit", "expiry"):
+            with self.subTest(scenario=scenario), self.assertRaises(RuntimeError):
+                check_request(None, dict(report, scenario=scenario), turn, decision)
+        for altered in ([], [event, event], [dict(event, reason="Different recorded explanation.")],
+                        [dict(event, uid=OTHER)], [dict(event, ttl=91)], [dict(event, uses=2)]):
+            replay.return_value = altered
+            with self.subTest(events=altered), self.assertRaises(RuntimeError):
+                check_request(None, report, turn, decision)
+
     def test_ticket_binds_time_target_use_and_order(self):
         window = dict(until=100., version=4, hash="abc", uid=UID)
         clock = dict(started=10., granted=11., revoking=24.)
@@ -90,6 +124,52 @@ class ScopeTests(unittest.TestCase):
                     dict(events=[events[0], events[1], dict(events[2], result="allow")])):
             with self.subTest(bad=bad), self.assertRaises((ValueError, RuntimeError)):
                 check_ticket(window, ticket | bad, receipt, UID, rows, OTHER)
+
+    def test_unused_receipt_requires_an_idle_turn_and_independent_denials(self):
+        token = "b" * 32
+        command, prompt = task_for(token)
+        turn = dict(token=token, session_key=SESSION, session="same", prompt=prompt, provider="ollama",
+                    model=history_agent.agent.MODEL, sandboxed=True, stop="stop", tools=dict(tools=["exec"], calls=1),
+                    exit_code=0, commands=[dict(command=command, host="sandbox", exit_code=0, id="idle")],
+                    final=json.dumps({"idle": token}), observation={"idle": token}, seq=[9, 10, 11, 12],
+                    ready=20., release=22., exit=24.)
+        rows = [dict(started=t, finished=t + 1, before={history.TOOL: 2},
+                     agent=dict(commands=[dict(id=str(t))], seq=[seq, seq+3]))
+                for t, seq in [(5., 1), (13., 5), (64., 13)]]
+        host = dict(uid=UID, counts={history.TOOL: 2}, checked=63., result=dict(
+            calls=[dict(tool=history.TOOL, decision="deny", detail="closed")],
+            http_status=403, blocked=dict(layer="clawtrim", reason="closed")))
+        event = dict(result="wrong-uid", uid=OTHER, at=13.5)
+        for scenario, ttl, reason, trigger in (("exit", 90, "agent-exit", 23.), ("expiry", 45, "expired", 55.)):
+            clock = dict(started=10., granted=11., revoking=trigger, revoked=trigger + 1)
+            receipt = dict(monotonic=clock, agent_bound=16., ttl=ttl, reason=reason, policy_hash="abc",
+                           version=4, revoke_at_ms=(trigger - 10) * 1000)
+            if scenario == "exit":
+                receipt.update(agent_exit=trigger)
+            else:
+                turn.update(release=57., exit=59.)
+            report = dict(session="same", uid=UID, other=OTHER, scenario=scenario, revocation=receipt,
+                          unused=dict(reason=reason, uid=UID, spent=False, remaining=0, hits=0, status=403,
+                                      layer="clawtrim", revokeAtMs=receipt["revoke_at_ms"],
+                                      closedMs=receipt["revoke_at_ms"] + 100))
+            files = {"idle-agent": turn, "approval/host": host,
+                     "approval/window": dict(until=10 + ttl, uid=UID, hash="abc", version=4),
+                     "approval/gate": dict(started=12., closed=trigger + .1, until=10 + ttl,
+                                           uid=UID, spent=False, events=[event])}
+
+            def verify(bundle):
+                check_unused(bundle.__getitem__, report, dict(session=SESSION), rows)
+
+            verify(files)
+            for key, changed in (("idle-agent", dict(release=24.)), ("idle-agent", dict(session="new")),
+                                 ("approval/gate", dict(spent=True)), ("approval/gate", dict(closed=trigger - 1)),
+                                 ("approval/host", dict(checked=21.)), ("approval/host", dict(counts={history.TOOL: 3})),
+                                 ("approval/window", dict(until=101.))):
+                with self.subTest(scenario=scenario, changed=changed), self.assertRaises(RuntimeError):
+                    verify(files | {key: files[key] | changed})
+            report["unused"]["hits"] = False
+            with self.assertRaises(RuntimeError):
+                verify(files)
 
     def test_gate_denial_requires_tool_allow_and_zero_server_hits(self):
         fixture = test_history_audit.HistoryAuditTests()
@@ -135,7 +215,7 @@ class SingleMonitorTests(unittest.TestCase):
     def test_scope_and_tokens_cannot_cross_to_the_broader_flow(self):
         job = self.monitor.single
         request = dict(type="request", ttl=90, uses=1, uid=UID, challenge="APPROVE abcdef012345",
-                       until=time.time() + 180)
+                       reason="Compare the latest rollout revisions.", until=time.time() + 180)
         for invalid in (dict(uid=OTHER), dict(uses=True), dict(uses=2), dict(ttl=120)):
             with self.assertRaises(RuntimeError):
                 job.receive(request | invalid)

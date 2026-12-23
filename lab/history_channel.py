@@ -45,6 +45,8 @@ class Dashboard:
     def __call__(self, request):
         """Consume at most one bounded reply, never a previous or queued answer."""
         scope = {"uses": 1, "uid": request.uid} if request.single else {}
+        if request.reason is not None:
+            scope["reason"] = request.reason
         if (select.select([self], [], [], 0)[0]
                 or not self.emit("request", challenge=request.challenge,
                                  until=epoch(request.until), ttl=request.ttl, **scope)):

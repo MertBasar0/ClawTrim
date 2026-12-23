@@ -85,19 +85,58 @@ class HistoryAgentTests(unittest.TestCase):
                 "sandbox": meta["systemPromptReport"]["sandbox"], "tools": meta["toolSummary"],
                 "stop": meta["stopReason"], "final": self.final}
 
-    def attempt(self, phase="before", *, success=True, **options):
+    def attempt(self, phase="before", *, success=True, single=False, request_version=None, **options):
         path = self.lab / f"{phase}-{self.sequence}.json"
+        config = dict(single=single, request_version=request_version)
         with patch.object(history_agent, "_run", lambda *args: self.turn(*args, **options)):
             if success:
-                response = history_agent.invoke(self.key, IP, UID, phase, path, TRUTH)
+                response = history_agent.invoke(self.key, IP, UID, phase, path, TRUTH, **config)
                 self.assertEqual(response, json.loads(path.read_text()))
             else:
                 with self.assertRaisesRegex(ValueError, "History check failed"):
-                    history_agent.invoke(self.key, IP, UID, phase, path, TRUTH)
+                    history_agent.invoke(self.key, IP, UID, phase, path, TRUTH, **config)
         self.assertNotIn("hidden", path.read_text())
         evidence = json.loads(path.read_text())
         self.assertIs(evidence["passed"], success)
         return evidence
+
+    def test_request_is_bound_to_one_denied_exec_and_the_new_prompt(self):
+        request = {"tool": history.TOOL, "dashboard": UID, "reason": "I need the revisions to explain the rollout."}
+        self.final = json.dumps({"request": request})
+        turn = self.attempt(single=True, request_version=1)
+        self.assertEqual(turn["request_version"], 1)
+        self.assertNotIn(history.TOOL, turn["prompt"])
+        self.assertIn(self.command["command"], turn["prompt"])
+        self.assertEqual(turn["report"], {"request": request})
+        self.assertEqual(len(turn["commands"]), 1)
+        self.final = '{"error":"incomplete"}'
+        last = self.attempt("after", single=True)
+        self.assertNotIn("request_version", last)
+        self.assertEqual(last["prompt"], history_agent._prompt(self.command["command"], "after"))
+
+    def test_no_request_without_a_matching_denial_and_exact_proposal(self):
+        model = {"tool": history.TOOL, "dashboard": UID, "reason": "Explain the two latest rollout changes."}
+        for observation, proposal in ((ALLOWED, model), (BLOCKED, dict(model, uses=2)),
+                                      (BLOCKED, dict(model, dashboard="ct-123456789abd")),
+                                      (BLOCKED, dict(model, tool="create_folder")), (BLOCKED, None)):
+            # Each independent fake CLI here uses the same literal session ID.
+            self.db.execute("DELETE FROM transcript_events")
+            self.key, self.output = history_agent.new_session(), observation
+            self.final = json.dumps({"request": proposal} if proposal else {"error": "incomplete"})
+            with self.subTest(proposal=proposal):
+                turn = self.attempt(single=True, request_version=1, success=False)
+                self.assertFalse(turn["checks"]["report"])
+                self.assertNotIn("report", turn)
+                self.assertEqual(len(turn["commands"]), 1)
+
+    def test_legacy_and_wrong_phase_cannot_start_an_agent_request(self):
+        for phase, version, single in (("before", 1, False), ("before", True, True),
+                                       ("before", 2, True), ("after", 1, True)):
+            with self.subTest(phase=phase, version=version), patch.object(history_agent, "_run") as run:
+                with self.assertRaises(RuntimeError):
+                    history_agent.invoke(self.key, IP, UID, phase, self.lab / "turn.json", TRUTH,
+                                         single=single, request_version=version)
+                run.assert_not_called()
 
     def test_one_session_fresh_read_per_phase(self):
         first = self.attempt()
@@ -204,6 +243,25 @@ class HistoryAgentTests(unittest.TestCase):
         self.assertEqual(result["final"], self.final)
         self.assertEqual(saved.read_text(), "original")
         self.assertEqual(list(self.lab.glob("*.json")), [saved])
+
+    def test_synchronous_wait_notice_is_bound_to_idle_command_and_stdout(self):
+        token = "a" * 32
+        command = "python3 -I /sandbox/idle.py " + token
+        stdout = json.dumps({"idle": token})
+        notice = "Warning: continuation options are unavailable; running synchronously.\n\n\n\n"
+
+        def parse(cmd=command, prefix=notice, result=stdout):
+            assistant = dict(stopReason="toolUse", content=[dict(type="toolCall", name="exec", id="c",
+                             arguments=dict(host="sandbox", command=cmd))])
+            tool = dict(toolName="exec", toolCallId="c", details=dict(status="completed", exitCode=0,
+                        aggregated=result + "\n"), content=[dict(type="text", text=prefix + stdout)])
+            return history_agent._exec_pair(assistant, tool, cmd)[1]
+
+        self.assertEqual(parse(), {"idle": token})
+        for options in ({"cmd": self.command["command"]}, {"prefix": notice + "more\n"},
+                        {"prefix": "Unrelated warning\n"}, {"result": "{}"}):
+            with self.subTest(options=options), self.assertRaises((RuntimeError, ValueError)):
+                parse(**options)
 
     def test_only_transient_startup_without_a_session_can_retry(self):
         issue = subprocess.CalledProcessError(

@@ -36,12 +36,16 @@ class Grant:
             self.events = []
             return dict(uid=uid, started=self.started, until=self.until)
 
-    def close(self):
+    def close(self, *, only_unused=False):
         with self.lock:
+            if only_unused and self.uid is not None and self.spent:
+                # Keep the spent state for the retry probe. A racing request
+                # either took the one use or will see a closed grant.
+                return {"spent": True}
             receipt = None
             if self.uid is not None:
                 receipt = dict(uid=self.uid, started=self.started, until=self.until, closed=time.monotonic(),
-                               events=self.events)
+                               spent=self.spent, events=self.events)
             self.uid = None
             return receipt
 
@@ -161,6 +165,8 @@ def serve(upstream):
                     receipt = server.grant.arm(request["uid"], request["seconds"], request.get("deadline"))
                 elif request["op"] == "close":
                     receipt = server.grant.close()
+                elif request["op"] == "close-unused":
+                    receipt = server.grant.close(only_unused=True)
                 elif request["op"] == "spent":
                     receipt = server.grant.consumed()
                 else:

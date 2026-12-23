@@ -63,6 +63,50 @@ class HistoryAuditTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.verify(self.rows)
 
+    def test_request_requires_the_matching_before_turn_and_prompt(self):
+        turn = self.rows[0]["agent"]
+        request = {"tool": history.TOOL, "dashboard": self.truth["uid"],
+                   "reason": "Compare the latest rollout revisions."}
+        report = {"request": request}
+        legacy = deepcopy(turn)
+        turn.update(request_version=1, report=report, final=json.dumps(report),
+                    prompt=history_agent._prompt(self.command, "before", request_version=1))
+
+        def check(rows):
+            return history_audit.verify_sequence(rows, self.truth, self.sandbox, self.ip, single=True)
+
+        self.assertEqual([r["http_status"] for r in check(self.rows)], [403, 200, 403])
+        with self.assertRaises(RuntimeError):
+            self.verify(self.rows)  # Timed access still expects an incomplete response.
+        for version in (True, 1.0, "1", None, 0, 2):
+            with self.subTest(version=version), self.assertRaises(RuntimeError):
+                rows = deepcopy(self.rows)
+                rows[0]["agent"]["request_version"] = version
+                check(rows)
+        for mutate in [
+            lambda r: r[0]["agent"].pop("request_version"),
+            lambda r: r[0]["agent"].update(prompt=legacy["prompt"]),
+            lambda r: r[0]["agent"].update(final=legacy["final"]),
+            lambda r: r[0]["agent"]["report"]["request"].update(reason="Different recorded explanation."),
+            lambda r: r[0]["observation"]["calls"][0].update(tool="create_folder"),
+            lambda r: r[0]["observation"].update(http_status=200),
+            lambda r: r[1]["agent"].update(request_version=1),
+            lambda r: r[2]["agent"].update(request_version=1),
+        ]:
+            with self.subTest(line=mutate.__code__.co_firstlineno), self.assertRaises((RuntimeError, ValueError)):
+                rows = deepcopy(self.rows)
+                mutate(rows)
+                check(rows)
+        for fields in ({"tool": "create_folder"}, {"dashboard": "ct-fedcba987654"},
+                       {"uses": 1}, {"reason": "missing"}):
+            with self.subTest(fields=fields), self.assertRaises((RuntimeError, ValueError)):
+                rows = deepcopy(self.rows)
+                wrong = {"request": request | fields}
+                rows[0]["agent"].update(report=wrong, final=json.dumps(wrong))
+                check(rows)
+        self.rows[0]["agent"] = legacy
+        self.assertEqual(check(self.rows), self.verify(self.rows))
+
     def test_policy_and_server_evidence(self):
         for mutate in [
             lambda r: r["policy"].update(status="pending"),
