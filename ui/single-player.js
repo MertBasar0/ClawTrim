@@ -1,6 +1,7 @@
 // Read-only recordings with independent grants and clocks.
 const $ = id => document.getElementById(id);
 const shapes = {
+  game:"M8 5h8q4 0 5 6l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-6 5-6ZM6 10h4m-2-2v4m7-1h.2m2-2h.2",
   offline:"M3 4l18 16M4 12a11 11 0 0 1 3-2M2 8l2-1m5-2a17 17 0 0 1 13 3m-8 2a11 11 0 0 1 5 2M8 16q4-3 7 0m-3 4h.01",
   shield:"M12 2 21 5v6c0 5-4 9-9 11-5-2-9-6-9-11V5Z M8 12l3 3 5-6",
   terminal:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9l3 3-3 3m6 0h5",
@@ -49,6 +50,10 @@ const setup = event("setup"), request = event("request"), restored = event("revo
 const history = op.events.filter(e => e.type === "read");
 const revisions = history.find(e => e.stage === "during").versions;
 const budgetStart = (event("active").until - request.ttl) * 1000;
+// The read event timestamp includes the follow-up write probe. Use the relay's
+// monotonic offset for the decision clock, including the challenge and replay.
+const gateAt = read => op.gate.find(g => g.result === read.reason && g.uid === read.uid).atMs;
+const decisionTime = read => (budgetStart + gateAt(read)) / 1000;
 const stories = {
   declined: ["Request declined", "The test responder declined. OpenShell kept the original policy and blocked the read."],
   timeout: ["Late approval", "Approval arrived after the one-second deadline. ClawTrim ignored it and the policy stayed unchanged."],
@@ -75,11 +80,11 @@ function operatorCase() {
     step("approval", "Approval", 1, "Grant active",
       "The operator granted one read for up to " + request.ttl + " seconds. OpenShell blocked a direct connection to the MCP server.", grant.ts),
     step("other", "Other ID", 2, "Grant active",
-      "OpenShell allowed the tool. ClawTrim rejected the other dashboard ID and preserved the one read.", history[1].ts),
+      "OpenShell allowed the tool. ClawTrim rejected the other dashboard ID and preserved the one read.", decisionTime(history[1])),
     step("read", "Read", 3, "Grant used",
-      "ClawTrim spent the grant before forwarding the call. Both reported revisions matched Grafana.", history[2].ts),
+      "ClawTrim spent the grant before forwarding the call. Both reported revisions matched Grafana.", decisionTime(history[2])),
     step("repeat", "Retry", 4, "Grant used",
-      "The tool was still available. ClawTrim blocked a second read of the approved dashboard.", history[3].ts),
+      "The tool was still available. ClawTrim blocked a second read of the approved dashboard.", decisionTime(history[3])),
     step("revoke", "Revoke", 4, "Access revoked",
       "The watchdog restored the original OpenShell policy. The agent must try a fresh read to test it.", restored.ts),
     step("check", "Recheck", 5, "Access revoked",
@@ -122,7 +127,7 @@ function failureCase(item) {
           run:controls.run, date:new Date(r.requested)};
 }
 
-const cases = [operatorCase(),
+const cases = [
   ...operatorUnused.cases.map(item => unusedCase(item, operatorUnused)),
   ...unused.cases.map(item => unusedCase(item, unused)),
   ...controls.cases.map(failureCase)];
@@ -330,6 +335,10 @@ function runButtons(runs, selected) {
     button.setAttribute("aria-pressed", i === selected);
     button.title = (current.network ? "OpenShell network audit " : "Scripted MCP run ") + runs[i].run;
     button.onclick = () => {
+      if (current.network && location.hash.startsWith("#network/spent/")) {
+        location.hash = "network/spent/" + (i + 1);
+        return;
+      }
       if (current.network) selectedAudit = i;
       else selectedRun = i;
       navigate();
@@ -337,12 +346,32 @@ function runButtons(runs, selected) {
   });
 }
 function navigate() {
-  const id = location.hash.slice(1);
+  const [id, chapter, run] = location.hash.slice(1).split("/");
   const comparing = id === "compare" || id === "concurrent";
   const auditing = id === "network";
-  current = auditing ? networkCase(network.runs[selectedAudit]) : comparing ? comparisonCase(id, comparison.runs[selectedRun]) :
-    cases.find(c => c.id === id) || cases[0];
+  const playing = id === "challenge";
+  clearTimeout(timer);
+  timer = null;
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  if (recordings.offsetWidth && $("recordingLinks").contains(document.activeElement)) {
+    recordings.focus({preventScroll:true});
+  }
+  recordings.ariaExpanded = "false";
+  $("player").hidden = playing;
+  $("game").hidden = !playing;
+  $("challengeJump").hidden = playing;
+  $("challengeJump").querySelector("span").textContent = guesses.size ? "Resume challenge" : "Play challenge";
+  if (playing) {
+    links.forEach(a => a.removeAttribute("aria-current"));
+    $("selection").textContent = "Permission challenge";
+    $("scope").textContent = "Dashboard ID and use limit";
+    document.title = "ClawTrim · Permission challenge";
+    openChallenge();
+    return;
+  }
+  if (auditing && chapter === "spent" && (run === "1" || run === "2")) selectedAudit = Number(run) - 1;
+  current = auditing ? networkCase(network.runs[selectedAudit]) : comparing ? comparisonCase(id, comparison.runs[selectedRun]) :
+    cases.find(c => c.id === id) || operatorCase();
   $("flow").hidden = comparing || auditing || !!current.unused;
   $("networkJump").hidden = !singleRead();
   $("networkPanel").hidden = $("networkNotes").hidden = !auditing;
@@ -359,10 +388,6 @@ function navigate() {
   if (auditing) runButtons(network.runs, selectedAudit);
   else if (comparing) runButtons(comparison.runs, selectedRun);
   $("footnote").textContent = current.note || normalFootnote;
-  if (recordings.offsetWidth && $("recordingLinks").contains(document.activeElement)) {
-    recordings.focus({preventScroll:true});
-  }
-  recordings.ariaExpanded = "false";
   links.forEach(a => {
     if (a.dataset.case === current.id) {
       a.setAttribute("aria-current", "page");
@@ -388,8 +413,10 @@ function navigate() {
   }));
   document.title = "ClawTrim · " + current.title;
   $("details").replaceChildren();
-  seek(current.steps.length - 1);
-  if ((comparing || auditing || current.unused) && $("source").getBoundingClientRect().top < 0) {
+  const position = id === current.id ? current.steps.findIndex(s => s.key === chapter) : -1;
+  seek(position < 0 ? current.steps.length - 1 : position);
+  if (position >= 0) window.scrollTo(0,0);
+  else if ((comparing || auditing || current.unused) && $("source").getBoundingClientRect().top < 0) {
     document.querySelector("main").scrollIntoView({ block:"start" });
   }
 }
@@ -484,18 +511,21 @@ async function matches(id, expected) {
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
   return Array.from(hash, byte => byte.toString(16).padStart(2,"0")).join("") === expected;
 }
+async function verifyRecordings() {
+  return await matches("operatorData","__OPERATOR_SHA__") &&
+         await matches("failureData","__CONTROLS_SHA__") &&
+         await matches("comparisonData","__COMPARISON_SHA__") &&
+         await matches("unusedData","__UNUSED_SHA__") &&
+         await matches("operatorUnusedData","__OPERATOR_UNUSED_SHA__") &&
+         await matches("networkData","__NETWORK_SHA__");
+}
 $("verify").onclick = async () => {
   show($("verification"));
   const status = $("integrity");
   status.dataset.state = "checking";
   status.textContent = "Checking embedded data…";
   try {
-    const valid = await matches("operatorData","__OPERATOR_SHA__") &&
-                  await matches("failureData","__CONTROLS_SHA__") &&
-                  await matches("comparisonData","__COMPARISON_SHA__") &&
-                  await matches("unusedData","__UNUSED_SHA__") &&
-                  await matches("operatorUnusedData","__OPERATOR_UNUSED_SHA__") &&
-                  await matches("networkData","__NETWORK_SHA__");
+    const valid = await verifyRecordings();
     status.dataset.state = valid ? "verified" : "failed";
     status.textContent = valid ? "All 6 digests match · 9 recorded runs" :
       "Digest mismatch. Check the original files before relying on these results.";

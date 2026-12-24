@@ -12,6 +12,19 @@ ClawTrim was built for the December 2026 OpenClaw Challenge. Its contributions i
 
 The [run manifest](../evidence/20261219T001858Z-demo-5aa9a1/manifest.json) identifies the tested software and model digest. Dependencies are installed separately. The [runtime lockfile](../lab/runtime/package-lock.json) and [Node lockfile](../lab/runtime/node/package-lock.json) record npm package versions and integrity values. No paid API or account is needed to inspect the files.
 
+## Network challenge
+
+The [19.5-second silent film](https://mertbasar0.github.io/ClawTrim/#short) shows the [permission challenge](https://mertbasar0.github.io/ClawTrim/single.html#challenge) and [two recorded network audits](network-audit.json). Both runs used scripted approvals, separate from V5. The pointer and timing are edited. The animated preview shows the same sequence at 10 frames per second.
+
+| Time | On screen |
+| --- | --- |
+| 00:00 | OpenClaw uses ClawTrim for one approved history read. Grafana returns HTTP 200. |
+| 00:03 | A separate test client in the same sandbox tries to reach the MCP server directly. Will it get HTTP 200, HTTP 403 or no HTTP response? |
+| 00:06 | No HTTP response. NVIDIA OpenShell blocked the TCP connection. |
+| 00:09 | [Run 1](https://mertbasar0.github.io/ClawTrim/single.html#network/spent/1) shows a denial after use, 11.74 seconds before rollback began. |
+| 00:12 | [Run 2](https://mertbasar0.github.io/ClawTrim/single.html#network/spent/2) shows a denial 12.70 seconds before rollback began. |
+| 00:15 | Across four stages in each run, OpenShell blocked all eight direct connections. All 16 host checks passed. One approved history read reached Grafana per run. |
+
 ## One dashboard, one read
 
 The [101-second film](https://mertbasar0.github.io/ClawTrim/#single) uses the [interactive replay](https://mertbasar0.github.io/ClawTrim/single.html) and cropped console frames from the operator-approved OpenClaw run `622ad2b8`. A scripted MCP client exercised five failure cases on a timed tool grant in `8b17a9e4`. Neither run is part of V5. Timing is compressed. An illustrated pointer follows the recorded decision. The film uses a locally synthesized Kokoro voice and an original score. [Transcript and production notes](Single-Use-Film.md) · [Recorded checks](single-use-checks.csv)

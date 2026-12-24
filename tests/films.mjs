@@ -14,6 +14,7 @@ const { chromium } = require(require.resolve("playwright-core", {
 const base = new URL(process.argv[2] || pathToFileURL(join(import.meta.dirname, "../demo/index.html")));
 const offline = base.protocol === "file:";
 const files = {
+  short: ["ClawTrim-NVIDIA-OpenShell-EN.mp4", 19.5, 6],
   single: ["ClawTrim-OpenShell-Single-Use-EN.mp4", 101, 17],
   access: ["ClawTrim-OpenShell-Temporary-Access-EN.mp4", 73, 8],
   v5: ["ClawTrim-V5-OpenShell-EN.mp4", 100, 7],
@@ -81,7 +82,9 @@ try {
   // Start each route in a new document to exercise initial deep links separately
   // from the hashchange handler. Setting the hash preserves a caller's query.
   for (const [hash, film, at] of [
-    ["", "single", 0], ["single", "single", 0], ["access", "access", 0], ["v5", "v5", 0],
+    ["", "short", 0], ["short", "short", 0], ["single", "single", 0], ["access", "access", 0], ["v5", "v5", 0],
+    ["predict", "short", 3.6], ["tcp", "short", 6.733], ["audit-1", "short", 9.6],
+    ["audit-2", "short", 12.65], ["results", "short", 15],
     ["allow-once", "single", 16.282], ["retry", "single", 40.672],
     ["failures", "single", 59.934], ["verify", "single", 89.348],
     ["approval", "access", 20.31], ["revocation", "access", 45.6],
@@ -96,8 +99,12 @@ try {
     if (hash === "access") assert.match(await page.innerText('[data-film="access"] > p'), /OpenClaw needs one more Grafana read/);
     if (!hash) {
       assert.deepEqual(await page.locator(".picker a").evaluateAll(list => list.map(a => a.hash)),
-        ["#single", "#access", "#v5"]);
-      assert.equal(await page.locator("header a.primary").getAttribute("href"), "single.html");
+        ["#short", "#single", "#access", "#v5"]);
+      assert.equal(await page.locator("header a.primary").getAttribute("href"), "single.html#challenge");
+      assert.equal(await video.getAttribute("poster"), "ClawTrim-NVIDIA-OpenShell-EN-Poster.png");
+      for (const run of [1, 2]) {
+        assert.ok(await page.locator('a[href="single.html#network/spent/' + run + '"]').isVisible());
+      }
       for (const part of ["declined", "network", "compare", "concurrent", "operator-exit", "operator-expired",
                           "unused-exit", "unused-expired"]) {
         assert.equal(await page.locator('a[href="single.html#' + part + '"]').count(), 1);
@@ -113,9 +120,9 @@ try {
         assert.ok(visible, "Current chapter out of view on #" + id);
       }
     }
-    if (at === 0 && hash !== "single") {
+    if (at === 0 && hash) {
       await checkLayout(page);
-      const target = { single: 40.672, access: 20.31, v5: 53.59 }[film];
+      const target = { short: 9.6, single: 40.672, access: 20.31, v5: 53.59 }[film];
       const chapters = page.locator("button[data-at]:visible");
       const index = await chapters.evaluateAll((buttons, target) =>
         buttons.findIndex(button => Math.abs(Number(button.dataset.at) - target) < 0.05), target);
@@ -125,7 +132,7 @@ try {
       await page.waitForFunction(
         ({ v, target }) => !v.paused && !v.seeking && v.currentTime > target + 0.08 && v.currentTime < target + 3,
         { v: previous, target });
-      const other = { single: "access", access: "v5", v5: "single" }[film];
+      const other = { short: "single", single: "access", access: "v5", v5: "short" }[film];
       await page.locator('a[href="#' + other + '"]:visible').first().click();
       await checkFilm(page, other);
       assert.equal(await previous.evaluate(v => v.paused), true, "Previous film is still playing");
@@ -145,7 +152,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("PASS · all three films, 17 single-use chapters, legacy links, playback, switching, layouts and demos");
+  console.log("PASS · all four films, six short chapters, 17 single-use chapters, legacy links, playback, switching, layouts and demos");
 } finally {
   await browser.close();
 }

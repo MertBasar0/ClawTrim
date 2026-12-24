@@ -28,10 +28,10 @@ class SubmissionTests(unittest.TestCase):
 
     def test_complete_manifest_is_order_independent(self):
         self.write_manifest(reversed(self.lines))
-        self.assertEqual(submission.check_manifest(self.root), 29)
+        self.assertEqual(submission.check_manifest(self.root), 32)
 
     def test_shipped_media_and_evidence_match_manifest(self):
-        self.assertEqual(submission.check_manifest(submission.ROOT), 29)
+        self.assertEqual(submission.check_manifest(submission.ROOT), 32)
 
     def test_changes_and_missing_files_fail(self):
         page = self.root / "demo/single.html"

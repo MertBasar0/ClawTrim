@@ -45,7 +45,7 @@ def _page(root, operator, failures, comparison, unused, approved, network):
     def digest(text):
         return b64encode(sha256(text.encode("utf-8")).digest()).decode("ascii")
 
-    components = ("single-compare", "single-unused", "single-network")
+    components = ("single-compare", "single-unused", "single-network", "single-challenge")
     script = "\n".join(source("js", name) for name in (*components, "single-player"))
     embedded = []
     for name, marker, projection, recording in (

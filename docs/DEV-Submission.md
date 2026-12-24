@@ -2,13 +2,19 @@
 
 ## What it does
 
-**My OpenClaw agent retried a Grafana read with 53.7 seconds left on a 90-second grant. It got a 403.**
+**OpenClaw had 53.7 seconds left on a 90-second grant. Why did its second read get a 403?**
 
-I approved one history read for one dashboard. **NVIDIA OpenShell** allowed three of five calls to `list_dashboard_versions`. **ClawTrim** rejected the wrong dashboard without spending the grant, let the approved read through and blocked the retry. Only **one** history GET reached Grafana.
+I approved one history read for one dashboard. **NVIDIA OpenShell** still allowed the MCP tool, but it required the client to go through **ClawTrim**. My relay checked the dashboard ID and spent the grant on the first read. The clock was still running when the agent tried again.
+
+**Could a client in the same sandbox skip ClawTrim and reach the MCP server directly?**
+
+[**Play the permission challenge**](https://mertbasar0.github.io/ClawTrim/single.html#challenge) · [**Watch the 19.5-second silent demo**](https://mertbasar0.github.io/ClawTrim/#short)
+
+[![A test client tries the direct MCP route. NVIDIA OpenShell blocks TCP before HTTP. The two network audits show one approved read each.](https://mertbasar0.github.io/ClawTrim/ClawTrim-NVIDIA-OpenShell-EN.gif)](https://mertbasar0.github.io/ClawTrim/#short)
+
+In two separate runs with scripted approval, **OpenShell blocked all eight direct TCP connections** from my test client. OpenClaw still completed one approved read per run through ClawTrim. The game lets you predict four decisions and inspect the recorded calls behind each answer.
 
 [**Replay the OpenShell network audit**](https://mertbasar0.github.io/ClawTrim/single.html#network) · [Compare permission decisions](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Watch the 101-second film](https://mertbasar0.github.io/ClawTrim/#single) · [Source code](https://github.com/MertBasar0/ClawTrim)
-
-{% embed https://www.youtube.com/watch?v=V89pQMqDukU %}
 
 I built ClawTrim to answer a question I kept running into with MCP permissions. How do I give an agent enough access to do its daily work and still let a human approve an occasional exception?
 
@@ -38,7 +44,7 @@ In [one GitHub pull request](https://github.com/MertBasar0/ClawTrim/pull/1), the
 
 My [first timed grant](https://mertbasar0.github.io/ClawTrim/history.html#request) allowed history reads on every dashboard the sandbox could see. For the single-use experiment, OpenShell constrained the MCP client to a relay and blocked the direct route to the upstream server. Under a lock, the relay checked the deadline and dashboard ID and consumed the use before forwarding.
 
-In the film, ClawTrim prepared the request after OpenClaw reported incomplete data. [At 00:16, I chose Allow once](https://mertbasar0.github.io/ClawTrim/#allow-once).
+In the 101-second film, ClawTrim prepared the request after OpenClaw reported incomplete data. [At 00:16, I chose Allow once](https://mertbasar0.github.io/ClawTrim/#allow-once).
 
 Four calls returned 403. Which layer stopped each one? The [interactive replay](https://mertbasar0.github.io/ClawTrim/single.html#operator) opens on all five calls from run `622ad2b8`. **Not reached** means OpenShell stopped the call before ClawTrim saw it. Select **Inspect trace** to check the timestamps, policy hashes and Grafana counters.
 
@@ -78,11 +84,14 @@ I ran [four new tests with scripted approval](https://github.com/MertBasar0/Claw
 
 | Film | What to inspect |
 | --- | --- |
+| [Network challenge · 19.5 s](https://mertbasar0.github.io/ClawTrim/#short) | [Play all four cases](https://mertbasar0.github.io/ClawTrim/single.html#challenge) or inspect the direct connection after use in [run 1](https://mertbasar0.github.io/ClawTrim/single.html#network/spent/1) and [run 2](https://mertbasar0.github.io/ClawTrim/single.html#network/spent/2) |
 | [One dashboard, one read · 101 s](https://mertbasar0.github.io/ClawTrim/#single) | [The retry at 00:40](https://mertbasar0.github.io/ClawTrim/#retry) and [five timed-grant failure tests](https://mertbasar0.github.io/ClawTrim/#failures) |
 | [Timed access · 73 s](https://mertbasar0.github.io/ClawTrim/#access) | [Policy restoration](https://mertbasar0.github.io/ClawTrim/history.html#revoke) |
 | [120 OpenClaw sessions · 100 s](https://mertbasar0.github.io/ClawTrim/#v5) | [OpenShell decisions at 00:54](https://mertbasar0.github.io/ClawTrim/#openshell) or [individual sessions](https://mertbasar0.github.io/ClawTrim/ClawTrim-V5-Demo.html) |
 
-The films compress waits and illustrate operator clicks. [Run the console locally](https://github.com/MertBasar0/ClawTrim/blob/main/docs/SINGLE-USE.md#run-locally) to make a real decision.
+The 101-second film below shows my approval and the retry. The films compress waits and illustrate clicks. [Run the console locally](https://github.com/MertBasar0/ClawTrim/blob/main/docs/SINGLE-USE.md#run-locally) to make a real decision.
+
+{% embed https://www.youtube.com/watch?v=V89pQMqDukU %}
 
 ### Did the agent still get the diagnosis right?
 
@@ -177,4 +186,4 @@ On its one tool-free review, OpenClaw found `ct-north-1` on **Rail west**. All f
 
 I built ClawTrim for this challenge with [OpenClaw](https://docs.openclaw.ai/gateway/openshell), [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell), [Grafana](https://grafana.com/) and [Grafana MCP](https://github.com/grafana/mcp-grafana). OpenAI’s `gpt-oss:20b` ran locally through Ollama. No paid service is required.
 
-I directed the project. OpenAI Codex drafted this article and helped with implementation, testing and the demo. The films use synthetic Kokoro narration and original music. [Full credits, versions and asset notices](https://github.com/MertBasar0/ClawTrim/blob/main/docs/CREDITS.md).
+I directed the project. OpenAI Codex drafted this article and helped with implementation, testing and the demo. The short demo is silent. The three longer films use synthetic Kokoro narration and original music. [Full credits, versions and asset notices](https://github.com/MertBasar0/ClawTrim/blob/main/docs/CREDITS.md).

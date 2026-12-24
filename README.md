@@ -4,7 +4,13 @@
 
 NVIDIA OpenShell checks the MCP **tool name** and restricts the sandboxed client's route. ClawTrim measures which tools a task needs, reviews policy changes in CI and enforces **one dashboard, one use** at the relay. In the [recorded retry](https://mertbasar0.github.io/ClawTrim/#retry), OpenShell still allowed the tool. ClawTrim stopped the spent grant before a second read reached Grafana.
 
-[**Replay the OpenShell network audit**](https://mertbasar0.github.io/ClawTrim/single.html#network) · [Compare permission decisions](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Watch the 101-second demo](https://mertbasar0.github.io/ClawTrim/#single) · [Watch on YouTube](https://www.youtube.com/watch?v=V89pQMqDukU) · [Verify offline](#recompute-the-public-results) · [OpenClaw skill](skills/clawtrim/SKILL.md)
+[**Play the permission challenge**](https://mertbasar0.github.io/ClawTrim/single.html#challenge) · [**Watch the 19.5-second demo**](https://mertbasar0.github.io/ClawTrim/#short) · [Replay the OpenShell network audit](https://mertbasar0.github.io/ClawTrim/single.html#network) · [Compare permission decisions](https://mertbasar0.github.io/ClawTrim/single.html#operator)
+
+Could a client in the same sandbox reach the MCP server directly? Predict the outcome, then check the two recorded runs.
+
+[![Watch the silent 19.5-second network challenge. OpenClaw completes one approved read per run. NVIDIA OpenShell blocks all eight direct TCP connections.](demo/ClawTrim-NVIDIA-OpenShell-EN.gif)](https://mertbasar0.github.io/ClawTrim/#short)
+
+[Watch the 101-second demo](https://mertbasar0.github.io/ClawTrim/#single) · [Watch on YouTube](https://www.youtube.com/watch?v=V89pQMqDukU) · [Verify offline](#recompute-the-public-results) · [OpenClaw skill](skills/clawtrim/SKILL.md)
 
 **Try it offline.** Open [the film gallery](demo/index.html) in a browser or run `python3 -B -m lab.verify_submission` from the project root. The evidence checks need no GPU, API key or running service.
 
@@ -45,7 +51,9 @@ Run `python3 -B -m lab.policy_review` to check [the policy](policies/grafana.yam
 | Repeat with time left | Tool allowed | Already used | 403 | 0 |
 | After rollback | Tool denied | — | 403 | 0 |
 
-[Inspect the measured calls](docs/single-use-checks.csv). Both revisions matched Grafana. Five separate write probes returned 403. The [relay rejected the retry](docs/single-use.json) with 53.7 seconds left. The [replay](https://mertbasar0.github.io/ClawTrim/#retry) showed 52.7 seconds after the accompanying write check. Rollback began 37.73 seconds into the budget. The original policy hash was confirmed **1.17 seconds later**.
+[Inspect the measured calls](docs/single-use-checks.csv). Both revisions matched Grafana. Five separate write probes returned 403. The [relay rejected the retry](docs/single-use.json) with 53.7 seconds left. The [film](https://mertbasar0.github.io/ClawTrim/#retry) showed 52.7 seconds after the accompanying write check. Rollback began 37.73 seconds into the budget. The original policy hash was confirmed **1.17 seconds later**.
+
+**[Play the permission challenge](https://mertbasar0.github.io/ClawTrim/single.html#challenge).** Can OpenClaw read the same dashboard again? Predict four decisions, then jump to the exact moments in the recordings. The game uses two operator approvals and two separate network tests with scripted approval. You can also open [the standalone replay](demo/single.html#challenge) offline.
 
 The limit is **at most one forwarded history call per grant**. Another process sharing that sandbox could spend it. A failed upstream request can also consume the use. The local console trusts the operator. [Run the console](docs/SINGLE-USE.md#run-locally) · [Inspect the relay](lab/scope_gate.py)
 
@@ -80,6 +88,7 @@ The experiment, CI comparison and one-use relay are patterns you can adapt. The 
 
 | Film | Standalone replay | Files |
 | --- | --- | --- |
+| [Network challenge · 19.5 s](https://mertbasar0.github.io/ClawTrim/#short) | [Permission challenge](demo/single.html#challenge) | [Silent MP4](demo/ClawTrim-NVIDIA-OpenShell-EN.mp4) · [Text version](docs/CREDITS.md#network-challenge) · [Network audit](docs/network-audit.json) |
 | [One dashboard, one read · 101 s](https://mertbasar0.github.io/ClawTrim/#single) | [Operator and controls](demo/single.html) | [MP4](demo/ClawTrim-OpenShell-Single-Use-EN.mp4) · [SRT](demo/ClawTrim-OpenShell-Single-Use-EN.srt) · [Transcript](docs/Single-Use-Film.md) |
 | [Timed access · 73 s](https://mertbasar0.github.io/ClawTrim/#access) | [Approval and revocation](demo/history.html) | [MP4](demo/ClawTrim-OpenShell-Temporary-Access-EN.mp4) · [SRT](demo/ClawTrim-OpenShell-Temporary-Access-EN.srt) · [Transcript](docs/Temporary-Access.md) |
 | [120 sessions · 100 s](https://mertbasar0.github.io/ClawTrim/#v5) | [Session explorer](demo/ClawTrim-V5-Demo.html) | [MP4](demo/ClawTrim-V5-OpenShell-EN.mp4) · [SRT](demo/ClawTrim-V5-Captions-EN.srt) · [Transcript](docs/V5.md) |

@@ -45,6 +45,25 @@ class SingleExportTests(unittest.TestCase):
                          ["operator", *operator_unused.CASES, "network", "compare", "concurrent",
                           *unused_projection.CASES, *history_failures.CASES])
 
+    def test_challenge_entry_points_and_recorded_clocks(self):
+        for path in ("demo/index.html", "docs/DEV-Submission.md", "docs/SINGLE-USE.md"):
+            self.assertIn("single.html#challenge", (export.ROOT / path).read_text(encoding="utf-8"))
+        page = export.OUTPUT.read_text(encoding="utf-8")
+        self.assertIn('id="challengeJump" href="#challenge"', page)
+        self.assertIn('id="gameBoard" hidden', page)
+        operator, _, _, _, approved, network = export.recordings(export.ROOT)
+        limit = next(e["ttl"] for e in operator["events"] if e["type"] == "request")
+        self.assertEqual([(e["result"], round(limit - e["atMs"] / 1000, 1)) for e in operator["gate"]],
+                         [("wrong-uid", 77.8), ("allow", 65.4), ("spent", 53.7)])
+        expiry = next(c for c in approved["cases"] if c["id"] == "operator-expired")
+        self.assertEqual(expiry["request"]["ttl"], 45)
+        self.assertFalse(expiry["gate"]["spent"])
+        for run in network["runs"]:
+            direct = next(p for p in run["routes"] if p["stage"] == "spent")
+            self.assertLess(run["spentMs"], direct["atMs"])
+            self.assertLess(direct["atMs"], run["revokingMs"])
+            self.assertIsNone(direct["http"])
+
     def test_check_reports_all_sources_and_comparison_results(self):
         stream = StringIO()
         with redirect_stdout(stream), patch.object(single_projection, "project") as op, \

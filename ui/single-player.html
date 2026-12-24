@@ -15,7 +15,8 @@
       <span class="product">Access replay</span>
       <div class="right">
         <span class="offline"><i data-icon="offline"></i>Offline<span> · Read only</span></span>
-        <button id="verify" aria-haspopup="dialog"><i data-icon="terminal"></i>Verify evidence</button>
+        <a id="challengeJump" href="#challenge"><i data-icon="game"></i><span>Play challenge</span></a>
+        <button id="verify" aria-haspopup="dialog" title="Verify evidence"><i data-icon="terminal"></i>Verify evidence</button>
       </div>
     </div>
   </header>
@@ -59,6 +60,46 @@
       </section>
     </aside>
     <main>
+      <section id="game" aria-labelledby="gameTitle" hidden>
+        <div class="byline"><i data-icon="shield"></i>NVIDIA OpenShell <span>×</span> ClawTrim</div>
+        <div class="headline"><h1 id="gameTitle">Permission challenge</h1><span id="score"></span></div>
+        <p id="gameIntro">One dashboard. One approved read. Pick a case and predict what happened.</p>
+        <p id="gameStatus" role="status"></p>
+        <div id="gameBoard" hidden>
+          <div id="rounds" role="group" aria-label="Choose a recorded case"></div>
+          <div class="surface">
+            <div id="scene">
+              <div class="dial">
+                <svg viewBox="0 0 140 140" aria-hidden="true">
+                  <circle cx="70" cy="70" r="66" pathLength="120" stroke-dasharray="0.4 1.6"/>
+                  <circle cx="70" cy="70" r="58"/>
+                  <circle id="timeArc" cx="70" cy="70" r="58" pathLength="100"/>
+                </svg>
+                <strong id="seconds"></strong><span>seconds left</span>
+              </div>
+              <div class="prompt">
+                <div id="caseSource"></div>
+                <h2 id="question" tabindex="-1"></h2>
+                <p id="situation"></p>
+              </div>
+            </div>
+            <div id="predictions" role="group" aria-labelledby="question"></div>
+            <section id="reveal" aria-labelledby="result" hidden>
+              <div id="feedback">
+                <h3 id="result" tabindex="-1"></h3>
+                <p id="explanation"></p>
+              </div>
+              <div id="facts"></div>
+              <div class="roundActions">
+                <div id="proofLinks"></div>
+                <button id="advance"></button>
+              </div>
+            </section>
+          </div>
+          <footer>Recorded events only. Each clock shows the time left at that decision. Your guesses stay on this page and never grant access.</footer>
+        </div>
+      </section>
+      <div id="player">
       <div class="byline">
         <span id="source"></span><span id="date"></span>
         <a id="networkJump" href="#network" hidden><i data-icon="shield"></i>Network audit <span>· 2 scripted runs</span><i data-icon="arrow"></i></a>
@@ -171,6 +212,7 @@
         <div id="outcome"></div>
       </section>
       <footer id="footnote">Recorded in an isolated Grafana lab. Replay timing is compressed. Each write test used a separate <code>create_folder</code> call.</footer>
+      </div>
     </main>
   </div>
   <dialog id="trace" aria-labelledby="traceTitle">

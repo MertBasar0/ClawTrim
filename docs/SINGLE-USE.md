@@ -42,6 +42,12 @@ In a separate browser test (`f61cdb44`), the test operator declined. The origina
 
 Open [demo/single.html](../demo/single.html) in a browser. You can copy this file to another computer and disconnect from the network. It includes nine recorded runs (three with operator approval and six scripted), the player, fonts and artwork. It cannot start a model, issue a grant or contact the lab.
 
+**[Play the permission challenge](https://mertbasar0.github.io/ClawTrim/single.html#challenge)** or [watch the 19.5-second demo](https://mertbasar0.github.io/ClawTrim/#short). Pick any of four cases. Each first guess counts once. The answer links to the recorded event. Choose **Resume challenge** to return with your score, or **Play again** after all four decisions. Reloading clears your guesses.
+
+- [Retry](../demo/single.html#operator/repeat) and [wrong dashboard](../demo/single.html#operator/other) use operator run `622ad2b8`. The player uses the relay clock for these decisions. At the retry 53.7 seconds remained. The film shows 52.7 seconds after the separate write check.
+- The direct connection came from a test client in the agent’s sandbox. [Run 1](../demo/single.html#network/spent/1) supplies the clock. [Run 2](../demo/single.html#network/spent/2) repeats the test. Both used scripted approval.
+- [Expiry](../demo/single.html#operator-expired/trigger) uses a separate 45-second operator grant, `3ae0d207`. The [two checks](../demo/single.html#operator-expired/check) ran after restoration.
+
 Open [Operator approval](../demo/single.html#operator). **Permission decisions** shows all five OpenClaw calls from operator-approved run `622ad2b8`. Compare the NVIDIA OpenShell tool decision, ClawTrim's decision and the change in Grafana's history GET counter on each row. **Not reached** means OpenShell stopped the call before it reached ClawTrim. Select **Inspect trace** for UTC timestamps, policy hashes and the separate write probes.
 
 Choose **Replay** or select an individual step. Watch **Reads left** stay at one after the wrong dashboard, then drop to zero on the approved read. Playback compresses time between observations. On smaller screens, use **Browse 13 views** to switch recordings.

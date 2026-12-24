@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>ClawTrim · One dashboard. One read. With NVIDIA OpenShell.</title>
-<meta name="description" content="Watch NVIDIA OpenShell and ClawTrim limit OpenClaw to one Grafana history read. Explore an operator approval, five separate failure tests and the 120-session evaluation.">
-<meta property="og:image" content="https://mertbasar0.github.io/ClawTrim/ClawTrim-OpenShell-Single-Use-EN-Cover.png">
-<meta property="og:image:alt" content="ClawTrim with NVIDIA OpenShell. One dashboard. One read.">
+<meta name="description" content="Play the permission challenge and watch NVIDIA OpenShell block eight direct MCP connections. Explore single-use access, temporary grants and the 120-session evaluation.">
+<meta property="og:image" content="https://mertbasar0.github.io/ClawTrim/ClawTrim-NVIDIA-OpenShell-EN-Poster.png">
+<meta property="og:image:alt" content="NVIDIA OpenShell blocked eight direct MCP connections across two recorded runs.">
 <style>
 *{box-sizing:border-box}
 :root{--mint:#62e8c6;--lime:#b3ec57;--line:#27333c;--muted:#aebccc;color:#f1f6fb;background:#080d11;font:16px/1.48 system-ui,sans-serif}
@@ -15,7 +15,8 @@ body{background:radial-gradient(ellipse at top left,#0b2727,transparent 60%);mar
 main{width:min(1360px,93%);margin:auto;padding:20px 0 36px}
 header,footer,.links,.brand,.picker,.picker a{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 header,footer{justify-content:space-between}
-header{padding-bottom:19px;border-bottom:1px solid var(--line)}
+header{padding-bottom:19px;border-bottom:1px solid var(--line);row-gap:12px}
+header .links{width:100%;gap:10px 18px}
 .brand{font-weight:700;font-size:25px;letter-spacing:-1px;gap:9px}
 .brand span{font-size:18px;letter-spacing:-.4px;color:var(--lime);border-left:1px solid #4e6369;padding-left:18px;margin-left:9px}
 time,.tag,.number{font:600 13px ui-monospace,monospace;letter-spacing:.035em;color:var(--mint)}
@@ -54,15 +55,15 @@ footer .links{gap:14px}
 }
 @media(max-width:990px){
   .layout{grid-template-columns:1fr}.list{position:static;display:grid;grid-template-columns:1fr 1fr;max-height:400px}
-  .tag{grid-column:1/-1}header{gap:12px}.picker{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tag{grid-column:1/-1}header{gap:12px}.picker{display:grid;grid-template-columns:repeat(4,1fr)}
   .picker a{align-self:stretch;align-content:start;gap:5px 10px;font-size:14px;padding:10px}
   .picker time{margin-left:auto;order:-1}.number{order:-2}.picker strong{width:100%}
 }
 @media(max-width:630px){
   main{padding-top:14px}header{padding-bottom:13px}.brand{font-size:22px}.brand span{font-size:16px;padding-left:11px;margin-left:2px}
   .primary{padding:9px 10px;width:100%;text-align:center}.links{gap:11px;font-size:14px}
-  header .links{width:100%;justify-content:space-between}
-  .picker{gap:6px;margin-top:12px}.picker a{font-size:13px;padding:9px 7px;gap:6px;line-height:1.26}
+  header .links{display:grid;grid-template-columns:1fr 1fr;gap:9px 6px}
+  .picker{grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}.picker a{font-size:13px;padding:9px 7px;gap:6px;line-height:1.26}
   .picker time,.number{font-size:11px}h1{margin-top:17px}.list{display:block;max-height:min(45vh,360px)}
   button{min-height:44px}p{margin-bottom:16px}footer{margin-top:16px}
 }
@@ -76,13 +77,40 @@ footer .links{gap:14px}
 <main>
 <header>
 <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36" fill="#50e1bf"><path d="M3 13 13 3h7L5 27 2 22Z M23 3h8L13 33H6Z M34 5v13L23 33h-7Z"/></svg>ClawTrim <span>NVIDIA OpenShell</span></div>
-<div class="links"><a href="https://github.com/MertBasar0/ClawTrim">GitHub</a><a href="policy-review.html">Policy lab</a><a href="single.html#compare">Compare access</a><a href="single.html#concurrent">Concurrent reads</a><a href="single.html#operator-exit">Agent exit</a><a href="single.html#operator-expired">Expiry while waiting</a><a href="single.html#declined">5 failure tests</a><a class="primary" href="single.html">Open interactive demo ↗</a></div>
+<a class="primary" href="single.html#challenge">Play permission challenge ↗</a>
+<div class="links"><a href="https://github.com/MertBasar0/ClawTrim">GitHub</a><a href="policy-review.html">Policy lab</a><a href="single.html#compare">Compare access</a><a href="single.html#concurrent">Concurrent reads</a><a href="single.html#operator-exit">Agent exit</a><a href="single.html#operator-expired">Expiry while waiting</a><a href="single.html#declined">5 failure tests</a><a href="single.html">Access replay</a></div>
 </header>
 <nav class="picker" aria-label="Choose a film">
-<a href="#single" aria-current="page"><span class="number">01</span><strong>Single-use access</strong><time>01:41</time></a>
-<a href="#access"><span class="number">02</span><strong>Temporary access</strong><time>01:13</time></a>
-<a href="#v5"><span class="number">03</span><strong>120 sessions</strong><time>01:40</time></a>
+<a href="#short" aria-current="page"><span class="number">01</span><strong>Network challenge</strong><time datetime="PT19.5S">19.5 s</time></a>
+<a href="#single"><span class="number">02</span><strong>Single-use access</strong><time>01:41</time></a>
+<a href="#access"><span class="number">03</span><strong>Temporary access</strong><time>01:13</time></a>
+<a href="#v5"><span class="number">04</span><strong>120 sessions</strong><time>01:40</time></a>
 </nav>
+<section data-film="short">
+<h1>Can a client skip ClawTrim?</h1>
+<p>OpenClaw used its one approved read. A test client in the same sandbox tried the MCP server directly. What did NVIDIA OpenShell do?</p>
+<div class="layout">
+<video playsinline controls preload="none" poster="ClawTrim-NVIDIA-OpenShell-EN-Poster.png" aria-label="NVIDIA OpenShell network challenge, 19.5 seconds, silent with English text" src="ClawTrim-NVIDIA-OpenShell-EN.mp4">
+<a href="ClawTrim-NVIDIA-OpenShell-EN.mp4">Download the video</a>
+</video>
+<nav class="chapters" aria-label="Network challenge chapters">
+<div class="list">
+<span class="tag">PERMISSION CHALLENGE</span>
+<button data-at="0" aria-current="true"><time>00:00</time>One approved read</button>
+<button data-at="3.6" data-link="predict"><time>00:03</time>Try a direct connection</button>
+<button data-at="6.733" data-link="tcp"><time>00:06</time>OpenShell’s decision</button>
+<span class="tag tests">TWO NETWORK AUDITS</span>
+<button data-at="9.6" data-link="audit-1"><time>00:09</time>Run 1 · Before rollback</button>
+<button data-at="12.65" data-link="audit-2"><time>00:12</time>Run 2 · Before rollback</button>
+<button data-at="15" data-link="results"><time>00:15</time>Eight attempts, 16 host checks</button>
+</div>
+</nav>
+</div>
+<footer>
+<span>Two scripted approvals · Edited replay · Silent · English text</span>
+<div class="links"><a href="single.html#network/spent/1">Inspect run 1</a><a href="single.html#network/spent/2">Inspect run 2</a><a href="ClawTrim-NVIDIA-OpenShell-EN.mp4" download>Download MP4</a><a href="https://github.com/MertBasar0/ClawTrim/blob/main/docs/CREDITS.md#network-challenge">Text version</a></div>
+</footer>
+</section>
 <section data-film="single">
 <h1>One dashboard. One read.</h1>
 <p>OpenClaw tries five reads. NVIDIA OpenShell and ClawTrim block four. One reaches Grafana. <a class="youtube" href="https://www.youtube.com/watch?v=V89pQMqDukU">Watch on YouTube <span aria-hidden="true">↗</span></a></p>

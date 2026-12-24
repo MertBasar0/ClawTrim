@@ -1,0 +1,145 @@
+#challengeJump{height:36px;padding:0 13px;background:#15382f;color:var(--mint);border:1px solid #286251}
+#challengeJump:hover{background:#1e4c41;color:#beffed}
+#challengeJump svg{width:20px;height:20px}
+#game{--inset:clamp(18px,2.2vw,34px)}
+#game .byline{color:var(--lime);gap:9px}
+#game .byline span{color:var(--dim)}
+#game .headline{flex-wrap:wrap;gap:8px}
+#gameIntro,#situation,#explanation,#gameStatus{color:#bcc8d9}
+#gameStatus:not(:empty){margin-top:24px;color:#ffda91}
+#score{font:550 13px var(--mono);color:var(--mint)}
+#rounds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:clamp(16px,3vh,34px) 0 14px}
+#rounds button{font-size:clamp(13px,1.02vw,16px);min-height:52px;padding:8px;background:var(--card);
+  border:1px solid var(--line);color:#c2ccdb}
+#rounds button[aria-pressed=true]{background:#102c27;border-color:#438778;color:var(--mint);box-shadow:inset 0 -2px var(--mint)}
+#rounds button:hover,#predictions button:enabled:hover{background:#1b2d36;border-color:#688793}
+#scene{display:flex;gap:clamp(22px,3.2vw,56px);align-items:center;padding:var(--inset);
+  border-bottom:1px solid var(--line);
+  background:radial-gradient(ellipse at 8% 30%,#1e51495c,transparent 65%),radial-gradient(#819ab51f .8px,transparent 1px) center/15px 15px,#0e151d}
+.dial{width:clamp(135px,12vw,182px);aspect-ratio:1;flex:none;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--mint)}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:4px;stroke-linecap:butt;transform:rotate(-90deg)}
+.dial circle:first-child{stroke:#52817d;stroke-width:3px}
+.dial circle:nth-child(2){stroke:#253939}
+.dial strong{font:580 clamp(28px,2.45vw,40px)/1.2 var(--mono);letter-spacing:-1.4px}
+.dial span{font-size:12px;color:#b0c9c7}
+#caseSource{font:500 12px/1.5 var(--mono);color:var(--mint);text-transform:uppercase;letter-spacing:.45px}
+#question{margin:9px 0;font-size:clamp(23px,2vw,32px);line-height:1.16;letter-spacing:-.85px}
+#situation,#explanation{font-size:clamp(15px,1.12vw,18px);max-width:74ch;line-height:1.5}
+#predictions,#facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#predictions{padding:var(--inset)}
+#predictions button{border-radius:12px;border:1px solid #354355;background:#17202b;min-height:74px;padding:12px;
+  text-align:left;justify-content:flex-start;font-size:clamp(14px,1.08vw,17px);gap:12px;line-height:1.35}
+#predictions button span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:8px;
+  font:600 15px var(--mono);color:#ccdae6;background:#263443}
+#predictions button:disabled{cursor:default;color:#aab6c7}
+#predictions button.rightGuess{background:#102c26;border-color:#438778;color:var(--mint)}
+#predictions button.wrongGuess{background:#301e25;border-color:#774451;color:var(--red)}
+#predictions .rightGuess span,#predictions .wrongGuess span{color:inherit;background:#0003}
+#result.rightGuess,#rounds .rightGuess svg{color:var(--mint)}
+#result.wrongGuess,#rounds .wrongGuess svg{color:var(--red)}
+#reveal{padding:0 var(--inset) var(--inset)}
+#result{font-size:18px;letter-spacing:-.4px;font-weight:620;margin-bottom:4px}
+#facts{margin-block:18px;padding-block:14px;border-block:1px solid var(--line)}
+#facts div{display:grid;gap:4px}
+#facts span{color:var(--dim);font-size:13px}
+#facts div:first-child span{color:var(--lime)}
+#facts div:nth-child(2) span{color:var(--mint)}
+#facts div:last-child span{color:#ffb677}
+#facts strong{font:500 clamp(12px,1vw,15px)/1.4 var(--mono)}
+.roundActions,#proofLinks{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#proofLinks a{color:var(--mint);font-size:14px;min-height:40px;gap:4px}
+#proofLinks a:hover{background:none;text-decoration:underline}
+#advance{font-size:15px;color:#07241e;background:var(--mint);min-height:44px;padding:0 18px;font-weight:650}
+#advance:hover{background:#99ffe1}
+#advance{scroll-margin-bottom:14px}
+@media(max-height:810px) and (min-width:861px){
+  #game{--inset:17px}
+  #rounds{margin-block:13px 11px}
+  #rounds button{min-height:44px}
+  .dial{width:118px}
+  .dial strong{font-size:25px}
+  #predictions button{min-height:60px}
+  #facts{margin-block:11px;padding-block:10px}
+  #situation,#explanation{font-size:14px}
+  #question{font-size:24px}
+}
+@media(max-width:1000px){
+  .right{gap:12px}
+  .offline span{display:none}
+}
+@media(max-width:760px){
+  #rounds{grid-template-columns:repeat(2,1fr);gap:7px}
+  #rounds button{min-height:44px}
+  #scene{gap:17px}
+  .dial{width:110px}
+  .dial strong{font-size:24px}
+  .dial span{font-size:10px}
+  #predictions{grid-template-columns:1fr;gap:8px}
+  #predictions button{min-height:48px;padding:8px 12px;border-radius:9px}
+  #predictions button span{width:27px;height:27px;font-size:13px}
+  #question{font-size:21px}
+  #facts{grid-template-columns:1fr;gap:6px}
+  #facts div{display:flex;align-items:center;justify-content:space-between}
+  #facts strong{text-align:right}
+  #game .headline{flex-direction:row;align-items:center}
+  #game{--inset:15px}
+  #proofLinks{gap:10px}
+  #proofLinks a{font-size:13px}
+}
+@media(max-width:560px){
+  .right{gap:7px}
+  #challengeJump{height:33px;gap:5px;padding:0 8px;font-size:12px}
+  #challengeJump svg{width:16px}
+  #gameIntro,#situation,#explanation{font-size:14px}
+  #game .headline{gap:4px}
+  #score{font-size:12px}
+  #game .byline{font-size:10px;gap:6px}
+  #rounds{margin-block:13px}
+  #rounds button{font-size:12px;gap:5px;padding-inline:4px}
+  #rounds svg{width:16px}
+  #scene{display:grid;grid-template-columns:80px 1fr;gap:10px 14px}
+  .dial{width:80px}
+  .dial strong{font-size:19px}
+  .dial span{font-size:9px}
+  .prompt{display:contents}
+  #caseSource{grid-column:1/-1;grid-row:1;font-size:10px}
+  #question{margin:0;font-size:20px}
+  #situation{grid-column:1/-1}
+  #facts{margin-block:12px;padding-block:10px}
+  #facts span,#facts strong{font-size:12px}
+  .roundActions{display:grid;justify-content:stretch;gap:5px}
+  #proofLinks{justify-content:flex-start;gap:2px 14px}
+  #proofLinks a{min-height:42px}
+}
+@media(max-width:455px){
+  .mast #verify{font-size:0;gap:0;height:36px;width:36px}
+  #verify svg{width:19px;height:19px}
+  #challengeJump{height:36px}
+  .mast:has(#challengeJump[hidden]) #verify{font-size:12px;gap:5px;width:auto}
+}
+@media(max-width:380px){
+  #game{--inset:12px}
+  #question{font-size:18px}
+  #rounds button{font-size:11.5px}
+  #predictions button{font-size:13px}
+  #score{flex-basis:100%}
+  #proofLinks a{font-size:12px}
+  #facts span,#facts strong{font-size:11px}
+  #challengeJump svg{display:none}
+}
+@media(max-width:560px) and (max-height:740px){
+  main:has(#game:not([hidden])){padding-top:7px}
+  #game{--inset:10px}
+  #game .byline,#gameIntro{display:none}
+  #game .headline{margin:0;gap:2px}
+  #gameTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  body:has(#game:not([hidden])) aside{padding-top:6px}
+  #rounds{margin-block:7px;gap:5px}
+  #scene{gap:6px 10px;grid-template-columns:69px 1fr}
+  .dial{width:69px}
+  .dial strong{font-size:17px}
+  .dial span{font-size:8px}
+  #situation{font-size:13px;line-height:1.35}
+  #predictions{gap:5px}
+  #predictions button{min-height:44px;padding:6px 10px}
+}

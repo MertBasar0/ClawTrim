@@ -14,6 +14,8 @@ DEMO = frozenset("""
 .nojekyll index.html history.html policy-review.html replay.html single.html
 ClawTrim-V5-Demo.html ClawTrim-V5-Demo-Preview.png v5-freeze.json
 ClawTrim-Architecture.png ClawTrim-Agent-Request.png ClawTrim-DEV-Cover.png
+ClawTrim-NVIDIA-OpenShell-EN.mp4 ClawTrim-NVIDIA-OpenShell-EN-Poster.png
+ClawTrim-NVIDIA-OpenShell-EN.gif
 ClawTrim-OpenShell-Single-Use-EN-Cover.png
 ClawTrim-OpenShell-Single-Use-EN.mp4 ClawTrim-OpenShell-Single-Use-EN.srt
 ClawTrim-OpenShell-Temporary-Access-EN-Cover.png

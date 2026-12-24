@@ -380,6 +380,11 @@ try {
     await checkDecisions(attempts);
     assert.equal(await page.innerText("#stats div:nth-child(3) strong"), String(uses));
     assert.equal(await page.innerText("#grafana p"), reads ? "1 read" : "0 reads");
+    if (["other","read","repeat"].includes(step)) {
+      const at = operator.gate[attempts - 2].atMs;
+      const limit = operator.events.find(e => e.type === "request").ttl;
+      assert.equal(await page.innerText("#stats div:nth-child(2) strong"), (limit - at / 1000).toFixed(1) + " s");
+    }
   }
   await page.click("#restart");
   assert.equal(await current(), "request");
@@ -546,19 +551,118 @@ try {
     await page.keyboard.press("Escape");
     await page.locator("dialog#verification").waitFor({ state: "hidden" });
   }
+  // Predict, inspect the actual instant in the source recording, and come back.
+  const game = page.locator("#gameBoard");
+  const answer = key => page.locator('[data-answer="' + key + '"]');
+  const round = key => page.locator('[data-case-id="' + key + '"]');
+  async function proof(n, view, key) {
+    const a = page.locator("#proofLinks a").nth(n);
+    assert.equal(await a.getAttribute("href"), "#" + view);
+    await a.click();
+    await page.locator("#player").waitFor();
+    assert.equal(await current(), key);
+    await widthCheck(view);
+  }
+  async function resume() {
+    await page.click("#challengeJump");
+    await game.waitFor();
+    assert.equal(await page.locator("#reveal").isVisible(),true);
+    assert.equal(await page.locator("#predictions button:disabled").count(),3);
+  }
+  await page.click("#play");
+  await page.locator("#challengeJump").press("Enter");
+  await game.waitFor();
+  assert.equal(await page.locator("#player").isVisible(),false);
+  assert.equal(await page.locator("#rounds button").count(),4);
+  assert.equal(await page.textContent("#seconds"), "53.7");
+  assert.match(await page.textContent("#caseSource"),new RegExp(operator.run));
+  await answer("openshell").press("Enter");
+  assert.equal(await page.textContent("#score"),"0 correct · 1/4 played");
+  assert.match(await page.textContent("#result"),/Missed.*ClawTrim/);
+  await proof(0,"operator/repeat","repeat");
+  assert.equal(await page.innerText("#stats div:nth-child(2) strong"),"53.7 s");
+  await resume();
+  await round("other").click();
+  await answer("keep").click();
+  assert.match(await page.textContent("#explanation"),/HTTP 200/);
+  await proof(0,"operator/other","other");
+  assert.equal(await page.innerText("#stats div:nth-child(3) strong"),"1");
+  await resume();
+  await proof(1,"operator/read","read");
+  assert.equal(await page.innerText("#grafana p"),"1 read");
+  await resume();
+  await page.click("#advance");
+  await answer("tcp").click();
+  assert.match(await page.textContent("#facts"),/8\/8 TCP.*16 successful.*0 direct/);
+  for (const [i,run] of network.runs.entries()) {
+    const spent = run.routes.find(r => r.stage === "spent");
+    assert.ok((await page.textContent("#explanation")).includes(((run.revokingMs - spent.atMs)/1000).toFixed(2)));
+    await proof(i,"network/spent/"+(i+1),"spent");
+    assert.ok((await page.textContent("#source")).includes(run.run.slice(-8)));
+    if (i === 0) {
+      await page.click("#runChoice button:last-child");
+      await page.waitForURL("**#network/spent/2");
+      assert.equal(await current(),"spent");
+    }
+    await resume();
+  }
+  await round("expiry").click();
+  assert.match(await page.textContent("#caseSource"),/Operator approval.*3ae0d207/);
+  await answer("restore").click();
+  assert.equal(await page.textContent("#score"),"Final score · 3/4");
+  assert.match(await page.textContent("#facts"),/Tool · HTTP 403.*Relay · HTTP 403/);
+  await proof(0,"operator-expired/trigger","trigger");
+  assert.equal(await page.textContent("#usedCount"),"0 / 1");
+  await resume();
+  await proof(1,"operator-expired/check","check");
+  await page.goBack();
+  await game.waitFor();
+  assert.equal(await page.textContent("#score"),"Final score · 3/4");
+  await round("retry").click();
+  assert.equal(await answer("clawtrim").isDisabled(),true);
+  await page.click("#advance");
+  assert.equal(await page.textContent("#score"),"0 correct · 0/4 played");
+  for (const [width,height] of [[1440,900],[1280,720],[768,1024],[390,844],[320,568]]) {
+    await page.setViewportSize({width,height});
+    await page.reload();
+    await game.waitFor();
+    for (const key of ["clawtrim","keep","tcp","restore"]) {
+      assert.equal(await page.locator("#reveal").isVisible(),false);
+      if (key === "clawtrim") {
+        const bottom = await page.locator("#predictions").evaluate(el => el.lastElementChild.getBoundingClientRect().bottom);
+        assert.ok(bottom <= height, "Opening answers below the fold at " + width);
+      }
+      await answer(key).click();
+      assert.match(await page.textContent("#result"),/^Correct/);
+      await widthCheck("challenge " + key);
+      const overflow = await game.locator("button, #facts, #caseSource, #proofLinks").evaluateAll(
+        items => items.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      assert.deepEqual(overflow,[]);
+      if (key !== "restore") await page.click("#advance");
+    }
+    assert.equal(await page.textContent("#score"),"Final score · 4/4");
+  }
+  await openView("operator");
+  await final("operator");
   // Alter only the detached page in memory. Each recording must be checked independently.
   for (const id of ["operatorData", "failureData", "comparisonData", "unusedData", "operatorUnusedData", "networkData"]) {
     await page.evaluate(id => { document.getElementById(id).textContent += " "; }, id);
     await page.click("#verify");
     await page.locator("dialog#verification[open] #integrity[data-state=failed]").waitFor();
     await page.keyboard.press("Escape");
+    if (id === "networkData") {
+      await page.click("#challengeJump");
+      await page.locator("#gameStatus").filter({hasText:"Evidence mismatch"}).waitFor();
+      assert.equal(await game.isVisible(),false);
+      await openView("operator");
+    }
     await page.evaluate(id => {
       const script = document.getElementById(id);
       script.textContent = script.textContent.slice(0, -1);
     }, id);
   }
   assert.deepEqual(errors, []);
-  console.log("PASS · isolated HTML, first-screen decisions vs CSV, thirteen views, two network audits, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
+  console.log("PASS · isolated HTML, four predictions and evidence jumps, first-screen decisions vs CSV, thirteen replay views, two network audits, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
 } finally {
   await browser?.close();
   await rm(dir, { recursive: true, force: true });
