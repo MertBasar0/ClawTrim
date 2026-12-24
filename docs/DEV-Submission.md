@@ -6,7 +6,7 @@
 
 I approved one history read for one dashboard. **NVIDIA OpenShell** allowed three of five calls to `list_dashboard_versions`. **ClawTrim** rejected the wrong dashboard without spending the grant, let the approved read through and blocked the retry. Only **one** history GET reached Grafana.
 
-[**Compare OpenShell and ClawTrim decisions side by side**](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Watch the 101-second film](https://mertbasar0.github.io/ClawTrim/#single) · [Source code](https://github.com/MertBasar0/ClawTrim)
+[**Replay the OpenShell network audit**](https://mertbasar0.github.io/ClawTrim/single.html#network) · [Compare permission decisions](https://mertbasar0.github.io/ClawTrim/single.html#operator) · [Watch the 101-second film](https://mertbasar0.github.io/ClawTrim/#single) · [Source code](https://github.com/MertBasar0/ClawTrim)
 
 {% embed https://www.youtube.com/watch?v=V89pQMqDukU %}
 
@@ -105,6 +105,25 @@ The full group includes two failures and one inconclusive result. H07 missed a p
 
 **I'm entering the North Pole Security Award for Best Implementation of NVIDIA OpenShell.**
 
+### Could the sandbox reach the MCP server directly?
+
+The retry got a 403 from ClawTrim. I also wanted to know what would happen if a client in the same sandbox connected straight to the MCP server while the temporary policy was still active.
+
+In [two separate runs with scripted approval](https://mertbasar0.github.io/ClawTrim/single.html#network), OpenClaw made the dashboard requests through the relay. My test harness tried a direct MCP connection from the same sandbox before approval, while the read was available, after it was spent and after rollback.
+
+**NVIDIA OpenShell blocked all eight connections at the TCP layer.** None produced an HTTP response. The lab host reached the same server immediately before and after each attempt, passing all 16 checks. Exactly one approved history read reached Grafana per run.
+
+| Seconds from grant timer start | Run 1 | Run 2 |
+| --- | ---: | ---: |
+| Direct connection blocked with one read left | 1.595 | 1.586 |
+| ClawTrim consumed the read | 24.028 | 25.101 |
+| Direct connection blocked after use | 26.587 | 27.669 |
+| Rollback began | 38.325 | 40.365 |
+
+OpenShell blocked the direct connection after use **11.74 s before rollback in Run 1 and 12.70 s before rollback in Run 2**. I checked the active policy hash on both sides of each probe. The same temporary policy was in force before and after the approved read. Select **After use**, then **Inspect trace** to check the times and hashes against the [recorded network decisions](https://github.com/MertBasar0/ClawTrim/blob/main/docs/network-audit.json). These checks cover the tested MCP endpoint.
+
+### Which tool calls did OpenShell allow?
+
 OpenShell’s `l7-mcp` engine matched the tool name. The policy required Landlock and restricted network access to the Python client path `/usr/local/bin/python3.12`. These are the tool rules from the [verified policy](https://github.com/MertBasar0/ClawTrim/blob/main/evidence/20261219T044501Z-demo-5400f7/verified-policy.yaml), with discovery and initialization omitted.
 
 ```yaml
@@ -144,7 +163,9 @@ git rev-parse HEAD
 python3 -B -m lab.verify_submission
 ```
 
-The command checks the files, rebuilds the replays in memory and recomputes the V5 scores. It checks the exported recovery summary for consistency. The private logs stay on the lab host. The [OpenClaw skill](https://github.com/MertBasar0/ClawTrim/blob/main/skills/clawtrim/SKILL.md) explains the individual checks. The frozen sessions ran without it.
+The command checks the files and the exported recovery summary, rebuilds the replays in memory and recomputes the V5 scores.
+
+To check just the interactive access replay, run `python3 -B -m lab.export_single --check`. It validates six extracts across nine runs, including both network audits. The private logs stay on the lab host. The [OpenClaw skill](https://github.com/MertBasar0/ClawTrim/blob/main/skills/clawtrim/SKILL.md) explains the individual checks. The frozen sessions ran without it.
 
 ## Agent Session
 

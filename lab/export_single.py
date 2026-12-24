@@ -1,10 +1,10 @@
-"""Build or verify the operator, failure, paired access and unused grant replays offline."""
+"""Build or verify the single-use access, control and OpenShell network replays offline."""
 import argparse
 from base64 import b64encode
 from hashlib import sha256
 import re
 
-from . import history_failures, operator_unused, scope_projection, single_projection, unused_projection
+from . import history_failures, network_projection, operator_unused, scope_projection, single_projection, unused_projection
 from .enforcement import require
 from .export_replay import ROOT, data_uri
 
@@ -17,19 +17,20 @@ def recordings(root, *, audit_local=False):
     comparison = scope_projection.public_data(root, audit_local=audit_local)
     unused = unused_projection.public_data(root, audit_local=audit_local)
     approved = operator_unused.public_data(root, audit_local=audit_local)
+    network = network_projection.public_data(root, audit_local=audit_local)
     runs = [operator["run"], failures["run"], unused["run"], *(r["run"] for r in comparison["runs"]),
-            *(case["run"] for case in approved["cases"])]
-    require(len(set(runs)) == len(runs) == 7 and operator["mode"] == approved["mode"] == "dashboard"
-            and comparison["mode"] == unused["mode"] == failures["mode"] == "scripted-test",
+            *(case["run"] for case in approved["cases"]), *(r["run"][-8:] for r in network["runs"])]
+    require(len(set(runs)) == len(runs) == 9 and operator["mode"] == approved["mode"] == "dashboard"
+            and comparison["mode"] == unused["mode"] == failures["mode"] == network["mode"] == "scripted-test",
             "Wrong recording sources")
-    return operator, failures, comparison, unused, approved
+    return operator, failures, comparison, unused, approved, network
 
 
 def build(root=ROOT, *, audit_local=False):
     return _page(root, *recordings(root, audit_local=audit_local))
 
 
-def _page(root, operator, failures, comparison, unused, approved):
+def _page(root, operator, failures, comparison, unused, approved, network):
     ui = root / "ui"
 
     def source(suffix, name="single-player"):
@@ -44,7 +45,8 @@ def _page(root, operator, failures, comparison, unused, approved):
     def digest(text):
         return b64encode(sha256(text.encode("utf-8")).digest()).decode("ascii")
 
-    script = "\n".join((source("js", "single-compare"), source("js", "single-unused"), source("js")))
+    components = ("single-compare", "single-unused", "single-network")
+    script = "\n".join(source("js", name) for name in (*components, "single-player"))
     embedded = []
     for name, marker, projection, recording in (
         ("operatorData", "__OPERATOR_SHA__", single_projection, operator),
@@ -52,6 +54,7 @@ def _page(root, operator, failures, comparison, unused, approved):
         ("comparisonData", "__COMPARISON_SHA__", scope_projection, comparison),
         ("unusedData", "__UNUSED_SHA__", unused_projection, unused),
         ("operatorUnusedData", "__OPERATOR_UNUSED_SHA__", operator_unused, approved),
+        ("networkData", "__NETWORK_SHA__", network_projection, network),
     ):
         raw = projection.encode(recording)
         require(sha256(raw).hexdigest() == projection.PUBLIC_SHA256, "Re-encoded recording differs")
@@ -60,7 +63,7 @@ def _page(root, operator, failures, comparison, unused, approved):
         embedded.append(embed(name, raw))
     css = re.sub(r"url\(/(fonts/[\w-]+\.woff2)\)",
                  lambda m: "url(" + data_uri(ui / m[1], "font/woff2") + ")",
-                 "\n".join((source("css"), source("css", "single-compare"), source("css", "single-unused"))))
+                 "\n".join(source("css", name) for name in ("single-player", *components)))
     require("</script" not in script.lower() and "</style" not in css.lower(), "Unsafe inline source")
     require(not re.search(r"fetch\(|EventSource|/api/|XMLHttpRequest|WebSocket|sendBeacon|import\s*\(", script),
             "Unexpected transport in offline replay")
@@ -87,8 +90,9 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true", help="Check all extracts and the exact HTML without writing")
     parser.add_argument("--audit-local", action="store_true", help="Also audit private evidence and SQLite on the lab host")
     args = parser.parse_args(argv)
-    operator, failures, comparison, unused, approved = recordings(ROOT, audit_local=args.audit_local)
-    page = _page(ROOT, operator, failures, comparison, unused, approved)
+    extracts = recordings(ROOT, audit_local=args.audit_local)
+    page = _page(ROOT, *extracts)
+    operator, failures, comparison, unused, approved, network = extracts
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_bytes() != page:
             raise SystemExit("Single-use replay missing or stale. Run python3 -B -m lab.export_single")
@@ -126,13 +130,31 @@ def main(argv=None):
     print("OpenClaw with scripted approval", unused["run"], "| two idle sessions |", unused["model"])
     for case in unused["cases"]:
         _print_unused(case)
-    print("5 extracts verified across 7 recorded runs.")
+    print("NVIDIA OpenShell", network["openshell"], "| scripted approval | direct MCP checks by the sandbox test harness")
+    for run in network["runs"]:
+        _print_network(run)
+    print("6 extracts verified across 9 recorded runs.")
     if args.audit_local:
         commands = operator["execs"] + unused["execs"] + sum(c["execs"] for c in approved["cases"])
+        commands += sum(r["archivedExecs"] for r in network["runs"])
         print(f'Private runs and {commands} archived OpenClaw commands checked.')
     else:
         print("Offline extracts only. No private logs, services or model required.")
     print("SHA-256", sha256(page).hexdigest())
+
+
+def _print_network(run):
+    routes = run["routes"]
+    denied = sum(r["reason"] == "transparent_tcp_policy_denied" and r["http"] is None for r in routes)
+    print(f'PASS network {run["run"][-8:]} | {denied}/{len(routes)} TCP denials'
+          f' | host checks {sum(r["hostChecks"] for r in routes)}'
+          f' | direct GETs {sum(r["historyDelta"] for r in routes)}'
+          f' | OpenClaw GETs {sum(t["historyDelta"] for t in run["turns"])}')
+    for r in routes:
+        print(f'  {r["stage"]} v{r["version"]} at {r["atMs"]/1000:.3f} s'
+              f' | {r["reason"]} | GET {r["historyDelta"]}')
+    print(f'  Grant spent at {run["spentMs"]/1000:.3f} s | rollback began at {run["revokingMs"]/1000:.3f} s'
+          f' | restored in {run["rollbackMs"]} ms')
 
 
 def _print_unused(case):

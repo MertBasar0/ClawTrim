@@ -25,6 +25,7 @@ const controls = await read("history-failures.json");
 const comparison = await read("scope-comparison.json");
 const unused = await read("unused-grants.json");
 const operatorUnused = await read("operator-unused.json");
+const network = await read("network-audit.json");
 assert.equal(operatorUnused.mode, "dashboard");
 assert.deepEqual(operatorUnused.cases.map(c => [c.id, c.run, c.request.ttl, c.receipt.reason]), [
   ["operator-exit", "d0d72b64", 90, "agent-exit"],
@@ -74,7 +75,8 @@ try {
   const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', "content");
   assert.match(csp, /connect-src 'none'/);
   assert.match(csp, /script-src 'sha256-/);
-  assert.equal(await page.locator("a[data-case]").count(), 12);
+  assert.equal(await page.locator("a[data-case]").count(), 13);
+  assert.deepEqual(JSON.parse(await page.textContent("#networkData")), network);
   assert.deepEqual(JSON.parse(await page.textContent("#unusedData")), unused);
   assert.deepEqual(JSON.parse(await page.textContent("#operatorUnusedData")), operatorUnused);
   assert.equal(await page.locator("form,button#run,button#approve,button#decline").count(), 0);
@@ -230,6 +232,51 @@ try {
     await widthCheck(id + " trace");
     await page.keyboard.press("Escape");
     await trace.waitFor({ state: "hidden" });
+  }
+  async function auditNetwork(i, inspectTrace = false) {
+    const run = network.runs[i];
+    await page.locator('a[data-case="network"][aria-current=page]').waitFor({state:"attached"});
+    assert.equal(await page.textContent("#source"), "OpenClaw · Scripted approval · " + run.run.slice(-8));
+    assert.equal(await page.locator("#runChoice [aria-pressed=true]").textContent(), "Run " + (i+1));
+    assert.equal(await page.locator("#networkPanel").isVisible(), true);
+    assert.equal(await page.locator("#networkNotes").isVisible(), true);
+    for (const id of ["flow","checks","comparison","comparisonNotes","unused","networkJump"]) {
+      assert.equal(await page.locator("#"+id).isVisible(), false, id);
+    }
+    assert.equal(await current(), "check");
+    assert.equal(await button(), "Replay");
+    assert.equal(await page.textContent("#directTotal"), "4/4");
+    assert.equal(await page.textContent("#relayTotal"), "1");
+    assert.match(await page.textContent("#story"), /8\/8 direct connections across both runs/);
+    assert.match(await page.textContent("#footnote"), /test harness.*sandbox.*OpenClaw/);
+    const seconds = n => (n / 1000).toFixed(3).replace("-", "−") + " s";
+    const rows = async id => page.locator("#"+id+" .network-row").evaluateAll(nodes => nodes.map(row =>
+      [row.dataset.stage, row.querySelector("small").textContent, row.querySelector(".http").textContent]));
+    assert.deepEqual(await rows("routeRows"), run.routes.map(r =>
+      [r.stage, "Policy v" + r.version + " · " + seconds(r.atMs), "Blocked"]));
+    assert.deepEqual(await rows("turnRows"), run.turns.map(t =>
+      [t.stage, {openshell:"OpenShell", clawtrim:"ClawTrim", grafana:"Grafana"}[t.layer] + " · " + seconds(t.atMs),
+       "HTTP " + t.http]));
+    assert.deepEqual(await page.locator("#turnRows code").allTextContents(), run.turns.map(t => t.target));
+    assert.deepEqual(await page.locator("#networkTimes code").allTextContents(),
+      [run.routes[1].atMs, run.spentMs, run.routes[2].atMs, run.revokingMs].map(seconds));
+    assert.equal(await page.textContent("#networkFinding strong"), i === 0 ? "11.74 s" : "12.70 s");
+    assert.match(await page.textContent("#networkFinding"), /Host checks 8\/8/);
+    assert.deepEqual(await page.locator(".network-row, #networkTimes, #track, #networkPanel, #networkNotes")
+      .evaluateAll(nodes => nodes.filter(n => n.scrollWidth > n.clientWidth+1).map(n => n.id || n.className)), []);
+    await widthCheck("network run " + i);
+    if (inspectTrace) {
+      await page.click("#networkTrace");
+      const trace = page.locator("dialog#trace[open]");
+      await trace.waitFor();
+      const detail = await trace.textContent();
+      for (const value of [run.run,run.startedUtc,network.model,network.openshell,"wrong-uid","list_dashboard_versions",
+        ...run.routes.flatMap(r => [r.hash,r.utc,r.reason])]) assert.ok(detail.includes(value), value);
+      assert.equal(detail.split("HTTP responseNone").length - 1,4);
+      assert.ok(await trace.evaluate(d => d.scrollWidth <= d.clientWidth + 1));
+      await page.keyboard.press("Escape");
+      await trace.waitFor({state:"hidden"});
+    }
   }
   async function compare(id, runIndex, inspectTrace = false) {
     const run = comparison.runs[runIndex], paired = id === "concurrent";
@@ -390,7 +437,40 @@ try {
     await page.click("#switchUnused");
     await final((item.manual ? "operator-" : "unused-") + (exits ? "expired" : "exit"));
   }
+  await select("operator");
+  await page.click("#networkJump");
+  await auditNetwork(0, true);
+  for (const i of [0,1]) {
+    await page.locator("#runChoice button").nth(i).click();
+    await auditNetwork(i,true);
+    await page.click("#play");
+    for (const [key, probes, calls, gets] of [
+      ["before",1,1,0],["armed",2,1,0],["other",2,2,0],["read",2,3,1],
+      ["spent",3,3,1],["repeat",3,4,1],["check",4,5,1],
+    ]) {
+      assert.equal(await current(), key);
+      assert.equal(await page.textContent("#directTotal"), probes + "/" + probes);
+      assert.equal(await page.textContent("#relayTotal"), String(gets));
+      assert.equal(await page.locator("#turnRows .network-row:not(.pending)").count(), calls);
+      assert.equal(await page.locator("#routeRows .network-row:not(.pending)").count(), probes);
+      if (key === "spent") {
+        assert.match(await page.textContent("#story"), /same temporary policy/);
+        await page.click("#play");
+        await page.clock.fastForward(10000);
+        assert.equal(await current(), key);
+        await page.click("#play");
+      }
+      if (key !== "check") await page.clock.runFor(2600);
+    }
+    await page.click('button[data-step="armed"]');
+    assert.equal(await page.textContent("#relayTotal"), "0");
+    await page.click('button[data-step="spent"]');
+    assert.equal(await page.textContent("#relayTotal"), "1");
+    await page.click("#restart");
+  }
   await choice("compare").press("Enter");
+  await page.clock.fastForward(30000);
+  assert.equal(await page.locator("#networkNotes").isVisible(),false);
   await compare("compare",0,true);
   await page.click("#play");
   assert.equal(await current(), "other");
@@ -449,16 +529,25 @@ try {
         }
       }
     }
+    await openView("network");
+    for (const k of [0,1]) {
+      await page.locator("#runChoice button").nth(k).click();
+      await auditNetwork(k,width === 320);
+      if (shots) {
+        await page.evaluate(() => window.scrollTo(0,0));
+        await page.screenshot({ path:join(shots, "network-run"+(k+1)+"-"+width+".png"), fullPage:true });
+      }
+    }
     await page.click("#verify");
     await page.locator("dialog#verification[open] #integrity[data-state=verified]").waitFor();
-    assert.match(await page.innerText("#integrity"), /All 5 digests match.*7 recorded runs/);
+    assert.match(await page.innerText("#integrity"), /All 6 digests match.*9 recorded runs/);
     assert.ok((await page.innerText("#verification")).includes("python3 -B -m lab.export_single --check"));
     await widthCheck("verification");
     await page.keyboard.press("Escape");
     await page.locator("dialog#verification").waitFor({ state: "hidden" });
   }
   // Alter only the detached page in memory. Each recording must be checked independently.
-  for (const id of ["operatorData", "failureData", "comparisonData", "unusedData", "operatorUnusedData"]) {
+  for (const id of ["operatorData", "failureData", "comparisonData", "unusedData", "operatorUnusedData", "networkData"]) {
     await page.evaluate(id => { document.getElementById(id).textContent += " "; }, id);
     await page.click("#verify");
     await page.locator("dialog#verification[open] #integrity[data-state=failed]").waitFor();
@@ -469,7 +558,7 @@ try {
     }, id);
   }
   assert.deepEqual(errors, []);
-  console.log("PASS · isolated HTML, first-screen decisions vs CSV, twelve views, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
+  console.log("PASS · isolated HTML, first-screen decisions vs CSV, thirteen views, two network audits, both comparisons, overlap geometry, operator and scripted unused grants, playback, evidence, integrity and mobile");
 } finally {
   await browser?.close();
   await rm(dir, { recursive: true, force: true });

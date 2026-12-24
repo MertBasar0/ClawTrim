@@ -34,6 +34,7 @@
         </div>
         <div class="group comparisons">
           <h2>Scripted comparisons</h2>
+          <a data-case="network" href="#network"><i data-icon="shield"></i>Network audit</a>
           <a data-case="compare" href="#compare"><i data-icon="compare"></i>Compare access</a>
           <a data-case="concurrent" href="#concurrent"><i data-icon="parallel"></i>Concurrent reads</a>
         </div>
@@ -60,11 +61,24 @@
     <main>
       <div class="byline">
         <span id="source"></span><span id="date"></span>
+        <a id="networkJump" href="#network" hidden><i data-icon="shield"></i>Network audit <span>· 2 scripted runs</span><i data-icon="arrow"></i></a>
         <div id="runChoice" role="group" aria-label="Recorded experiment" hidden></div>
       </div>
       <div class="headline"><h1 id="title"></h1><span id="verdict" role="status"></span></div>
       <p id="story" aria-live="polite"></p>
       <section id="replay" class="surface" aria-label="Recorded history calls">
+        <div id="networkPanel" hidden>
+          <article id="directPath">
+            <div class="arm-heading"><i data-icon="shield"></i><div><h2>NVIDIA OpenShell</h2><p>Sandbox test · Direct TCP to MCP</p></div></div>
+            <div id="routeRows" class="network-rows"></div>
+            <div class="network-total"><span>Connections blocked</span><strong id="directTotal"></strong></div>
+          </article>
+          <article id="relayPath">
+            <div class="arm-heading"><img src="/brand.svg" alt="" width="25" height="25"><div><h2>OpenClaw via ClawTrim</h2><p>Agent calls · Dashboard history</p></div></div>
+            <div id="turnRows" class="network-rows"></div>
+            <div class="network-total"><img src="/grafana.svg" alt="" width="20" height="20"><span>Grafana history GETs</span><strong id="relayTotal"></strong></div>
+          </article>
+        </div>
         <div id="comparison" hidden>
           <article id="nativeArm">
             <div class="arm-heading"><i data-icon="shield"></i><div><h2>NVIDIA OpenShell</h2><p></p></div></div>
@@ -124,6 +138,14 @@
         </div>
         <div class="stats" id="stats"></div>
       </section>
+      <section id="networkNotes" class="surface" hidden>
+        <div class="section-title">
+          <h2>Policy timeline</h2><span class="time-origin">From grant start</span>
+          <button id="networkTrace" aria-haspopup="dialog">Inspect trace <i data-icon="arrow"></i></button>
+        </div>
+        <div id="networkTimes"></div>
+        <p id="networkFinding"></p>
+      </section>
       <section id="comparisonNotes" class="surface" hidden>
         <div class="section-title">
           <h2 id="comparisonHeading"></h2>
@@ -159,11 +181,11 @@
     <div class="dialog-head"><h2 id="verifyTitle">Verify evidence</h2><button aria-label="Close verification"><i data-icon="close"></i></button></div>
     <div class="dialog-content">
       <p id="integrity" role="status"></p>
-      <p>The browser compares five embedded files with their saved SHA-256 digests. Three runs record operator approvals. Four scripted runs cover access comparisons, unused grants and five failure tests.</p>
+      <p>The browser compares six embedded files with their saved SHA-256 digests. Three runs record operator approvals. Six scripted runs cover network enforcement, access comparisons, unused grants and five failure tests.</p>
       <h3>Check the entire file</h3>
       <p>From the ClawTrim project directory, use Python 3.12. On Windows, replace <code>python3</code> with <code>python</code>.</p>
       <code class="command">python3 -B -m lab.export_single --check</code>
-      <p>The verifier checks all seven runs, including the approval source, exit and expiry times, policy changes and Grafana counters. It rebuilds this page in memory and compares every byte. It needs no network, model or private logs.</p>
+      <p>The verifier checks all nine runs, including the approval source, direct connection denials, exit and expiry times, policy changes and Grafana counters. It rebuilds this page in memory and compares every byte. It needs no network, model or private logs.</p>
       <h3>On the recording host</h3>
       <p>Add <code>--audit-local</code> to compare the original lab records and archived OpenClaw commands. These checks establish consistency. They cannot authenticate the operator or the host.</p>
     </div>

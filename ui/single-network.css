@@ -1,0 +1,98 @@
+#networkJump{margin-left:auto;font:550 13px/1.4 Geist,Arial,sans-serif;letter-spacing:0;text-transform:none;gap:5px;padding:4px 7px}
+#networkJump svg{width:16px}
+#networkJump span{color:var(--dim);font-weight:450}
+#networkPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#0e141c}
+#networkPanel article{padding-inline:clamp(14px,2.2vw,34px);min-width:0;display:flex;flex-direction:column}
+#directPath{--tint:var(--lime);background:linear-gradient(152deg,#a9df5010,transparent 45%)}
+#relayPath{--tint:var(--mint);border-left:1px solid #30444b;background:linear-gradient(150deg,#51e9c414,transparent 60%)}
+#networkPanel .arm-heading{min-height:clamp(62px,7.65vh,82px)}
+.network-rows{display:grid;flex:1;grid-auto-rows:1fr}
+.network-row,.network-total{display:flex;align-items:center;gap:12px}
+.network-row{min-height:clamp(45px,5.45vh,61px);line-height:1.33}
+.network-row+.network-row{border-top:1px solid var(--line)}
+.network-row b{font-size:14px;font-weight:540}
+.network-row small{display:block;font:450 11px/1.5 var(--mono);color:var(--dim);margin-top:1px}
+.network-row>svg{width:23px;height:23px;color:var(--red);margin-inline:3px}
+.network-row>code{width:29px;height:29px;display:grid;place-items:center;font-size:13px;border:1px solid #354452;
+  color:#c2ccdb;border-radius:7px;background:#18202d}
+.network-row.allowed>code{border-color:#286959;background:#15302f;color:var(--mint)}
+.network-row.pending{opacity:.52}
+.network-row.pending>svg{color:var(--dim)}
+.network-total{border-top:1px solid #37424c;font-size:14px;font-weight:550;min-height:clamp(44px,5.8vh,64px)}
+.network-total strong{color:var(--tint);font-size:25px;font-weight:610;letter-spacing:-.8px;margin-left:auto}
+#networkNotes{margin-top:clamp(12px,1.9vh,22px);padding-inline:2.3%}
+#networkNotes .time-origin{font-size:12px;color:var(--dim)}
+#networkTimes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:4px 15px}
+#networkTimes div{--accent:var(--dim);display:grid;grid-template-columns:auto 1fr;gap:4px 10px;
+  align-items:center;position:relative;font-size:13px;color:#c2cdda}
+#networkTimes .blocked{--accent:var(--red)}
+#networkTimes .read{--accent:var(--mint)}
+#networkTimes .rollback{--accent:var(--lav)}
+#networkTimes div::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 11%,transparent);margin-inline:5px}
+#networkTimes span{grid-row:2;grid-column:2}
+#networkTimes code{color:var(--accent);font-size:14px;display:flex;align-items:center;gap:12px}
+#networkTimes div:not(:last-child) code::after{content:"";border-top:1px solid #384352;flex:1;margin-right:10px}
+#networkFinding{display:flex;align-items:center;flex-wrap:wrap;gap:4px;border-top:1px solid var(--line);
+  min-height:46px;padding-block:10px;font-size:13px;color:#c1cedc}
+#networkFinding strong{font-weight:600;color:var(--white)}
+#networkFinding span{display:inline-flex;gap:6px;align-items:center;color:var(--mint);margin-left:auto;white-space:nowrap}
+#networkFinding svg{width:16px}
+#networkPanel:not([hidden])~.transport{border-bottom:0}
+@media(max-height:810px) and (min-width:1001px){
+  #networkPanel .arm-heading{min-height:56px}
+  #networkNotes{margin-top:10px}
+  #networkNotes .section-title{height:38px}
+  .network-row{min-height:41px}
+  .network-total{min-height:42px}
+  #networkTimes{padding-block:0 9px}
+  #networkFinding{min-height:37px;padding-block:6px}
+}
+@media(max-width:1100px){
+  .network-row{gap:9px}
+  #networkPanel article{padding-inline:16px}
+  #networkFinding{display:block;line-height:1.65}
+  #networkFinding span{display:flex;margin-top:2px}
+}
+@media(max-width:800px){
+  #networkJump span{display:none}
+  .network-row b,.network-total{font-size:13px}
+  #networkPanel article{padding-inline:12px}
+  #networkTimes code{font-size:12px;gap:6px}
+  #networkTimes div{gap:4px}
+  #networkPanel .arm-heading p{font-size:11.5px}
+}
+@media(max-width:680px){
+  #networkPanel{grid-template-columns:1fr}
+  #relayPath{border-left:none;border-top:1px solid #485665}
+  #networkPanel article{padding-inline:15px}
+  #networkPanel .arm-heading{min-height:56px}
+  .network-total{min-height:40px}
+  .network-total strong{font-size:20px}
+  .network-row{min-height:41px}
+  .network-row small{font-size:10.5px}
+  #networkTimes{grid-template-columns:1fr 1fr;gap:13px 4px}
+  #networkTimes div:nth-child(2) code::after{display:none}
+  #networkTimes div{font-size:12px}
+  #networkNotes{padding-inline:13px}
+  #networkFinding{font-size:12px}
+  .byline:has(#networkJump:not([hidden])){display:grid;grid-template-columns:1fr auto;gap:2px}
+  #networkJump{grid-column:2;grid-row:1/3;font-size:12px;padding:5px 0}
+  .byline:has(#networkJump:not([hidden])) #date{border:0;padding:0}
+}
+@media(max-width:560px){#networkNotes .time-origin{display:none}}
+@media(max-width:380px) and (max-height:610px){
+  /* Keep the original decision table visible above the fold with the network shortcut. */
+  body:has(#networkJump:not([hidden])) aside{padding-top:7px}
+  main:has(#networkJump:not([hidden])){padding-top:7px}
+  main:has(#networkJump:not([hidden])) .headline{margin-block:5px;gap:3px}
+  main:has(#networkJump:not([hidden])) #story{margin-bottom:5px}
+}
+@media(max-width:380px){
+  #networkPanel article{padding-inline:10px}
+  #networkJump svg:last-child{display:none}
+  #networkJump{font-size:11.5px}
+  #networkTimes code{font-size:11px}
+  .network-row small{font-size:10px}
+  #networkTrace{font-size:11px}
+}

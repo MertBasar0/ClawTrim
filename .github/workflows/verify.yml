@@ -51,7 +51,7 @@ jobs:
             tests.test_export_replay tests.test_export_history tests.test_export_policy_review \
             tests.test_history_failures tests.test_single_projection tests.test_export_single \
             tests.test_scope_gate tests.test_scope_projection tests.test_unused_projection \
-            tests.test_operator_unused tests.test_verify_demo tests.test_clawtrim_skill \
+            tests.test_operator_unused tests.test_network_projection tests.test_verify_demo tests.test_clawtrim_skill \
             tests.test_access_request tests.test_agent_request tests.test_verify_submission
       - name: Run the full offline suite including Unix sockets and the watchdog
         if: runner.os == 'Linux'

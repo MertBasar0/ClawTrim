@@ -40,11 +40,11 @@ In a separate browser test (`f61cdb44`), the test operator declined. The origina
 
 ## Replay the operator decisions and five failure tests offline
 
-Open [demo/single.html](../demo/single.html) in a browser. You can copy this file to another computer and disconnect from the network. It includes seven recorded runs, the player, fonts and artwork. It cannot start a model, issue a grant or contact the lab.
+Open [demo/single.html](../demo/single.html) in a browser. You can copy this file to another computer and disconnect from the network. It includes nine recorded runs (three with operator approval and six scripted), the player, fonts and artwork. It cannot start a model, issue a grant or contact the lab.
 
 Open [Operator approval](../demo/single.html#operator). **Permission decisions** shows all five OpenClaw calls from operator-approved run `622ad2b8`. Compare the NVIDIA OpenShell tool decision, ClawTrim's decision and the change in Grafana's history GET counter on each row. **Not reached** means OpenShell stopped the call before it reached ClawTrim. Select **Inspect trace** for UTC timestamps, policy hashes and the separate write probes.
 
-Choose **Replay** or select an individual step. Watch **Reads left** stay at one after the wrong dashboard, then drop to zero on the approved read. Playback compresses time between observations. On smaller screens, use **Browse 12 views** to switch recordings.
+Choose **Replay** or select an individual step. Watch **Reads left** stay at one after the wrong dashboard, then drop to zero on the approved read. Playback compresses time between observations. On smaller screens, use **Browse 13 views** to switch recordings.
 
 Under **Operator approvals**, choose [Agent exit](../demo/single.html#operator-exit) or [Expiry while waiting](../demo/single.html#operator-expired). Select **Wait** to see that the read is still available. Choose **Exit** or **Expiry** to see what triggered rollback. **Recheck** shows the two independent denials, the agent's state at rollback and the original diagnosis before and after the grant. [Compare the two recordings](#unused-grants).
 
@@ -57,6 +57,24 @@ The five controls came from a separate run (`8b17a9e4`) with a scripted responde
 | [Task error](../demo/single.html#task-error) | Rollback began before expiry when the report failed. |
 | [Grant expired](../demo/single.html#expired) | The watchdog started rollback at the time limit. |
 | [Owner process lost](../demo/single.html#owner-lost) | The watchdog restored the policy when the owner disconnected. |
+
+## Network audit
+
+Under **Scripted comparisons**, open [Network audit](../demo/single.html#network) and switch between **Run 1** and **Run 2**. In each isolated run OpenClaw requested a history read, a script approved it and ClawTrim forwarded exactly one read to Grafana. ClawTrim rejected the wrong dashboard and the retry with HTTP 403.
+
+The test harness also tried to initialize MCP directly from the agent's sandbox. NVIDIA OpenShell 0.1.9 blocked all eight TCP connections before any HTTP response. Each denial had its own `NET:OPEN` event with reason `transparent_tcp_policy_denied`. The lab host reached the same MCP server immediately before and after each probe, completing all 16 checks without calling a tool.
+
+| Seconds from the start of the 90-second budget | Run 1 · `759d8cfe` | Run 2 · `14b491ff` |
+| --- | ---: | ---: |
+| Direct connection blocked before approval | −12.424 | −13.449 |
+| ClawTrim opened the grant | 1.153 | 1.152 |
+| Direct connection blocked with one read left | 1.595 | 1.586 |
+| ClawTrim consumed the read | 24.028 | 25.101 |
+| Direct connection blocked with no reads left | 26.587 | 27.669 |
+| Rollback began | 38.325 | 40.365 |
+| Direct connection blocked after restoration | 39.980 | 42.032 |
+
+Choose **Inspect trace** to compare policy hashes. The two middle network denials share the same temporary policy in each run. The denial after consumption preceded rollback by **11.74 s** and **12.70 s** respectively. These observations cover the tested MCP endpoint. The six OpenClaw sessions in the [network audit](network-audit.json) are separate from the 384 study sessions and frozen V5.
 
 ## Compare access and replay concurrent reads
 
@@ -114,15 +132,15 @@ These [scripted recordings](unused-grants.json) came from the `--unused` lab mod
 
 ## Verify the recordings
 
-**Verify evidence** compares five embedded JSON files with their expected SHA-256 digests in the browser. For a full offline check, run one command at the repository root (use `python` on Windows).
+**Verify evidence** compares six embedded JSON files with their expected SHA-256 digests in the browser. For a full offline check, run one command at the repository root (use `python` on Windows).
 
 ```bash
 python3 -B -m lab.export_single --check
 ```
 
-This checks the [approved read](single-use.json), [two operator-approved unused grants](operator-unused.json), [failure tests](history-failures.json), [comparisons](scope-comparison.json) and [scripted unused grants](unused-grants.json). It reconciles the decision sources, request counts, overlap, deadlines and policy changes, then rebuilds the entire HTML in memory for a byte comparison. It requires no private files. A mismatch stops the check without overwriting anything. It checks consistency against this checkout. It cannot authenticate the person who clicked the button.
+This checks the [approved read](single-use.json), [two operator-approved unused grants](operator-unused.json), [failure tests](history-failures.json), [comparisons](scope-comparison.json), [scripted unused grants](unused-grants.json) and [network audit](network-audit.json). The [network verifier](../lab/network_projection.py) checks the order of the denials, the policy hashes and the Grafana read counts. The export command reconciles the decision sources, request counts, overlap, deadlines and policy changes, then rebuilds the entire HTML in memory for a byte comparison. It requires no private files. A mismatch stops the check without overwriting anything. It checks consistency against this checkout. It cannot authenticate the person who clicked the button.
 
-On the original lab host, append `--audit-local` to recheck all seven private runs and 27 archived OpenClaw commands against the extracts. For each comparison run it audits 21 probe groups, of which 14 are included in the demo. After editing the player, rebuild with `python3 -B -m lab.export_single`. With the [browser dependencies](LAB.md#local-dashboard) installed, `node tests/single-export.mjs` exercises a detached file in offline Chromium.
+On the original lab host, append `--audit-local` to recheck all nine private runs and 45 archived OpenClaw commands against the extracts, including 18 commands from the network audit. For each [concurrent read comparison](#compare-access-and-replay-concurrent-reads) it audits 21 probe groups, of which 14 are included in the demo. After editing the player, rebuild with `python3 -B -m lab.export_single`. With the [browser dependencies](LAB.md#local-dashboard) installed, `node tests/single-export.mjs` exercises a detached file in offline Chromium.
 
 ## Run locally
 

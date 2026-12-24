@@ -42,6 +42,7 @@ const controls = JSON.parse($("failureData").textContent);
 const comparison = JSON.parse($("comparisonData").textContent);
 const unused = JSON.parse($("unusedData").textContent);
 const operatorUnused = JSON.parse($("operatorUnusedData").textContent);
+const network = JSON.parse($("networkData").textContent);
 const normalFootnote = $("footnote").textContent;
 const event = type => op.events.find(e => e.type === type);
 const setup = event("setup"), request = event("request"), restored = event("revoked");
@@ -289,7 +290,7 @@ function displayProbeRows(s) {
 
 function render() {
   const s = current.steps[index];
-  const limited = ["approval","read","repeat","other","wait"].includes(s.key);
+  const limited = ["approval","read","repeat","other","wait","armed","spent"].includes(s.key);
   const final = index === current.steps.length - 1;
   $("verdict").className = final || s.key === "revoke" ? "done" : limited ? "active" : "waiting";
   $("verdict").replaceChildren(icon(final || s.key === "revoke" ? "lock" : limited ? "open" : "clock"), s.verdict);
@@ -300,7 +301,9 @@ function render() {
     el.setAttribute("aria-current", i === index ? "step" : "false");
     el.classList.toggle("reached", i <= index);
   });
-  if (current.comparison) {
+  if (current.network) {
+    renderNetwork(current, s);
+  } else if (current.comparison) {
     renderComparison(current, s);
   } else {
     if (!current.unused) flow(current.probes.slice(0,s.count));
@@ -318,32 +321,43 @@ function seek(i, play = false) {
 }
 $("restart").onclick = () => seek(0,true);
 $("play").onclick = () => seek(index === current.steps.length - 1 ? 0 : index, !timer);
-let selectedRun = 0;
-comparison.runs.forEach((run, i) => {
-  const button = node("button", "Run " + (i+1));
-  button.title = "Scripted MCP run " + run.run;
-  button.onclick = () => {
-    selectedRun = i;
-    navigate();
-  };
-  $("runChoice").append(button);
-});
+let selectedRun = 0, selectedAudit = 0;
+function runButtons(runs, selected) {
+  if ($("runChoice").childElementCount !== runs.length) {
+    $("runChoice").replaceChildren(...runs.map((run,i) => node("button", "Run " + (i+1))));
+  }
+  [...$("runChoice").children].forEach((button, i) => {
+    button.setAttribute("aria-pressed", i === selected);
+    button.title = (current.network ? "OpenShell network audit " : "Scripted MCP run ") + runs[i].run;
+    button.onclick = () => {
+      if (current.network) selectedAudit = i;
+      else selectedRun = i;
+      navigate();
+    };
+  });
+}
 function navigate() {
   const id = location.hash.slice(1);
   const comparing = id === "compare" || id === "concurrent";
-  current = comparing ? comparisonCase(id, comparison.runs[selectedRun]) :
+  const auditing = id === "network";
+  current = auditing ? networkCase(network.runs[selectedAudit]) : comparing ? comparisonCase(id, comparison.runs[selectedRun]) :
     cases.find(c => c.id === id) || cases[0];
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
-  $("flow").hidden = comparing || !!current.unused;
+  $("flow").hidden = comparing || auditing || !!current.unused;
+  $("networkJump").hidden = !singleRead();
+  $("networkPanel").hidden = $("networkNotes").hidden = !auditing;
+  $("replay").setAttribute("aria-label", auditing ? "Direct connections and relayed calls" : "Recorded history calls");
   $("unused").hidden = !current.unused;
   $("checks").classList.toggle("decisions", singleRead());
   if (singleRead()) $("replay").before($("checks"));
   else $("comparisonNotes").after($("checks"));
   $("checksTitle").textContent = singleRead() ? "Permission decisions" :
     current.unused && !current.operator ? "MCP probes" : "Access checks";
-  for (const name of ["stats","checks"]) $(name).hidden = comparing;
-  for (const name of ["runChoice","comparison","comparisonNotes"]) $(name).hidden = !comparing;
-  [...$("runChoice").children].forEach((button, i) => button.setAttribute("aria-pressed", i === selectedRun));
+  for (const name of ["stats","checks"]) $(name).hidden = comparing || auditing;
+  for (const name of ["comparison","comparisonNotes"]) $(name).hidden = !comparing;
+  $("runChoice").hidden = !comparing && !auditing;
+  if (auditing) runButtons(network.runs, selectedAudit);
+  else if (comparing) runButtons(comparison.runs, selectedRun);
   $("footnote").textContent = current.note || normalFootnote;
   if (recordings.offsetWidth && $("recordingLinks").contains(document.activeElement)) {
     recordings.focus({preventScroll:true});
@@ -355,13 +369,13 @@ function navigate() {
       $("selection").textContent = a.textContent;
     } else a.removeAttribute("aria-current");
   });
-  const source = comparing ? "Scripted MCP" : current.operator ? "OpenClaw · Operator approval" :
+  const source = auditing ? "OpenClaw · Scripted approval" : comparing ? "Scripted MCP" : current.operator ? "OpenClaw · Operator approval" :
     current.unused ? "OpenClaw · Scripted approval" : singleRead() ? "Operator approval" : "Scripted test";
   $("source").textContent = source + " · " + current.run;
   $("date").textContent = current.date.toLocaleDateString("en-GB", {year:"numeric", month:"short", day:"numeric", timeZone:"UTC"});
   $("title").textContent = current.title;
-  $("scope").textContent = scoped() || comparing ? "Dashboard ID and use limit" : "Approval and rollback";
-  if (!comparing) {
+  $("scope").textContent = scoped() || comparing || auditing ? "Dashboard ID and use limit" : "Approval and rollback";
+  if (!comparing && !auditing) {
     $("tool").textContent = current.probes[0].read.tool;
     probeColumns();
   }
@@ -375,7 +389,7 @@ function navigate() {
   document.title = "ClawTrim · " + current.title;
   $("details").replaceChildren();
   seek(current.steps.length - 1);
-  if ((comparing || current.unused) && $("source").getBoundingClientRect().top < 0) {
+  if ((comparing || auditing || current.unused) && $("source").getBoundingClientRect().top < 0) {
     document.querySelector("main").scrollIntoView({ block:"start" });
   }
 }
@@ -403,6 +417,11 @@ function inspect(jump = false) {
   const part = (...parts) => target.append(...parts);
   const utc = seconds => stamp(seconds * 1000);
   target.replaceChildren();
+  if (current.network) {
+    inspectNetwork(current, part, line);
+    show($("trace"));
+    return;
+  }
   if (current.comparison) {
     inspectComparison(current, part, line);
     show($("trace"));
@@ -458,6 +477,7 @@ function inspect(jump = false) {
 }
 $("inspect").onclick = () => inspect();
 $("compareTrace").onclick = () => inspect();
+$("networkTrace").onclick = () => inspect();
 
 async function matches(id, expected) {
   const bytes = new TextEncoder().encode($(id).textContent);
@@ -474,9 +494,10 @@ $("verify").onclick = async () => {
                   await matches("failureData","__CONTROLS_SHA__") &&
                   await matches("comparisonData","__COMPARISON_SHA__") &&
                   await matches("unusedData","__UNUSED_SHA__") &&
-                  await matches("operatorUnusedData","__OPERATOR_UNUSED_SHA__");
+                  await matches("operatorUnusedData","__OPERATOR_UNUSED_SHA__") &&
+                  await matches("networkData","__NETWORK_SHA__");
     status.dataset.state = valid ? "verified" : "failed";
-    status.textContent = valid ? "All 5 digests match · 7 recorded runs" :
+    status.textContent = valid ? "All 6 digests match · 9 recorded runs" :
       "Digest mismatch. Check the original files before relying on these results.";
   } catch {
     status.dataset.state = "unavailable";

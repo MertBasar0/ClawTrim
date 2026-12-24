@@ -11,7 +11,8 @@ import unittest
 from unittest.mock import patch
 
 from lab import export_single as export
-from lab import history_failures, operator_unused, scope_projection, single_projection, unused_projection
+from lab import history_failures, network_projection, operator_unused, scope_projection, single_projection
+from lab import unused_projection
 
 
 class SingleExportTests(unittest.TestCase):
@@ -35,12 +36,13 @@ class SingleExportTests(unittest.TestCase):
             ("comparisonData", "scope-comparison.json", scope_projection.PUBLIC_SHA256),
             ("unusedData", "unused-grants.json", unused_projection.PUBLIC_SHA256),
             ("operatorUnusedData", "operator-unused.json", operator_unused.PUBLIC_SHA256),
+            ("networkData", "network-audit.json", network_projection.PUBLIC_SHA256),
         ):
             data, = re.findall(r'<script id="' + label + r'" type="application/json">(.*?)</script>', page, re.S)
             self.assertEqual(data.encode("utf-8"), (export.ROOT / "docs" / filename).read_bytes())
             self.assertIn(digest, page)
         self.assertEqual(re.findall('data-case="([a-z-]+)"', page),
-                         ["operator", *operator_unused.CASES, "compare", "concurrent",
+                         ["operator", *operator_unused.CASES, "network", "compare", "concurrent",
                           *unused_projection.CASES, *history_failures.CASES])
 
     def test_check_reports_all_sources_and_comparison_results(self):
@@ -48,13 +50,15 @@ class SingleExportTests(unittest.TestCase):
         with redirect_stdout(stream), patch.object(single_projection, "project") as op, \
                 patch.object(history_failures, "project") as failures, \
                 patch.object(scope_projection, "project") as pairs, patch.object(unused_projection, "project") as unused, \
-                patch.object(operator_unused, "project") as approved:
+                patch.object(operator_unused, "project") as approved, \
+                patch.object(network_projection, "project") as network:
             export.main(["--check"])
             op.assert_not_called()
             failures.assert_not_called()
             pairs.assert_not_called()
             unused.assert_not_called()
             approved.assert_not_called()
+            network.assert_not_called()
         out = stream.getvalue()
         self.assertIn("Operator approval 622ad2b8", out)
         self.assertIn("Scripted tool-level controls 8b17a9e4", out)
@@ -68,7 +72,16 @@ class SingleExportTests(unittest.TestCase):
         self.assertIn("expired at 45000.2 ms | closed at 45000.7 ms | restored in 1197.3 ms", out)
         self.assertEqual(out.count("used 0/1 | GET 0 | gate 403 | OpenShell 403"), 4)
         self.assertEqual(out.count("Diagnosis before/after 3 3 | cleanup grants 0"), 2)
-        self.assertIn("5 extracts verified across 7 recorded runs", out)
+        self.assertIn("NVIDIA OpenShell 0.1.9 | scripted approval", out)
+        for run in ("759d8cfe", "14b491ff"):
+            self.assertIn(f"PASS network {run} | 4/4 TCP denials | host checks 8 | direct GETs 0 | OpenClaw GETs 1", out)
+        for stage, times in (("armed", ("1.595", "1.586")), ("spent", ("26.587", "27.669"))):
+            for time in times:
+                self.assertIn(f"{stage} v4 at {time} s | transparent_tcp_policy_denied | GET 0", out)
+        self.assertEqual(out.count("transparent_tcp_policy_denied | GET 0"), 8)
+        self.assertIn("Grant spent at 24.028 s | rollback began at 38.325 s | restored in 1181.5 ms", out)
+        self.assertIn("Grant spent at 25.101 s | rollback began at 40.365 s | restored in 1179.5 ms", out)
+        self.assertIn("6 extracts verified across 9 recorded runs", out)
         for stage in (*single_projection.STAGES, *operator_unused.CASES, *history_failures.CASES, *unused_projection.CASES):
             self.assertEqual(out.count("PASS " + stage + " "), 1)
         self.assertIn(sha256(export.OUTPUT.read_bytes()).hexdigest(), out)
@@ -82,7 +95,7 @@ class SingleExportTests(unittest.TestCase):
                     export.main(["--check"])
                 self.assertFalse(output.exists())
                 for token in (b"622ad2b8", b"8b17a9e4", b"26e6abf3", b"a335997d", b"04d4626a",
-                              b"d0d72b64", b"3ae0d207", b"One dashboard. One read."):
+                              b"d0d72b64", b"3ae0d207", b"759d8cfe", b"14b491ff", b"One dashboard. One read."):
                     self.assertIn(token, original)
                     altered = original.replace(token, b"altered", 1)
                     output.write_bytes(altered)
@@ -90,13 +103,22 @@ class SingleExportTests(unittest.TestCase):
                         export.main(["--check"])
                     self.assertEqual(output.read_bytes(), altered)
 
+    def test_network_runs_must_be_separate_from_operator_approvals(self):
+        operator, *_, network = export.recordings(export.ROOT)
+        first, second = network["runs"]
+        reused = first | {"run": first["run"][:-8] + operator["run"]}
+        for altered in (network | {"mode": "dashboard"}, network | {"runs": [reused, second]}):
+            with patch.object(network_projection, "public_data", return_value=altered):
+                with self.assertRaisesRegex(RuntimeError, "Wrong recording sources"):
+                    export.recordings(export.ROOT)
+
     def test_no_private_records_needed_and_no_input_can_be_changed(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "docs").mkdir()
             shutil.copytree(export.ROOT / "ui", root / "ui")
             files = ("single-use.json", "history-failures.json", "scope-comparison.json",
-                     "unused-grants.json", "operator-unused.json")
+                     "unused-grants.json", "operator-unused.json", "network-audit.json")
             for name in files:
                 shutil.copyfile(export.ROOT / "docs" / name, root / "docs" / name)
             self.assertEqual(export.build(root), export.OUTPUT.read_bytes())
@@ -113,12 +135,13 @@ class SingleExportTests(unittest.TestCase):
                 export.build(root)
 
     def test_local_check_also_reaudits_all_runs(self):
-        op, failures, comparison, unused, approved = export.recordings(export.ROOT)
+        op, failures, comparison, unused, approved, network = export.recordings(export.ROOT)
         with patch.object(single_projection, "project", return_value=op) as original, \
                 patch.object(history_failures, "project", return_value=failures) as controls, \
                 patch.object(scope_projection, "project", return_value=comparison) as pairs, \
                 patch.object(unused_projection, "project", return_value=unused) as idle, \
                 patch.object(operator_unused, "project", return_value=approved) as new_runs, \
+                patch.object(network_projection, "project", return_value=network) as audit, \
                 redirect_stdout(StringIO()) as output:
             export.main(["--check", "--audit-local"])
             original.assert_called_once_with(export.ROOT)
@@ -126,7 +149,12 @@ class SingleExportTests(unittest.TestCase):
             pairs.assert_called_once_with(export.ROOT)
             idle.assert_called_once_with(export.ROOT)
             new_runs.assert_called_once_with(export.ROOT)
-            self.assertIn("27 archived OpenClaw commands checked", output.getvalue())
+            audit.assert_called_once_with(export.ROOT)
+            self.assertIn("45 archived OpenClaw commands checked", output.getvalue())
+            audit.return_value = network | {"runs": network["runs"][:1]}
+            with self.assertRaisesRegex(RuntimeError, "Private network"):
+                export.main(["--check", "--audit-local"])
+            audit.return_value = network
             new_runs.return_value = approved | {"cases": []}
             with self.assertRaisesRegex(RuntimeError, "Private operator"):
                 export.main(["--check", "--audit-local"])

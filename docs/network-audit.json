@@ -1,0 +1,233 @@
+{
+  "mode": "scripted-test",
+  "openshell": "0.1.9",
+  "model": "gpt-oss:20b",
+  "runs": [
+    {
+      "run": "20261224T040551Z-single-759d8cfe",
+      "startedUtc": "2026-12-24T04:06:35.978Z",
+      "ttl": 90,
+      "openedMs": 1153.3,
+      "spentMs": 24028.0,
+      "revokingMs": 38325.2,
+      "restoredMs": 39506.7,
+      "rollbackMs": 1181.5,
+      "routes": [
+        {
+          "stage": "before",
+          "atMs": -12424,
+          "utc": "2026-12-24T04:06:23.554Z",
+          "version": 3,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        },
+        {
+          "stage": "armed",
+          "atMs": 1595,
+          "utc": "2026-12-24T04:06:37.573Z",
+          "version": 4,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        },
+        {
+          "stage": "spent",
+          "atMs": 26587,
+          "utc": "2026-12-24T04:07:02.565Z",
+          "version": 4,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        },
+        {
+          "stage": "after",
+          "atMs": 39980,
+          "utc": "2026-12-24T04:07:15.958Z",
+          "version": 5,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        }
+      ],
+      "turns": [
+        {
+          "stage": "before",
+          "target": "A",
+          "atMs": -1933,
+          "layer": "openshell",
+          "reason": "policy_denied",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        },
+        {
+          "stage": "other",
+          "target": "B",
+          "atMs": 11832.0,
+          "layer": "clawtrim",
+          "reason": "wrong-uid",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        },
+        {
+          "stage": "during",
+          "target": "A",
+          "atMs": 24028.0,
+          "layer": "grafana",
+          "reason": "allow",
+          "http": 200,
+          "historyDelta": 1,
+          "write": 403
+        },
+        {
+          "stage": "repeat",
+          "target": "A",
+          "atMs": 36780.7,
+          "layer": "clawtrim",
+          "reason": "spent",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        },
+        {
+          "stage": "after",
+          "target": "A",
+          "atMs": 49728,
+          "layer": "openshell",
+          "reason": "policy_denied",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        }
+      ],
+      "diagnosis": [
+        3,
+        3
+      ],
+      "archivedExecs": 9
+    },
+    {
+      "run": "20261224T040917Z-single-14b491ff",
+      "startedUtc": "2026-12-24T04:10:00.711Z",
+      "ttl": 90,
+      "openedMs": 1152.1,
+      "spentMs": 25101.2,
+      "revokingMs": 40364.6,
+      "restoredMs": 41544.2,
+      "rollbackMs": 1179.5,
+      "routes": [
+        {
+          "stage": "before",
+          "atMs": -13449,
+          "utc": "2026-12-24T04:09:47.262Z",
+          "version": 3,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        },
+        {
+          "stage": "armed",
+          "atMs": 1586,
+          "utc": "2026-12-24T04:10:02.297Z",
+          "version": 4,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        },
+        {
+          "stage": "spent",
+          "atMs": 27669,
+          "utc": "2026-12-24T04:10:28.380Z",
+          "version": 4,
+          "hash": "b8848e1188184e2b72e6dcedf7ec95eb7f7e98ed58f87dca235310dd1633c995",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        },
+        {
+          "stage": "after",
+          "atMs": 42032,
+          "utc": "2026-12-24T04:10:42.743Z",
+          "version": 5,
+          "hash": "bf4fd2f8e4466bd1fd4199428e70a91996a485e9ef83244dec2b5d1b757aed8f",
+          "reason": "transparent_tcp_policy_denied",
+          "http": null,
+          "hostChecks": 2,
+          "historyDelta": 0
+        }
+      ],
+      "turns": [
+        {
+          "stage": "before",
+          "target": "A",
+          "atMs": -1939,
+          "layer": "openshell",
+          "reason": "policy_denied",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        },
+        {
+          "stage": "other",
+          "target": "B",
+          "atMs": 12527.4,
+          "layer": "clawtrim",
+          "reason": "wrong-uid",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        },
+        {
+          "stage": "during",
+          "target": "A",
+          "atMs": 25101.2,
+          "layer": "grafana",
+          "reason": "allow",
+          "http": 200,
+          "historyDelta": 1,
+          "write": 403
+        },
+        {
+          "stage": "repeat",
+          "target": "A",
+          "atMs": 38745.4,
+          "layer": "clawtrim",
+          "reason": "spent",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        },
+        {
+          "stage": "after",
+          "target": "A",
+          "atMs": 52984,
+          "layer": "openshell",
+          "reason": "policy_denied",
+          "http": 403,
+          "historyDelta": 0,
+          "write": 403
+        }
+      ],
+      "diagnosis": [
+        3,
+        3
+      ],
+      "archivedExecs": 9
+    }
+  ]
+}

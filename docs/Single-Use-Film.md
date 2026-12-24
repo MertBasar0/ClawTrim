@@ -58,13 +58,13 @@ The [access log](single-use-checks.csv) lists the measured calls and policy hash
 
 ## Check the recordings offline
 
-Open [the standalone HTML](../demo/single.html) from a local checkout. Choose **Inspect trace** to see a policy hash and UTC timestamps. **Verify evidence** checks the two recordings in the film and the additional [scripted comparisons](SINGLE-USE.md#compare-access-and-replay-concurrent-reads) and [unused grants](SINGLE-USE.md#unused-grants). The interactive replay also lets you follow two later operator decisions through [agent exit](../demo/single.html#operator-exit) and [expiry while waiting](../demo/single.html#operator-expired). For the full HTML and data check, run this command from the root of this repository.
+Open [the standalone HTML](../demo/single.html) from a local checkout. Choose **Inspect trace** to see a policy hash and UTC timestamps. **Verify evidence** checks the two recordings in the film and the additional [scripted comparisons](SINGLE-USE.md#compare-access-and-replay-concurrent-reads), [unused grants](SINGLE-USE.md#unused-grants) and [network audit](../demo/single.html#network). The interactive replay also lets you follow two later operator decisions through [agent exit](../demo/single.html#operator-exit) and [expiry while waiting](../demo/single.html#operator-expired). For the full HTML and data check, run this command from the root of this repository.
 
 ```bash
 python3 -B -m lab.export_single --check
 ```
 
-Use Python 3.12 or the equivalent `python` command on Windows. This offline check requires only Python's standard library. It validates all five extracts and compares the HTML with a fresh build in memory. It cannot authenticate the host or reconstruct private transcripts. See [the verification guide](SINGLE-USE.md#verify-the-recordings) for the difference between the offline check and a local archive audit.
+Use Python 3.12 or the equivalent `python` command on Windows. This offline check requires only Python's standard library. It validates six extracts covering nine runs and compares the HTML with a fresh build in memory. It cannot authenticate the host or reconstruct private transcripts. See [the verification guide](SINGLE-USE.md#verify-the-recordings) for the difference between the offline check and a local archive audit.
 
 ## Production
 

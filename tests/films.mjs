@@ -98,7 +98,7 @@ try {
       assert.deepEqual(await page.locator(".picker a").evaluateAll(list => list.map(a => a.hash)),
         ["#single", "#access", "#v5"]);
       assert.equal(await page.locator("header a.primary").getAttribute("href"), "single.html");
-      for (const part of ["declined", "compare", "concurrent", "operator-exit", "operator-expired",
+      for (const part of ["declined", "network", "compare", "concurrent", "operator-exit", "operator-expired",
                           "unused-exit", "unused-expired"]) {
         assert.equal(await page.locator('a[href="single.html#' + part + '"]').count(), 1);
       }
